@@ -561,6 +561,411 @@ body[data-active-tab="todo"],
   font-weight: 800;
 }
 
+/* ==================== VITTAM v16 Mail & Account Intelligence Hub ==================== */
+.intelHubCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 1rem 1rem 1.05rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.intelHubTabs {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  padding: 0.25rem;
+  border-radius: 13px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  margin: 0.55rem 0 0.65rem;
+}
+
+.intelTabBtn {
+  flex: 1 1 auto;
+  min-width: 6.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.48rem 0.65rem;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.intelTabBtn:hover { color: var(--ink); }
+.intelTabBtn.active {
+  background: var(--card);
+  color: var(--blue);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.intelTabCount {
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.intelTabCount.warn { background: var(--amber-soft); color: var(--amber); }
+.intelTabCount.danger { background: var(--red-soft); color: var(--red); }
+
+.auditStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr));
+  gap: 0.42rem;
+  margin: 0.5rem 0 0.65rem;
+}
+
+.auditStat {
+  background: var(--card-subtle);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.45rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+.auditStat small {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.auditStat b {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.auditStat.ok b { color: var(--green); }
+.auditStat.warn b { color: var(--amber); }
+.auditStat.danger b { color: var(--red); }
+.auditStat.blue b { color: var(--blue); }
+
+.monthStrip {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.05rem 0.4rem;
+  margin-bottom: 0.35rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.monthPill {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: var(--card-subtle);
+  color: var(--ink-2);
+  border-radius: 12px;
+  padding: 0.38rem 0.68rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08rem;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.monthPill small {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.monthPill.active {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+.monthPill.active small { color: rgba(255,255,255,0.8); }
+
+.gapAlertBox {
+  background: var(--red-soft);
+  border: 1px solid rgba(217, 60, 77, 0.3);
+  border-radius: 14px;
+  padding: 0.65rem 0.8rem;
+  margin: 0.5rem 0 0.7rem;
+  font-size: 0.75rem;
+  color: var(--ink);
+}
+.gapAlertHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 850;
+  color: var(--red);
+  margin-bottom: 0.3rem;
+}
+.gapAlertItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.38rem 0;
+  border-top: 1px dashed rgba(217, 60, 77, 0.25);
+  font-size: 0.72rem;
+}
+
+.senderGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.senderCard {
+  background: var(--card-subtle);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.68rem 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+.senderCard.approved { border-color: rgba(10, 143, 101, 0.35); background: var(--card); }
+.senderCard.muted { opacity: 0.72; }
+.senderCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.senderEmailText {
+  font-size: 0.78rem;
+  font-weight: 850;
+  color: var(--ink);
+  word-break: break-all;
+}
+.senderSubMeta {
+  font-size: 0.66rem;
+  color: var(--muted);
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.senderSamples {
+  font-size: 0.66rem;
+  color: var(--ink-2);
+  background: var(--bg-elev);
+  border-radius: 9px;
+  padding: 0.32rem 0.5rem;
+  line-height: 1.4;
+}
+.senderControls {
+  display: flex;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.senderControls select {
+  flex: 1 1 9rem;
+  min-width: 8rem;
+  font-size: 0.72rem;
+  padding: 0.32rem 0.5rem;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.ruleCard {
+  background: var(--card-subtle);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.65rem 0.78rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.ruleCard.disabled { opacity: 0.58; }
+.ruleBadgeRow {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-top: 0.28rem;
+}
+
+.chipTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.14rem 0.44rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: var(--bg-elev);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.chipTag.blue { background: var(--blue-soft); color: var(--blue); }
+.chipTag.green { background: var(--green-soft); color: var(--green); }
+.chipTag.amber { background: var(--amber-soft); color: var(--amber); }
+.chipTag.red { background: var(--red-soft); color: var(--red); }
+.chipTag.purple { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+
+.analysisChipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.45rem 0 0.25rem;
+}
+
+.destRouterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr));
+  gap: 0.32rem;
+  margin: 0.35rem 0 0.45rem;
+}
+.destBtn {
+  border: 1.5px solid var(--line-strong);
+  background: var(--card-subtle);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 0.69rem;
+  font-weight: 800;
+  padding: 0.44rem 0.35rem;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.14s ease;
+  line-height: 1.25;
+}
+.destBtn:hover { border-color: var(--blue); color: var(--ink); }
+.destBtn.active {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.destBtn.active[data-dest="ignore"] {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.learnRuleBox {
+  margin-top: 0.5rem;
+  border: 1px solid rgba(124, 58, 237, 0.26);
+  background: rgba(124, 58, 237, 0.05);
+  border-radius: 12px;
+  padding: 0.55rem 0.7rem;
+}
+
+.reviewStatusPill.unparsed { background: var(--red-soft); color: var(--red); }
+.reviewStatusPill.transfer { background: var(--blue-soft); color: var(--blue); }
+
+.acctHolderMeta {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 0.12rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  align-items: center;
+}
+
+.bulkBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  background: var(--blue-soft);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 12px;
+  padding: 0.48rem 0.68rem;
+  margin: 0.45rem 0;
+  font-size: 0.73rem;
+  color: var(--ink);
+}
+
+.catSegStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin: 0.4rem 0 0.55rem;
+}
+.catSegChip {
+  border: 1px solid var(--line);
+  background: var(--card-subtle);
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-family: inherit;
+  font-size: 0.67rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.catSegChip.active {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+.reviewFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  align-items: center;
+  margin: 0.4rem 0 0.5rem;
+}
+.reviewFilterBar select,
+.reviewFilterBar input[type="search"] {
+  font-family: inherit;
+  font-size: 0.72rem;
+  padding: 0.34rem 0.55rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-subtle);
+  color: var(--ink);
+}
+.reviewFilterBar input[type="search"] {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+}
+
+.monthRangeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+
+.acctOwnerRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.6rem 0.72rem;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card-subtle);
+  margin-bottom: 0.45rem;
+}
+.acctOwnerRow b { font-size: 0.8rem; color: var(--ink); }
+.acctOwnerRow small { font-size: 0.67rem; color: var(--muted); display: block; margin-top: 0.12rem; }
+
+
 /* Bank / Wallet Cards styled like real pastel debit cards! */
 .acctCard {
   border: 0;
@@ -4664,21 +5069,89 @@ input[type="file"].field::file-selector-button:hover {
       </button>
     </div>
 
-    <!-- Bank-Grade Transaction Review & Audit Table -->
-    <div class="reviewQueueCard hidden" id="reviewQueueCard">
-      <div class="sectionHead" style="margin-bottom:0.35rem">
+    <!-- Mail & Account Intelligence Hub (v16: Zero-Miss Control Center) -->
+    <div class="intelHubCard" id="reviewQueueCard">
+      <div class="sectionHead" style="margin-bottom:0.25rem">
         <div>
-          <div class="sectionTitle">📋 Transaction Review Inbox <span class="todoPill today" id="reviewQueueCount">0</span></div>
-          <div class="sectionSub">Verify every fetched email before it affects your balance — tap <b>Review</b> to inspect the full original email.</div>
+          <div class="sectionTitle">🧭 Mail &amp; Account Intelligence Hub <span class="todoPill today" id="reviewQueueCount">0</span></div>
+          <div class="sectionSub">1) Shortlist accounts in your name &amp; alert senders → 2) Segregate mails per month → 3) Route with zero missed transactions.</div>
         </div>
-        <div class="pillRow" id="reviewFilterPills">
-          <button class="filterPill active" type="button" data-rev-filter="pending">⏳ Pending</button>
-          <button class="filterPill" type="button" data-rev-filter="all">All</button>
-          <button class="filterPill" type="button" data-rev-filter="added">✅ Reflected</button>
-          <button class="filterPill" type="button" data-rev-filter="ignored">🚫 Ignored</button>
+        <div class="sectionActions">
+          <button class="btn btnSecondary btnSm" id="hubDiscoverBtn" type="button">🔍 Discover Senders</button>
+          <button class="btn btnPrimary btnSm" id="hubFetchBtn" type="button">📥 Strict Fetch</button>
         </div>
       </div>
-      <div id="reviewQueueList"></div>
+
+      <div class="intelHubTabs" id="intelHubTabs">
+        <button class="intelTabBtn active" type="button" data-hub-tab="review">📥 Mail Review <span class="intelTabCount warn" id="hubTabReviewCnt">0</span></button>
+        <button class="intelTabBtn" type="button" data-hub-tab="senders">🏦 Accounts &amp; Senders <span class="intelTabCount" id="hubTabSendersCnt">0</span></button>
+        <button class="intelTabBtn" type="button" data-hub-tab="rules">🧠 Smart Rules <span class="intelTabCount" id="hubTabRulesCnt">0</span></button>
+      </div>
+
+      <!-- Completeness Audit & Running Balance Gap Alerts (always visible when data exists) -->
+      <div id="intelAuditStrip"></div>
+      <div id="intelGapAlertBox"></div>
+
+      <!-- TAB 1: MONTH-BY-MONTH MAIL REVIEW & ROUTING -->
+      <div id="hubPanelReview">
+        <div class="monthStrip" id="mailMonthStrip"></div>
+        <div class="pillRow" id="reviewFilterPills" style="margin-bottom:0.35rem">
+          <button class="filterPill active" type="button" data-rev-filter="pending">⏳ Pending</button>
+          <button class="filterPill" type="button" data-rev-filter="unparsed">⚠ Unparsed</button>
+          <button class="filterPill" type="button" data-rev-filter="added">✅ Reflected</button>
+          <button class="filterPill" type="button" data-rev-filter="ignored">🚫 Ignored</button>
+          <button class="filterPill" type="button" data-rev-filter="all">All</button>
+        </div>
+        <div class="reviewFilterBar">
+          <input type="search" id="reviewSearch" placeholder="Search merchant, VPA, reason, sender, ref…"/>
+          <select id="reviewAcctFilter" aria-label="Filter by account"><option value="all">All Accounts</option></select>
+          <select id="reviewDirFilter" aria-label="Filter by direction">
+            <option value="all">All Directions</option>
+            <option value="income">↗ Incoming</option>
+            <option value="expense">↙ Expense</option>
+            <option value="transfer">⇄ Self-Transfer</option>
+            <option value="unparsed">⚠ Unparsed</option>
+          </select>
+          <select id="reviewDestFilter" aria-label="Filter by destination">
+            <option value="all">All Destinations</option>
+            <option value="manager">Manager</option>
+            <option value="transfer">Self-Transfer</option>
+            <option value="ledger">People Ledger</option>
+            <option value="bill">Monthly Bill</option>
+            <option value="renewal">Renewal</option>
+            <option value="ignore">Ignored</option>
+          </select>
+        </div>
+        <div class="catSegStrip" id="mailCatSegStrip"></div>
+        <div id="reviewBulkBar"></div>
+        <div id="reviewQueueList"></div>
+      </div>
+
+      <!-- TAB 2: ACCOUNTS IN MY NAME & APPROVED MAIL SENDERS -->
+      <div id="hubPanelSenders" class="hidden">
+        <div id="hubMyAccountsSummary"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin:0.75rem 0 0.35rem">
+          <b style="font-size:0.82rem;color:var(--ink)">Shortlisted &amp; Discovered Alert Senders</b>
+          <div class="pillRow" id="senderFilterPills">
+            <button class="filterPill active" type="button" data-sender-filter="all">All</button>
+            <button class="filterPill" type="button" data-sender-filter="discovered">🆕 Unlisted</button>
+            <button class="filterPill" type="button" data-sender-filter="approved">✅ Approved</button>
+            <button class="filterPill" type="button" data-sender-filter="muted">🚫 Muted</button>
+          </div>
+        </div>
+        <div id="hubSendersList"></div>
+      </div>
+
+      <!-- TAB 3: LEARNED INTELLIGENCE RULES -->
+      <div id="hubPanelRules" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
+          <div class="sectionSub" style="margin:0">VITTAM learns from every mail you route — edit or apply rules to pending mails anytime.</div>
+          <div class="sectionActions">
+            <button class="btn btnSecondary btnSm" id="reapplyRulesBtn" type="button">⚡ Re-apply Rules to Pending</button>
+          </div>
+        </div>
+        <div id="hubRulesList"></div>
+      </div>
     </div>
 
     <!-- Bank Accounts & Wallets -->
@@ -4976,7 +5449,21 @@ input[type="file"].field::file-selector-button:hover {
     </div>
     <label class="fieldLabel" for="acctSenderEmails">Gmail Alert Sender Email(s) <small>comma-separated • exact bank matching</small></label>
     <input class="field" id="acctSenderEmails" type="text" placeholder="e.g. alerts@hdfcbank.net, creditcards@hdfcbank.net"/>
-    <div class="formHint" style="margin-top:0.35rem">📧 Emails from these addresses are automatically fetched and matched to this account — eliminating missed alerts and unrelated spam!</div>
+    <div class="formGrid2">
+      <div>
+        <label class="fieldLabel" for="acctHolderName">Account Holder Name <small>in my name</small></label>
+        <input class="field" id="acctHolderName" type="text" placeholder="e.g. Amruth Babu"/>
+      </div>
+      <div>
+        <label class="fieldLabel" for="acctUpiIds">Own UPI ID(s) / VPA <small>self-transfer detect</small></label>
+        <input class="field" id="acctUpiIds" type="text" placeholder="e.g. name@okhdfcbank, 9876@ybl"/>
+      </div>
+    </div>
+    <label class="driveAutoRow" style="padding:0.25rem 0 0.1rem">
+      <input type="checkbox" id="acctIsSelf" checked/>
+      <span><b>Account is strictly in my name (Self Account)</b><small>Transfers between your self accounts won't inflate Expense/Income.</small></span>
+    </label>
+    <div class="formHint" style="margin-top:0.25rem">📧 Emails from approved senders above are fetched with <b>zero-miss strict pagination</b> and matched directly to this account!</div>
     <label class="fieldLabel">Accent Color</label>
     <div class="acctColorSwatches" id="acctColorSwatches">
       <button type="button" class="swatchBtn selected" data-color="#2563eb" style="background:#2563eb" aria-label="Blue"></button>
@@ -5045,54 +5532,73 @@ input[type="file"].field::file-selector-button:hover {
   </div>
 </div>
 
-<!-- "Why was this money transferred?" Reason Prompt Modal -->
+<!-- "Analyze & Route Transaction" Modal -->
 <div class="modal" id="reasonModal" role="dialog" aria-modal="true" aria-labelledby="reasonModalTitle">
   <div class="modalBox">
     <div class="closeRow">
-      <h2 id="reasonModalTitle">🤔 Why was this money transferred?</h2>
+      <h2 id="reasonModalTitle">🧭 Analyze &amp; Route Transaction</h2>
       <button class="closeBtn" type="button" data-close="reasonModal" aria-label="Close">✕</button>
     </div>
     <div class="reasonSummaryBanner" id="reasonSummaryBanner"></div>
+    <div class="analysisChipsRow" id="reasonAnalysisChips"></div>
     <details class="emailEvidenceBox hidden" id="reasonEmailEvidence" open>
-      <summary><span>📧 Original Email Details (verify before approving)</span><span aria-hidden="true">⌄</span></summary>
+      <summary><span>📧 Original Email Evidence (verify every detail)</span><span aria-hidden="true">⌄</span></summary>
       <div class="emailEvidenceBody" id="reasonEmailEvidenceBody"></div>
     </details>
-    <div class="formGrid2" style="margin-top:0.4rem">
+
+    <label class="fieldLabel" style="margin-top:0.55rem">Where should this entry go? (Strict Routing Control)</label>
+    <div class="destRouterGrid" id="reasonDestGrid">
+      <button class="destBtn active" type="button" data-dest="expense">💸 Expense<br/><small style="font-weight:600;opacity:.8">Manager</small></button>
+      <button class="destBtn" type="button" data-dest="income">💰 Income<br/><small style="font-weight:600;opacity:.8">Manager</small></button>
+      <button class="destBtn" type="button" data-dest="transfer">⇄ Transfer<br/><small style="font-weight:600;opacity:.8">My Accounts</small></button>
+      <button class="destBtn" type="button" data-dest="ledger">🤝 Ledger<br/><small style="font-weight:600;opacity:.8">Lend/Borrow</small></button>
+      <button class="destBtn" type="button" data-dest="bill">💡 Bill<br/><small style="font-weight:600;opacity:.8">Monthly Matrix</small></button>
+      <button class="destBtn" type="button" data-dest="renewal">🔔 Renewal<br/><small style="font-weight:600;opacity:.8">Expiry Log</small></button>
+      <button class="destBtn" type="button" data-dest="ignore">🚫 Ignore<br/><small style="font-weight:600;opacity:.8">Audit Only</small></button>
+    </div>
+
+    <div class="formGrid2" style="margin-top:0.25rem">
       <div>
-        <label class="fieldLabel" for="reasonType" style="margin-top:0.3rem">Type (edit if misread)</label>
-        <select class="field" id="reasonType">
-          <option value="expense">💸 Expense (Debit)</option>
-          <option value="income">💰 Income (Credit)</option>
-          <option value="transfer">⇄ Transfer</option>
-        </select>
-      </div>
-      <div>
-        <label class="fieldLabel" for="reasonAmount" style="margin-top:0.3rem">Amount (₹)</label>
+        <label class="fieldLabel" for="reasonAmount" style="margin-top:0.2rem">Amount (₹)</label>
         <input class="field tabular" id="reasonAmount" type="number" inputmode="decimal" step="0.01"/>
       </div>
-    </div>
-    <div class="formGrid2">
       <div>
-        <label class="fieldLabel" for="reasonDate">Date</label>
+        <label class="fieldLabel" for="reasonDate" style="margin-top:0.2rem">Date</label>
         <input class="field" id="reasonDate" type="date"/>
       </div>
+    </div>
+
+    <div class="formGrid2" id="reasonAccountsWrap">
       <div>
-        <label class="fieldLabel" for="reasonAccount">From Account / Wallet</label>
+        <label class="fieldLabel" for="reasonAccount" id="reasonAccountLabel">From / My Account</label>
         <select class="field" id="reasonAccount"></select>
       </div>
+      <div id="reasonToAccountWrap" class="hidden">
+        <label class="fieldLabel" for="reasonToAccount">To Account (In My Name)</label>
+        <select class="field" id="reasonToAccount"></select>
+      </div>
+      <div id="reasonMerchantCol">
+        <label class="fieldLabel" for="reasonMerchant">Counterparty / Merchant</label>
+        <input class="field" id="reasonMerchant" type="text" placeholder="e.g. Swiggy, Rahul, BESCOM"/>
+      </div>
     </div>
-    <label class="fieldLabel" for="reasonMerchant">To / Counterparty / Merchant</label>
-    <input class="field" id="reasonMerchant" type="text" placeholder="e.g. Swiggy, Mom, Petrol"/>
-    <label class="fieldLabel">Pick a Category</label>
-    <div class="catChipGrid" id="reasonCategoryChips"></div>
-    <label class="fieldLabel" for="reasonText">Reason / Note</label>
-    <input class="field" id="reasonText" type="text" placeholder="e.g. Lunch with friends, Bike petrol, Rent…"/>
-    <div class="linkLedgerBox">
-      <label class="driveAutoRow" style="padding:0">
-        <input type="checkbox" id="reasonLinkLedger"/>
-        <span><b>Also log in Money (Lend / Borrow) Ledger</b><small>Great if you transferred money to/from a friend you want to track.</small></span>
-      </label>
-      <div id="reasonLedgerFields" class="formGrid2 hidden" style="margin-top:0.45rem">
+
+    <div id="reasonTransferMerchantWrap" class="hidden">
+      <label class="fieldLabel" for="reasonMerchantTransfer">Transfer Note / Counterparty <small>optional</small></label>
+      <input class="field" id="reasonMerchantTransfer" type="text" placeholder="e.g. HDFC Savings → ICICI Card Bill"/>
+    </div>
+
+    <div id="reasonTypeHiddenWrap" class="hidden">
+      <select id="reasonType">
+        <option value="expense">expense</option>
+        <option value="income">income</option>
+        <option value="transfer">transfer</option>
+      </select>
+    </div>
+
+    <!-- Ledger Route Fields -->
+    <div id="reasonLedgerSection" class="linkLedgerBox hidden">
+      <div class="formGrid2">
         <div>
           <label class="fieldLabel" for="reasonLedgerType" style="margin-top:0">Ledger Type</label>
           <select class="field" id="reasonLedgerType">
@@ -5104,14 +5610,96 @@ input[type="file"].field::file-selector-button:hover {
         </div>
         <div>
           <label class="fieldLabel" for="reasonLedgerPerson" style="margin-top:0">Person Name</label>
-          <input class="field" id="reasonLedgerPerson" type="text" placeholder="e.g. Rohan"/>
+          <input class="field" id="reasonLedgerPerson" type="text" list="reasonPeopleDatalist" placeholder="e.g. Rohan"/>
+          <datalist id="reasonPeopleDatalist"></datalist>
         </div>
       </div>
+      <label class="driveAutoRow" style="padding:0.35rem 0 0">
+        <input type="checkbox" id="reasonLedgerReflectAcct" checked/>
+        <span><b>Also reflect in Account balance (Money Manager)</b><small>Updates your bank balance &amp; symmetrically links to Ledger (no double count).</small></span>
+      </label>
     </div>
+
+    <!-- Bill Route Fields -->
+    <div id="reasonBillSection" class="linkLedgerBox hidden">
+      <div class="formGrid2">
+        <div>
+          <label class="fieldLabel" for="reasonBillSelect" style="margin-top:0">Select Monthly Bill</label>
+          <select class="field" id="reasonBillSelect"></select>
+        </div>
+        <div>
+          <label class="fieldLabel" for="reasonBillMonth" style="margin-top:0">Bill Month</label>
+          <input class="field" id="reasonBillMonth" type="month"/>
+        </div>
+      </div>
+      <div class="formHint" style="margin-top:0.3rem;font-size:0.69rem">💡 Marks this bill <b>Paid</b> in the Bills matrix AND records the debit in your Account balance.</div>
+    </div>
+
+    <!-- Renewal Route Fields -->
+    <div id="reasonRenewalSection" class="linkLedgerBox hidden">
+      <label class="fieldLabel" for="reasonRenewalSelect" style="margin-top:0">Select Renewal / Expiry</label>
+      <select class="field" id="reasonRenewalSelect"></select>
+      <div class="formHint" style="margin-top:0.3rem;font-size:0.69rem">🔔 Logs this renewal payment against your Account balance &amp; links it to the renewal.</div>
+    </div>
+
+    <!-- Ignore Reason Fields -->
+    <div id="reasonIgnoreSection" class="linkLedgerBox hidden">
+      <label class="fieldLabel" for="reasonIgnoreReason" style="margin-top:0">Why ignore? (kept in Audit log)</label>
+      <select class="field" id="reasonIgnorePreset" style="margin-bottom:0.35rem">
+        <option value="OTP / Verification">OTP / Verification Code</option>
+        <option value="Promo / Offer">Promotional / Marketing Offer</option>
+        <option value="Statement / Summary">Monthly Statement / Reminder (not a TX)</option>
+        <option value="Duplicate Alert">Duplicate Alert (already logged)</option>
+        <option value="Failed / Declined">Failed / Declined Transaction</option>
+        <option value="Other">Other non-transaction</option>
+      </select>
+      <input class="field" id="reasonIgnoreReason" type="text" placeholder="Optional note…"/>
+    </div>
+
+    <div id="reasonCatAndNoteWrap">
+      <label class="fieldLabel">Category</label>
+      <div class="catChipGrid" id="reasonCategoryChips"></div>
+      <label class="fieldLabel" for="reasonText">Reason / Purpose of Transfer</label>
+      <input class="field" id="reasonText" type="text" placeholder="Why was this money transferred / spent / received?"/>
+    </div>
+
+    <!-- Legacy hidden checkbox kept safely for backward compat -->
+    <input type="checkbox" id="reasonLinkLedger" class="hidden"/>
+    <div id="reasonLedgerFields" class="hidden"></div>
+
+    <!-- Intelligence / Learning Rule Box -->
+    <div class="learnRuleBox" id="reasonLearnRuleBox">
+      <label class="driveAutoRow" style="padding:0">
+        <input type="checkbox" id="reasonLearnRule"/>
+        <span><b>🧠 Remember rule for future mails</b><small>Auto-categorize &amp; pre-route future mails matching this pattern.</small></span>
+      </label>
+      <div id="reasonLearnRuleFields" class="hidden" style="margin-top:0.45rem">
+        <div class="formGrid2">
+          <div>
+            <label class="fieldLabel" for="reasonRuleField" style="margin-top:0">Match Field</label>
+            <select class="field" id="reasonRuleField">
+              <option value="vpa">UPI VPA / Handle</option>
+              <option value="merchant">Merchant / Counterparty</option>
+              <option value="text">Email Text / Keyword</option>
+              <option value="sender">Sender Email</option>
+            </select>
+          </div>
+          <div>
+            <label class="fieldLabel" for="reasonRulePattern" style="margin-top:0">Contains Pattern</label>
+            <input class="field" id="reasonRulePattern" type="text" placeholder="e.g. swiggy or rahul@ybl"/>
+          </div>
+        </div>
+        <label class="driveAutoRow" style="padding:0.3rem 0 0">
+          <input type="checkbox" id="reasonRuleApplyExisting"/>
+          <span id="reasonRuleApplyLabel"><b>Also apply to matching pending mails in inbox</b><small>Pre-fills category, reason, account &amp; route without skipping review.</small></span>
+        </label>
+      </div>
+    </div>
+
     <div class="modalActions three">
       <button class="btn btnSecondary btnSm" id="reasonSkipBtn" type="button">Ask later</button>
-      <button class="btn btnDanger btnSm" id="reasonDiscardBtn" type="button">Discard</button>
-      <button class="btn btnPrimary btnSm" id="reasonSaveBtn" type="button">Save &amp; Update</button>
+      <button class="btn btnDanger btnSm" id="reasonDiscardBtn" type="button">Ignore</button>
+      <button class="btn btnPrimary btnSm" id="reasonSaveBtn" type="button">Save &amp; Route</button>
     </div>
   </div>
 </div>
@@ -5141,9 +5729,36 @@ input[type="file"].field::file-selector-button:hover {
           <option value="7">Last 7 days</option>
           <option value="30" selected>Last 30 days</option>
           <option value="90">Last 90 days</option>
+          <option value="180">Last 6 months</option>
+          <option value="365">Last 1 year</option>
+          <option value="month">Specific Month</option>
+          <option value="range">Custom Date Range</option>
         </select>
       </div>
-      <label class="driveAutoRow" style="padding:0.2rem 0 0.35rem">
+      <div id="gmailMonthPickWrap" class="hidden" style="margin-bottom:0.5rem">
+        <label class="fieldLabel" for="gmailPickMonth" style="margin-top:0">Fetch Exact Month</label>
+        <input class="field" id="gmailPickMonth" type="month"/>
+      </div>
+      <div id="gmailRangePickWrap" class="monthRangeGrid hidden" style="margin-bottom:0.5rem">
+        <div>
+          <label class="fieldLabel" for="gmailRangeFrom" style="margin-top:0">From Date</label>
+          <input class="field" id="gmailRangeFrom" type="date"/>
+        </div>
+        <div>
+          <label class="fieldLabel" for="gmailRangeTo" style="margin-top:0">To Date</label>
+          <input class="field" id="gmailRangeTo" type="date"/>
+        </div>
+      </div>
+      <label class="fieldLabel" for="gmailFetchMode" style="margin-top:0.15rem">Fetch Strategy (Zero-Miss Control)</label>
+      <select class="field" id="gmailFetchMode" style="font-size:0.78rem;padding:0.42rem 0.55rem">
+        <option value="strict">🔒 Strict: Approved Account Senders Only (100% coverage, no spam)</option>
+        <option value="hybrid" selected>🧭 Hybrid: Approved Senders + Catch Unknown Bank Alerts</option>
+        <option value="all">🌐 Broad Discovery: All Bank/UPI/Card Keyword Mails</option>
+      </select>
+      <div class="formHint" style="margin:0.3rem 0 0.45rem;font-size:0.7rem">
+        ✅ No 250-email limit &amp; no Promotions filter — VITTAM paginates through <b>every matching email</b>. Any unparseable mail from an approved sender is kept in <b>Verify / Unparsed</b> so <b>nothing is ever silently dropped</b>.
+      </div>
+      <label class="driveAutoRow" style="padding:0.15rem 0 0.35rem">
         <input type="checkbox" id="gmailAutoFetchToggle" checked/>
         <span><b>Auto-fetch Gmail when opening VITTAM</b><small>Scans for new bank &amp; UPI alerts automatically once authorized.</small></span>
       </label>
@@ -5151,9 +5766,12 @@ input[type="file"].field::file-selector-button:hover {
         <button class="btn btnSecondary btnSm" id="gmailConnectBtn" type="button">🔐 Connect Gmail</button>
         <button class="btn btnPrimary btnSm" id="gmailFetchNowBtn" type="button">📥 Fetch Alerts</button>
       </div>
-      <button class="btn btnSecondary btnSm btnFull" id="gmailRescanBtn" type="button" style="margin-top:0.4rem">🔄 Re-scan All (Include Previously Skipped)</button>
+      <div class="modalActions" style="margin-top:0.4rem">
+        <button class="btn btnSecondary btnSm" id="gmailDiscoverSendersBtn" type="button">🔍 Step 1: Discover Senders</button>
+        <button class="btn btnSecondary btnSm" id="gmailRescanBtn" type="button">🔄 Re-scan All (Force)</button>
+      </div>
       <div id="gmailFetchSummary" class="formHint" style="margin-top:0.65rem">
-        Reads bank &amp; UPI transaction alert emails in <b>read-only mode</b> directly from your browser and adds them to your <b>Needs Reason</b> queue. Duplicates are skipped automatically.
+        Recommended workflow: <b>1)</b> List accounts in your name → <b>2)</b> Tap <b>Discover Senders</b> to shortlist bank alert emails → <b>3)</b> Run <b>Strict Fetch</b> month-by-month with zero missed transactions.
       </div>
       <details style="margin-top:0.65rem">
         <summary style="cursor:pointer;font-size:0.78rem;font-weight:750;color:var(--blue)">One-time Gmail API setup guide</summary>
@@ -5730,7 +6348,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '15.0.0';
+const APP_VERSION = '16.0.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -5770,6 +6388,9 @@ let state = {
   cashflows: [],
   pendingImports: [],
   importedEmailIds: [],
+  mailSenders: [],
+  smartRules: [],
+  mailAuditMeta: { lastFullFetchAt: null, lastRangeFrom: '', lastRangeTo: '', lastMode: '', lastDiscoveredAt: null, monthlyCoverage: {} },
   monthlyBudget: 0,
   lastReconcile: null,
   deletedTransactions: [],
@@ -5814,7 +6435,16 @@ let ui = {
   editingAcctId: null,
   editingCfId: null,
   reasonTarget: null,
+  reasonDest: 'expense',
+  hubTab: 'review',
   reviewFilter: 'pending',
+  reviewMonth: 'all',
+  reviewCategory: 'all',
+  reviewAcct: 'all',
+  reviewDir: 'all',
+  reviewDest: 'all',
+  reviewSearch: '',
+  senderFilter: 'all',
   allowExit: false,
   lastUndo: null,
   chartPoints: []
@@ -6305,7 +6935,10 @@ function load() {
         state.accounts = (Array.isArray(p.accounts) ? p.accounts : []).map(normalizeAccount).filter(Boolean);
         state.cashflows = (Array.isArray(p.cashflows) ? p.cashflows : []).map(normalizeCashflow).filter(Boolean);
         state.pendingImports = (Array.isArray(p.pendingImports) ? p.pendingImports : []).map(normalizePending).filter(Boolean);
-        state.importedEmailIds = Array.isArray(p.importedEmailIds) ? p.importedEmailIds.map(String) : [];
+        state.importedEmailIds = Array.isArray(p.importedEmailIds) ? [...new Set(p.importedEmailIds.map(String))] : [];
+        state.mailSenders = (Array.isArray(p.mailSenders) ? p.mailSenders : []).map(normalizeMailSender).filter(Boolean);
+        state.smartRules = (Array.isArray(p.smartRules) ? p.smartRules : []).map(normalizeSmartRule).filter(Boolean);
+        state.mailAuditMeta = normalizeMailAuditMeta(p.mailAuditMeta);
         state.monthlyBudget = Math.max(0, round2(p.monthlyBudget));
         state.lastReconcile = p.lastReconcile && typeof p.lastReconcile === 'object' ? p.lastReconcile : null;
         state.deletedTransactions = normalizeDeletedTransactions(p.deletedTransactions);
@@ -6338,7 +6971,10 @@ function getStatePayload() {
     accounts: state.accounts,
     cashflows: state.cashflows,
     pendingImports: state.pendingImports,
-    importedEmailIds: state.importedEmailIds.slice(-600),
+    importedEmailIds: [...new Set(state.importedEmailIds || [])].slice(-10000),
+    mailSenders: state.mailSenders || [],
+    smartRules: state.smartRules || [],
+    mailAuditMeta: state.mailAuditMeta || {},
     monthlyBudget: state.monthlyBudget || 0,
     lastReconcile: state.lastReconcile || null,
     deletedTransactions: state.deletedTransactions || [],
@@ -6609,7 +7245,14 @@ function mergeDriveData(remote) {
   state.pendingImports = mergeCollection(state.pendingImports, remote?.pendingImports, 'pending')
     .map(normalizePending).filter(Boolean)
     .filter(x => !recordIsDeleted(x, 'pending', state.deletedRecords));
-  state.importedEmailIds = [...new Set([...(remote?.importedEmailIds || []), ...(state.importedEmailIds || [])])].slice(-600);
+  state.importedEmailIds = [...new Set([...(remote?.importedEmailIds || []), ...(state.importedEmailIds || [])])].slice(-10000);
+  state.mailSenders = mergeCollection(state.mailSenders, remote?.mailSenders, 'mailSender')
+    .map(normalizeMailSender).filter(Boolean)
+    .filter(x => !recordIsDeleted(x, 'mailSender', state.deletedRecords));
+  state.smartRules = mergeCollection(state.smartRules, remote?.smartRules, 'smartRule')
+    .map(normalizeSmartRule).filter(Boolean)
+    .filter(x => !recordIsDeleted(x, 'smartRule', state.deletedRecords));
+  state.mailAuditMeta = mergeMailAuditMeta(state.mailAuditMeta, remote?.mailAuditMeta);
   if (Number(remote?.monthlyBudget) > 0 && !state.monthlyBudget) state.monthlyBudget = Number(remote.monthlyBudget);
   if (remote?.lastReconcile && (!state.lastReconcile || Date.parse(remote.lastReconcile.verifiedAt || 0) > Date.parse(state.lastReconcile.verifiedAt || 0))) {
     state.lastReconcile = remote.lastReconcile;
@@ -6679,6 +7322,9 @@ function migrateDrivePayload(remote) {
     cashflows: Array.isArray(remote.cashflows) ? remote.cashflows : [],
     pendingImports: Array.isArray(remote.pendingImports) ? remote.pendingImports : [],
     importedEmailIds: Array.isArray(remote.importedEmailIds) ? remote.importedEmailIds : [],
+    mailSenders: Array.isArray(remote.mailSenders) ? remote.mailSenders : [],
+    smartRules: Array.isArray(remote.smartRules) ? remote.smartRules : [],
+    mailAuditMeta: remote.mailAuditMeta && typeof remote.mailAuditMeta === 'object' ? remote.mailAuditMeta : {},
     monthlyBudget: Number(remote.monthlyBudget) || 0,
     deletedTransactions: Array.isArray(remote.deletedTransactions) ? remote.deletedTransactions : [],
     deletedRecords: Array.isArray(remote.deletedRecords) ? remote.deletedRecords : []
@@ -6760,7 +7406,10 @@ async function forceRestoreFromDrive() {
     state.accounts = remote.accounts.map(normalizeAccount).filter(Boolean);
     state.cashflows = remote.cashflows.map(normalizeCashflow).filter(Boolean);
     state.pendingImports = remote.pendingImports.map(normalizePending).filter(Boolean);
-    state.importedEmailIds = remote.importedEmailIds.map(String);
+    state.importedEmailIds = [...new Set(remote.importedEmailIds.map(String))];
+    state.mailSenders = (Array.isArray(remote.mailSenders) ? remote.mailSenders : []).map(normalizeMailSender).filter(Boolean);
+    state.smartRules = (Array.isArray(remote.smartRules) ? remote.smartRules : []).map(normalizeSmartRule).filter(Boolean);
+    state.mailAuditMeta = normalizeMailAuditMeta(remote.mailAuditMeta);
     state.monthlyBudget = Math.max(0, Number(remote.monthlyBudget) || 0);
     state.deletedTransactions = normalizeDeletedTransactions(remote.deletedTransactions);
     state.deletedRecords = normalizeDeletedRecords(remote.deletedRecords);
@@ -6965,6 +7614,9 @@ function backup() {
     cashflows: state.cashflows,
     pendingImports: state.pendingImports,
     importedEmailIds: state.importedEmailIds,
+    mailSenders: state.mailSenders || [],
+    smartRules: state.smartRules || [],
+    mailAuditMeta: state.mailAuditMeta || {},
     monthlyBudget: state.monthlyBudget,
     lastReconcile: state.lastReconcile,
     utilities: state.utilities,
@@ -7045,7 +7697,10 @@ async function restore(file) {
       state.accounts = (Array.isArray(obj.accounts) ? obj.accounts : []).map(normalizeAccount).filter(Boolean);
       state.cashflows = (Array.isArray(obj.cashflows) ? obj.cashflows : []).map(normalizeCashflow).filter(Boolean);
       state.pendingImports = (Array.isArray(obj.pendingImports) ? obj.pendingImports : []).map(normalizePending).filter(Boolean);
-      state.importedEmailIds = Array.isArray(obj.importedEmailIds) ? obj.importedEmailIds.map(String) : [];
+      state.importedEmailIds = Array.isArray(obj.importedEmailIds) ? [...new Set(obj.importedEmailIds.map(String))] : [];
+      state.mailSenders = (Array.isArray(obj.mailSenders) ? obj.mailSenders : []).map(normalizeMailSender).filter(Boolean);
+      state.smartRules = (Array.isArray(obj.smartRules) ? obj.smartRules : []).map(normalizeSmartRule).filter(Boolean);
+      state.mailAuditMeta = normalizeMailAuditMeta(obj.mailAuditMeta);
       state.monthlyBudget = Math.max(0, round2(obj.monthlyBudget));
       state.lastReconcile = obj.lastReconcile && typeof obj.lastReconcile === 'object' ? obj.lastReconcile : null;
       state.transactions.forEach(t => ensurePersonExists(t.person, t.createdAt));
@@ -9405,6 +10060,9 @@ function normalizeAccount(a) {
     last4: String(a.last4 || '').replace(/\D/g, '').slice(-4),
     institution: String(a.institution || '').trim(),
     senderEmails: String(a.senderEmails || '').trim(),
+    holderName: String(a.holderName || '').trim(),
+    upiIds: String(a.upiIds || '').trim(),
+    isSelfAccount: a.isSelfAccount !== false,
     openingBalance: round2(a.openingBalance),
     color: /^#[0-9a-f]{6}$/i.test(String(a.color || '')) ? String(a.color) : '#2563eb',
     lastVerifiedAt: a.lastVerifiedAt || null,
@@ -9433,6 +10091,11 @@ function normalizeCashflow(c) {
     needsReason: !!c.needsReason,
     source: String(c.source || 'manual'),
     refId: String(c.refId || ''),
+    channel: String(c.channel || ''),
+    vpa: String(c.vpa || ''),
+    senderEmail: String(c.senderEmail || ''),
+    availableBalance: (c.availableBalance !== undefined && c.availableBalance !== null && c.availableBalance !== '' && Number.isFinite(Number(c.availableBalance))) ? round2(c.availableBalance) : null,
+    dest: String(c.dest || ''),
     linkedTxId: c.linkedTxId ? String(c.linkedTxId) : '',
     linkedBillKey: c.linkedBillKey ? String(c.linkedBillKey) : '',
     createdAt,
@@ -9442,28 +10105,191 @@ function normalizeCashflow(c) {
 
 function normalizePending(p) {
   if (!p) return null;
+  const parseStatus = ['parsed', 'unparsed', 'ignored_suggested'].includes(p.parseStatus) ? p.parseStatus : 'parsed';
   const amount = Number(p.amount);
-  if (!Number.isFinite(amount) || amount <= 0) return null;
+  // Keep unparsed/ignored_suggested bank emails even if amount couldn't be extracted (amount = 0)!
+  const safeAmount = (Number.isFinite(amount) && amount > 0) ? round2(amount) : (parseStatus !== 'parsed' ? 0 : NaN);
+  if (!Number.isFinite(safeAmount) || (parseStatus === 'parsed' && safeAmount <= 0)) return null;
   const stamp = nowIso();
   return {
     id: p.id != null && String(p.id).trim() ? String(p.id) : makeId('pend'),
     type: ['expense', 'income', 'transfer'].includes(p.type) ? p.type : 'expense',
-    amount,
+    amount: safeAmount,
     date: p.date ? String(p.date).slice(0, 10) : localDateStr(),
-    merchant: String(p.merchant || 'Bank Alert').trim(),
+    emailDate: p.emailDate ? String(p.emailDate).slice(0, 10) : (p.date ? String(p.date).slice(0, 10) : localDateStr()),
+    merchant: String(p.merchant || (parseStatus === 'unparsed' ? 'Review Email' : 'Bank Alert')).trim(),
     accountId: p.accountId ? String(p.accountId) : '',
+    toAccountId: p.toAccountId ? String(p.toAccountId) : '',
     last4: String(p.last4 || '').replace(/\D/g, '').slice(-4),
-    category: String(p.category || 'Other').trim(),
+    category: String(p.category || (p.type === 'transfer' ? 'Transfer' : 'Other')).trim(),
     refId: String(p.refId || ''),
+    emailId: String(p.emailId || ''),
     source: String(p.source || 'sms'),
     senderEmail: String(p.senderEmail || '').trim(),
     subject: String(p.subject || '').trim(),
+    channel: String(p.channel || '').trim(),
+    vpa: String(p.vpa || '').trim().toLowerCase(),
+    availableBalance: (p.availableBalance !== undefined && p.availableBalance !== null && p.availableBalance !== '' && Number.isFinite(Number(p.availableBalance))) ? round2(p.availableBalance) : null,
     status: ['pending', 'added', 'ignored'].includes(p.status) ? p.status : 'pending',
-    confidence: p.confidence === 'low' ? 'low' : 'high',
+    parseStatus,
+    confidence: ['high', 'medium', 'low'].includes(p.confidence) ? p.confidence : (parseStatus === 'parsed' ? 'high' : 'low'),
+    dest: ['expense', 'income', 'transfer', 'ledger', 'bill', 'renewal', 'ignore', ''].includes(p.dest || '') ? (p.dest || '') : '',
     reason: String(p.reason || '').trim(),
-    rawText: String(p.rawText || '').slice(0, 1200),
+    reasonSource: String(p.reasonSource || '').trim(),
+    ignoreReason: String(p.ignoreReason || '').trim(),
+    ledgerType: ['out', 'in', 'returnin', 'returnout'].includes(p.ledgerType) ? p.ledgerType : '',
+    ledgerPerson: String(p.ledgerPerson || '').trim(),
+    billId: p.billId ? String(p.billId) : '',
+    renewalId: p.renewalId ? String(p.renewalId) : '',
+    linkedCfId: p.linkedCfId ? String(p.linkedCfId) : '',
+    linkedTxId: p.linkedTxId ? String(p.linkedTxId) : '',
+    linkedBillKey: p.linkedBillKey ? String(p.linkedBillKey) : '',
+    matchedRuleId: p.matchedRuleId ? String(p.matchedRuleId) : '',
+    matchedRuleName: String(p.matchedRuleName || '').trim(),
+    analysisNotes: Array.isArray(p.analysisNotes) ? p.analysisNotes.map(String).slice(0, 12) : [],
+    rawText: String(p.rawText || '').slice(0, 2400),
     createdAt: p.createdAt || stamp,
     updatedAt: p.updatedAt || stamp
+  };
+}
+
+function extractEmailAddress(str) {
+  const s = String(str || '').trim();
+  const m = s.match(/<([^>]+@[^>]+)>/);
+  if (m) return m[1].trim().toLowerCase();
+  const m2 = s.match(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/);
+  return m2 ? m2[1].trim().toLowerCase() : s.toLowerCase().replace(/^["']|["']$/g, '');
+}
+
+function extractDomain(email) {
+  const addr = extractEmailAddress(email);
+  const idx = addr.indexOf('@');
+  return idx >= 0 ? addr.slice(idx + 1).toLowerCase() : '';
+}
+
+function normalizeMailSender(s) {
+  if (!s) return null;
+  const email = extractEmailAddress(s.email || s.id || '');
+  if (!email || !email.includes('@')) return null;
+  const stamp = nowIso();
+  return {
+    id: String(s.id || email),
+    email,
+    domain: extractDomain(email),
+    displayName: String(s.displayName || '').trim(),
+    status: ['approved', 'muted', 'discovered'].includes(s.status) ? s.status : 'discovered',
+    accountId: s.accountId ? String(s.accountId) : '',
+    seenCount: Math.max(0, Number(s.seenCount) || 0),
+    txCount: Math.max(0, Number(s.txCount) || 0),
+    sampleSubjects: Array.isArray(s.sampleSubjects) ? s.sampleSubjects.map(String).slice(0, 5) : [],
+    detectedLast4: Array.isArray(s.detectedLast4) ? [...new Set(s.detectedLast4.map(x => String(x).replace(/\D/g, '').slice(-4)).filter(x => x.length === 4))].slice(0, 6) : [],
+    lastSeenDate: s.lastSeenDate ? String(s.lastSeenDate).slice(0, 10) : '',
+    createdAt: s.createdAt || stamp,
+    updatedAt: s.updatedAt || stamp
+  };
+}
+
+function upsertMailSender(rawFrom, patch = {}) {
+  const email = extractEmailAddress(rawFrom);
+  if (!email || !email.includes('@')) return null;
+  const displayFromHdr = String(rawFrom || '').includes('<') ? String(rawFrom).split('<')[0].replace(/["']/g, '').trim() : '';
+  const existing = state.mailSenders.find(x => x.email === email);
+  const stamp = nowIso();
+  if (existing) {
+    if (patch.displayName) existing.displayName = patch.displayName;
+    else if (!existing.displayName && displayFromHdr) existing.displayName = displayFromHdr;
+    // Never downgrade approved/muted back to discovered!
+    if (patch.status && (patch.status !== 'discovered' || existing.status === 'discovered')) existing.status = patch.status;
+    if (patch.accountId !== undefined && patch.accountId !== '') existing.accountId = String(patch.accountId);
+    if (patch.addSeen) existing.seenCount = (existing.seenCount || 0) + Number(patch.addSeen || 1);
+    if (patch.seenCount !== undefined) existing.seenCount = Math.max(existing.seenCount || 0, Number(patch.seenCount) || 0);
+    if (patch.addTx) existing.txCount = (existing.txCount || 0) + Number(patch.addTx || 1);
+    if (patch.subject) {
+      existing.sampleSubjects = [String(patch.subject).slice(0, 120), ...(existing.sampleSubjects || []).filter(t => t !== String(patch.subject).slice(0, 120))].slice(0, 5);
+    }
+    if (patch.last4) {
+      const l4 = String(patch.last4).replace(/\D/g, '').slice(-4);
+      if (l4.length === 4) existing.detectedLast4 = [...new Set([l4, ...(existing.detectedLast4 || [])])].slice(0, 6);
+    }
+    if (patch.lastSeenDate && (!existing.lastSeenDate || patch.lastSeenDate > existing.lastSeenDate)) {
+      existing.lastSeenDate = String(patch.lastSeenDate).slice(0, 10);
+    }
+    existing.updatedAt = stamp;
+    return existing;
+  }
+  const created = normalizeMailSender({
+    id: email,
+    email,
+    displayName: patch.displayName || displayFromHdr,
+    status: patch.status || 'discovered',
+    accountId: patch.accountId || '',
+    seenCount: patch.seenCount ?? (patch.addSeen ? Number(patch.addSeen) : 0),
+    txCount: patch.addTx ? Number(patch.addTx) : 0,
+    sampleSubjects: patch.subject ? [String(patch.subject).slice(0, 120)] : [],
+    detectedLast4: patch.last4 ? [String(patch.last4)] : [],
+    lastSeenDate: patch.lastSeenDate || '',
+    createdAt: stamp,
+    updatedAt: stamp
+  });
+  if (created) state.mailSenders.push(created);
+  return created;
+}
+
+function normalizeSmartRule(r) {
+  if (!r || !String(r.pattern || '').trim()) return null;
+  const stamp = nowIso();
+  return {
+    id: r.id != null && String(r.id).trim() ? String(r.id) : makeId('rule'),
+    name: String(r.name || r.pattern).trim(),
+    enabled: r.enabled !== false,
+    matchField: ['any', 'merchant', 'vpa', 'sender', 'text'].includes(r.matchField) ? r.matchField : 'any',
+    pattern: String(r.pattern).trim().toLowerCase(),
+    dirMatch: ['any', 'expense', 'income', 'transfer'].includes(r.dirMatch) ? r.dirMatch : 'any',
+    dest: ['expense', 'income', 'transfer', 'ledger', 'bill', 'renewal', 'ignore'].includes(r.dest) ? r.dest : 'expense',
+    type: ['expense', 'income', 'transfer'].includes(r.type) ? r.type : (r.dest === 'income' ? 'income' : r.dest === 'transfer' ? 'transfer' : 'expense'),
+    category: String(r.category || 'Other').trim(),
+    accountId: r.accountId ? String(r.accountId) : '',
+    toAccountId: r.toAccountId ? String(r.toAccountId) : '',
+    reason: String(r.reason || '').trim(),
+    ledgerType: ['out', 'in', 'returnin', 'returnout'].includes(r.ledgerType) ? r.ledgerType : '',
+    ledgerPerson: String(r.ledgerPerson || '').trim(),
+    billId: r.billId ? String(r.billId) : '',
+    renewalId: r.renewalId ? String(r.renewalId) : '',
+    hitCount: Math.max(0, Number(r.hitCount) || 0),
+    createdAt: r.createdAt || stamp,
+    updatedAt: r.updatedAt || stamp
+  };
+}
+
+function normalizeMailAuditMeta(m) {
+  const src = m && typeof m === 'object' ? m : {};
+  return {
+    lastFullFetchAt: src.lastFullFetchAt || null,
+    lastRangeFrom: String(src.lastRangeFrom || ''),
+    lastRangeTo: String(src.lastRangeTo || ''),
+    lastMode: String(src.lastMode || ''),
+    lastDiscoveredAt: src.lastDiscoveredAt || null,
+    monthlyCoverage: src.monthlyCoverage && typeof src.monthlyCoverage === 'object' ? { ...src.monthlyCoverage } : {}
+  };
+}
+
+function mergeMailAuditMeta(local, remote) {
+  const l = normalizeMailAuditMeta(local);
+  const r = normalizeMailAuditMeta(remote);
+  const useR = Date.parse(r.lastFullFetchAt || 0) > Date.parse(l.lastFullFetchAt || 0);
+  const cov = { ...r.monthlyCoverage, ...l.monthlyCoverage };
+  Object.keys(r.monthlyCoverage || {}).forEach(k => {
+    const lv = l.monthlyCoverage?.[k];
+    const rv = r.monthlyCoverage[k];
+    if (!lv || Date.parse(rv?.lastFetchedAt || 0) > Date.parse(lv?.lastFetchedAt || 0)) cov[k] = rv;
+  });
+  return {
+    lastFullFetchAt: useR ? r.lastFullFetchAt : l.lastFullFetchAt,
+    lastRangeFrom: useR ? r.lastRangeFrom : l.lastRangeFrom,
+    lastRangeTo: useR ? r.lastRangeTo : l.lastRangeTo,
+    lastMode: useR ? r.lastMode : l.lastMode,
+    lastDiscoveredAt: Date.parse(r.lastDiscoveredAt || 0) > Date.parse(l.lastDiscoveredAt || 0) ? r.lastDiscoveredAt : l.lastDiscoveredAt,
+    monthlyCoverage: cov
   };
 }
 
@@ -9533,6 +10359,9 @@ function openAccountModal(id = null) {
   $('acctOpening').value = a ? String(a.openingBalance) : '';
   $('acctInstitution').value = a?.institution || '';
   if ($('acctSenderEmails')) $('acctSenderEmails').value = a?.senderEmails || '';
+  if ($('acctHolderName')) $('acctHolderName').value = a?.holderName || (state.profile?.name || '');
+  if ($('acctUpiIds')) $('acctUpiIds').value = a?.upiIds || '';
+  if ($('acctIsSelf')) $('acctIsSelf').checked = a ? (a.isSelfAccount !== false) : true;
   $('acctInvestHint')?.classList.toggle('hidden', $('acctType').value !== 'invest');
   ui.acctColor = a?.color || '#2563eb';
   $('acctColorSwatches').querySelectorAll('.swatchBtn').forEach(b => {
@@ -9547,20 +10376,32 @@ function saveAccount() {
   if (!name) { toast('Please enter an account or wallet name.', 'err'); $('acctName').focus(); return; }
   const old = ui.editingAcctId ? accountById(ui.editingAcctId) : null;
   const stamp = nowIso();
+  const senderEmails = $('acctSenderEmails')?.value.trim() || '';
   const obj = normalizeAccount({
     id: old ? old.id : makeId('acct'),
     name,
     type: $('acctType').value,
     last4: $('acctLast4').value.replace(/\D/g, '').slice(-4),
     institution: $('acctInstitution').value.trim(),
-    senderEmails: $('acctSenderEmails')?.value.trim() || '',
+    senderEmails,
+    holderName: $('acctHolderName')?.value.trim() || '',
+    upiIds: $('acctUpiIds')?.value.trim() || '',
+    isSelfAccount: $('acctIsSelf') ? $('acctIsSelf').checked : true,
     openingBalance: Number($('acctOpening').value) || 0,
     color: ui.acctColor,
+    lastVerifiedAt: old?.lastVerifiedAt || null,
+    lastActualBalance: old?.lastActualBalance ?? null,
     createdAt: old?.createdAt || stamp,
     updatedAt: stamp
   });
   if (old) state.accounts = state.accounts.map(x => sameId(x.id, old.id) ? obj : x);
   else state.accounts.push(obj);
+  // Sync senderEmails into approved mailSenders registry automatically!
+  if (senderEmails) {
+    senderEmails.split(/[,;\s]+/).map(x => extractEmailAddress(x)).filter(Boolean).forEach(email => {
+      upsertMailSender(email, { status: 'approved', accountId: obj.id, displayName: obj.institution || obj.name });
+    });
+  }
   save();
   closeModal('accountModal');
   renderManager();
@@ -9715,8 +10556,105 @@ function exportCashflowsCsv() {
   toast('Money Manager exported to CSV', 'ok');
 }
 
-/* ---- "Why was this money transferred?" Reason Prompt ---- */
+/* ---- Unified Analyze, Route & Intelligence Modal ---- */
 let reasonSelectedCat = 'Other';
+let reasonPeopleLoaded = false;
+
+function getDestLabel(dest, item = {}) {
+  const map = {
+    expense: '💸 Manager Expense',
+    income: '💰 Manager Income',
+    transfer: '⇄ Self-Transfer',
+    ledger: `🤝 Ledger${item.ledgerPerson ? ': ' + item.ledgerPerson : ''}`,
+    bill: '💡 Monthly Bill',
+    renewal: '🔔 Renewal',
+    ignore: '🚫 Ignored'
+  };
+  return map[dest] || (item.type === 'income' ? '💰 Income' : item.type === 'transfer' ? '⇄ Transfer' : '💸 Expense');
+}
+
+function populateReasonBillsAndRenewals(selectedBillId = '', selectedRenewalId = '') {
+  const bSel = $('reasonBillSelect');
+  if (bSel) {
+    const opts = state.utilities.length
+      ? state.utilities.map(u => `<option value="${esc(u.id)}">${esc(u.emoji || '💡')} ${esc(u.name)}${u.amount ? ' (' + ru(u.amount) + ')' : ''}</option>`).join('')
+      : '<option value="">— No monthly bills added yet —</option>';
+    bSel.innerHTML = opts;
+    if (selectedBillId && state.utilities.some(u => sameId(u.id, selectedBillId))) bSel.value = selectedBillId;
+  }
+  const rSel = $('reasonRenewalSelect');
+  if (rSel) {
+    const opts = state.renewals.length
+      ? state.renewals.map(r => `<option value="${esc(r.id)}">${esc(r.emoji || '🔔')} ${esc(r.name)} (due ${esc(r.endDate)})</option>`).join('')
+      : '<option value="">— No renewals added yet —</option>';
+    rSel.innerHTML = opts;
+    if (selectedRenewalId && state.renewals.some(r => sameId(r.id, selectedRenewalId))) rSel.value = selectedRenewalId;
+  }
+  const dl = $('reasonPeopleDatalist');
+  if (dl) {
+    const names = [...new Set([...state.people.map(p => p.name), ...state.transactions.map(t => t.person)].filter(Boolean))].sort();
+    dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+}
+
+function setReasonDest(dest) {
+  ui.reasonDest = dest || 'expense';
+  document.querySelectorAll('#reasonDestGrid [data-dest]').forEach(b => {
+    b.classList.toggle('active', b.dataset.dest === ui.reasonDest);
+  });
+  const isIgnore = ui.reasonDest === 'ignore';
+  const isTransfer = ui.reasonDest === 'transfer';
+  const isLedger = ui.reasonDest === 'ledger';
+  const isBill = ui.reasonDest === 'bill';
+  const isRenewal = ui.reasonDest === 'renewal';
+
+  $('reasonType').value = ui.reasonDest === 'income' ? 'income' : isTransfer ? 'transfer' : 'expense';
+  $('reasonAccountLabel').textContent = isTransfer ? 'From Account (In My Name)' : (ui.reasonDest === 'income' ? 'Received Into Account' : 'From / My Account');
+  $('reasonToAccountWrap')?.classList.toggle('hidden', !isTransfer);
+  $('reasonMerchantCol')?.classList.toggle('hidden', isTransfer);
+  $('reasonTransferMerchantWrap')?.classList.toggle('hidden', !isTransfer);
+  $('reasonLedgerSection')?.classList.toggle('hidden', !isLedger);
+  $('reasonBillSection')?.classList.toggle('hidden', !isBill);
+  $('reasonRenewalSection')?.classList.toggle('hidden', !isRenewal);
+  $('reasonIgnoreSection')?.classList.toggle('hidden', !isIgnore);
+  $('reasonCatAndNoteWrap')?.classList.toggle('hidden', isIgnore);
+  $('reasonAccountsWrap')?.classList.toggle('hidden', isIgnore);
+
+  if (isTransfer && reasonSelectedCat !== 'Invest') reasonSelectedCat = 'Transfer';
+  else if (ui.reasonDest === 'income' && ['Food', 'Groceries', 'Fuel', 'Bills', 'Shopping', 'Transfer'].includes(reasonSelectedCat)) reasonSelectedCat = 'Other';
+  else if (isBill) reasonSelectedCat = 'Bills';
+  else if (isLedger && !['Lent', 'Borrowed', 'Returned', 'Repaid'].includes(reasonSelectedCat)) {
+    const lt = $('reasonLedgerType')?.value || 'out';
+    reasonSelectedCat = lt === 'in' ? 'Borrowed' : lt === 'returnin' ? 'Returned' : lt === 'returnout' ? 'Repaid' : 'Lent';
+  }
+  renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; });
+  $('reasonSaveBtn').textContent = isIgnore ? 'Mark Ignored' : 'Save & Route';
+  refreshReasonRuleMatchCount();
+}
+
+function countRuleMatchesOnPending(field, pattern, dirMatch = 'any', excludeId = '') {
+  const pat = String(pattern || '').trim().toLowerCase();
+  if (!pat) return 0;
+  return state.pendingImports.filter(p => {
+    if (p.status !== 'pending') return false;
+    if (excludeId && sameId(p.id, excludeId)) return false;
+    if (dirMatch && dirMatch !== 'any' && p.type !== dirMatch) return false;
+    return testRuleField(p, field, pat);
+  }).length;
+}
+
+function refreshReasonRuleMatchCount() {
+  const lbl = $('reasonRuleApplyLabel');
+  if (!lbl) return;
+  const field = $('reasonRuleField')?.value || 'merchant';
+  const pattern = $('reasonRulePattern')?.value || '';
+  const excl = ui.reasonTarget?.kind === 'pending' ? ui.reasonTarget.id : '';
+  const cnt = countRuleMatchesOnPending(field, pattern, 'any', excl);
+  lbl.innerHTML = cnt > 0
+    ? `<b>Also apply to ${cnt} matching pending mail${cnt === 1 ? '' : 's'} now</b><small>Pre-fills category, reason, account &amp; route without skipping review.</small>`
+    : `<b>Also apply to matching pending mails in inbox</b><small>No other pending mails match this pattern yet — future fetches will.</small>`;
+}
+
 function openReasonModal(kind, id) {
   const item = kind === 'pending'
     ? state.pendingImports.find(x => sameId(x.id, id))
@@ -9724,16 +10662,40 @@ function openReasonModal(kind, id) {
   if (!item) return;
   ui.reasonTarget = { kind, id: String(item.id) };
   reasonSelectedCat = item.category || (item.type === 'transfer' ? 'Transfer' : 'Other');
-  const dirLabel = item.type === 'income' ? 'Received' : item.type === 'transfer' ? 'Transferred' : 'Spent';
-  $('reasonModalTitle').textContent = item.type === 'income' ? '💰 Where did this money come from?' : '🤔 Why was this money transferred?';
+  const dirLabel = item.parseStatus === 'unparsed'
+    ? '⚠ Unparsed Bank Mail'
+    : item.type === 'income' ? 'Incoming' : item.type === 'transfer' ? 'Self-Transfer' : 'Outgoing';
+
+  $('reasonModalTitle').textContent = item.status === 'added'
+    ? '👁 View / Update Routed Entry'
+    : item.parseStatus === 'unparsed'
+      ? '⚠ Manual Review (Unparsed Bank Mail)'
+      : '🧭 Analyze & Route Transaction';
+
   $('reasonSummaryBanner').innerHTML = `
     <div>
       <small>${esc(dirLabel)} • ${esc(formatDateFull(item.date))}${item.source === 'gmail' ? ' • 📧 Gmail' : item.source === 'sms' ? ' • 📲 SMS' : ''}${item.refId ? ' • Ref ' + esc(item.refId) : ''}</small>
-      <b>${ruExact(item.amount)}</b>
+      <b>${item.amount > 0 ? ruExact(item.amount) : 'Enter ₹ amount'}</b>
     </div>
-    <div style="text-align:right;font-size:0.76rem;opacity:0.9">${esc(item.merchant || (item.type === 'transfer' ? 'Transfer' : 'Alert'))}${item.confidence === 'low' ? '<br/><span style="color:#fde047;font-weight:800">⚠ Verify details</span>' : ''}</div>`;
+    <div style="text-align:right;font-size:0.74rem;opacity:0.92">${esc(item.merchant || item.subject || 'Alert')}${item.confidence === 'low' || item.parseStatus === 'unparsed' ? '<br/><span style="color:#fde047;font-weight:800">⚠ Verify carefully</span>' : ''}</div>`;
 
-  // Populate Full Original Email Evidence Viewer with highlighted figures
+  // Analysis Breakdown Chips
+  const chips = [];
+  if (item.channel) chips.push(`<span class="chipTag blue">💳 ${esc(item.channel)}</span>`);
+  if (item.vpa) chips.push(`<span class="chipTag purple">🆔 ${esc(item.vpa)}</span>`);
+  if (item.availableBalance !== null && item.availableBalance !== undefined) {
+    chips.push(`<span class="chipTag green">🏦 Avl Bal: ${ruExact(item.availableBalance)}</span>`);
+  }
+  if (item.matchedRuleName) chips.push(`<span class="chipTag purple">🧠 Rule: ${esc(item.matchedRuleName)}</span>`);
+  if (item.reasonSource) chips.push(`<span class="chipTag">📝 Reason: ${esc(item.reasonSource)}</span>`);
+  if (item.status === 'added' && item.dest) chips.push(`<span class="chipTag green">✅ Routed → ${esc(getDestLabel(item.dest, item))}</span>`);
+  if (item.parseStatus === 'ignored_suggested') chips.push(`<span class="chipTag amber">⚠ Auto-flagged: ${esc(item.ignoreReason || 'Non-transaction')}</span>`);
+  if (Array.isArray(item.analysisNotes)) {
+    item.analysisNotes.slice(0, 4).forEach(n => chips.push(`<span class="chipTag">${esc(n)}</span>`));
+  }
+  if ($('reasonAnalysisChips')) $('reasonAnalysisChips').innerHTML = chips.join('');
+
+  // Populate Full Original Email Evidence Viewer with highlighted tokens
   const evBox = $('reasonEmailEvidence');
   const evBody = $('reasonEmailEvidenceBody');
   if (evBox && evBody) {
@@ -9742,10 +10704,12 @@ function openReasonModal(kind, id) {
       const tokens = [
         item.last4,
         item.refId,
-        String(item.amount),
-        formatMoney(item.amount)
+        item.vpa,
+        item.amount > 0 ? String(item.amount) : '',
+        item.amount > 0 ? formatMoney(item.amount) : '',
+        item.availableBalance != null ? String(item.availableBalance) : ''
       ].filter(t => t && t.length >= 2);
-      tokens.forEach(tok => {
+      [...new Set(tokens)].forEach(tok => {
         const safe = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         highlighted = highlighted.replace(new RegExp(`(${safe})`, 'gi'), '<mark class="emailHl">$1</mark>');
       });
@@ -9754,6 +10718,8 @@ function openReasonModal(kind, id) {
         ${item.subject ? `<b>Subject:</b><span>${esc(item.subject)}</span>` : ''}
         ${item.refId ? `<b>Ref / UTR:</b><span>${esc(item.refId)}</span>` : ''}
         ${item.last4 ? `<b>Card / A/c:</b><span>•••• ${esc(item.last4)}</span>` : ''}
+        ${item.vpa ? `<b>UPI VPA:</b><span>${esc(item.vpa)}</span>` : ''}
+        ${item.availableBalance != null ? `<b>Avl Bal:</b><span>${ruExact(item.availableBalance)}</span>` : ''}
       </div><div>${highlighted || 'No body text captured.'}</div>`;
       evBox.classList.remove('hidden');
       evBox.open = true;
@@ -9762,112 +10728,409 @@ function openReasonModal(kind, id) {
     }
   }
 
-  if ($('reasonType')) $('reasonType').value = item.type || 'expense';
-  if ($('reasonAmount')) $('reasonAmount').value = String(item.amount);
-  if ($('reasonDate')) $('reasonDate').value = item.date || localDateStr();
+  $('reasonAmount').value = item.amount > 0 ? String(item.amount) : '';
+  $('reasonDate').value = item.date || localDateStr();
   populateAccountSelect($('reasonAccount'), true, item.accountId || (state.accounts[0]?.id || ''));
+  const defaultTo = item.toAccountId || (state.accounts.find(a => !sameId(a.id, item.accountId))?.id || '');
+  populateAccountSelect($('reasonToAccount'), true, defaultTo);
   $('reasonMerchant').value = item.merchant || '';
+  if ($('reasonMerchantTransfer')) $('reasonMerchantTransfer').value = item.merchant || '';
   $('reasonText').value = item.reason || '';
-  $('reasonLinkLedger').checked = false;
-  $('reasonLedgerFields').classList.add('hidden');
-  $('reasonLedgerType').value = item.type === 'income' ? 'returnin' : 'out';
-  $('reasonLedgerPerson').value = item.merchant || '';
+
+  populateReasonBillsAndRenewals(item.billId || '', item.renewalId || '');
+  if ($('reasonBillMonth')) $('reasonBillMonth').value = String(item.date || localDateStr()).slice(0, 7);
+  $('reasonLedgerType').value = item.ledgerType || (item.type === 'income' ? 'returnin' : 'out');
+  $('reasonLedgerPerson').value = item.ledgerPerson || item.merchant || '';
+  if ($('reasonLedgerReflectAcct')) $('reasonLedgerReflectAcct').checked = true;
+  if ($('reasonIgnoreReason')) $('reasonIgnoreReason').value = item.ignoreReason || '';
+
+  // Pre-fill smartest rule learning token
+  const smartField = item.vpa ? 'vpa' : (item.merchant && !/^(bank debit|bank credit|card spend|review email|bank alert|transfer)$/i.test(item.merchant) ? 'merchant' : (item.senderEmail ? 'sender' : 'text'));
+  const smartPat = smartField === 'vpa' ? item.vpa
+    : smartField === 'merchant' ? item.merchant
+      : smartField === 'sender' ? extractEmailAddress(item.senderEmail)
+        : (item.subject || '').slice(0, 32);
+  if ($('reasonLearnRule')) $('reasonLearnRule').checked = false;
+  if ($('reasonLearnRuleFields')) $('reasonLearnRuleFields').classList.add('hidden');
+  if ($('reasonRuleField')) $('reasonRuleField').value = smartField;
+  if ($('reasonRulePattern')) $('reasonRulePattern').value = smartPat || '';
+  if ($('reasonRuleApplyExisting')) $('reasonRuleApplyExisting').checked = true;
+
+  // Determine initial destination
+  let initDest = item.dest || '';
+  if (!initDest) {
+    if (item.status === 'ignored' || item.parseStatus === 'ignored_suggested') initDest = 'ignore';
+    else if (item.linkedTxId) initDest = 'ledger';
+    else if (item.linkedBillKey && String(item.linkedBillKey).startsWith('renewal|')) initDest = 'renewal';
+    else if (item.linkedBillKey) initDest = 'bill';
+    else if (item.type === 'transfer') initDest = 'transfer';
+    else if (item.type === 'income') initDest = 'income';
+    else initDest = 'expense';
+  }
+  setReasonDest(initDest);
   $('reasonDiscardBtn').textContent = kind === 'pending' ? 'Ignore' : 'Delete';
-  renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; });
   openModal('reasonModal');
-  setTimeout(() => $('reasonText').focus(), 60);
+  setTimeout(() => (item.amount > 0 ? $('reasonText') : $('reasonAmount')).focus(), 60);
+}
+
+function unlinkPendingSideEffects(p) {
+  if (!p) return;
+  if (p.linkedCfId) {
+    const idx = state.cashflows.findIndex(c => sameId(c.id, p.linkedCfId));
+    if (idx !== -1) {
+      const removed = state.cashflows.splice(idx, 1)[0];
+      markRecordDeleted('cashflow', removed.id);
+    }
+    p.linkedCfId = '';
+  }
+  if (p.linkedTxId) {
+    const idx = state.transactions.findIndex(t => sameId(t.id, p.linkedTxId));
+    if (idx !== -1) {
+      const removed = state.transactions.splice(idx, 1)[0];
+      markTransactionDeleted(removed.id);
+    }
+    p.linkedTxId = '';
+  }
+  if (p.linkedBillKey && !String(p.linkedBillKey).startsWith('renewal|')) {
+    const [bId, ym] = String(p.linkedBillKey).split('|');
+    const u = state.utilities.find(x => sameId(x.id, bId));
+    if (u && ym) {
+      if (u.paid) delete u.paid[ym];
+      if (u.paidAmounts) delete u.paidAmounts[ym];
+      if (u.paidDates) delete u.paidDates[ym];
+      if (u.paidAccounts) delete u.paidAccounts[ym];
+      u.updatedAt = nowIso();
+    }
+    p.linkedBillKey = '';
+  }
 }
 
 function saveReasonModal() {
   if (!ui.reasonTarget) return;
   const { kind, id } = ui.reasonTarget;
-  const edType = $('reasonType')?.value || 'expense';
+  const dest = ui.reasonDest || 'expense';
+  const stamp = nowIso();
+
+  // ---- Route: Ignore (Audit Only) ----
+  if (dest === 'ignore') {
+    const igReason = ($('reasonIgnoreReason')?.value.trim()) || ($('reasonIgnorePreset')?.value || 'Ignored');
+    if (kind === 'pending') {
+      const p = state.pendingImports.find(x => sameId(x.id, id));
+      if (!p) return;
+      unlinkPendingSideEffects(p);
+      Object.assign(p, { status: 'ignored', dest: 'ignore', ignoreReason: igReason, updatedAt: stamp });
+      maybeLearnRuleFromModal(p, 'ignore', 'expense', 'Other', '', '', igReason, '', '', '', '');
+    } else {
+      closeModal('reasonModal');
+      deleteCashflow(id);
+      return;
+    }
+    save();
+    closeModal('reasonModal');
+    renderAll();
+    toast('Kept in Mail Audit as Ignored (won\'t affect balances)', 'info');
+    return;
+  }
+
   const edAmount = round2($('reasonAmount')?.value || 0);
   const edDate = $('reasonDate')?.value || localDateStr();
   if (!Number.isFinite(edAmount) || edAmount <= 0) {
     toast('Please enter a valid amount.', 'err');
+    $('reasonAmount')?.focus();
     return;
   }
-  const reason = $('reasonText').value.trim() || reasonSelectedCat;
-  const merchant = $('reasonMerchant').value.trim();
-  const accountId = $('reasonAccount').value;
-  const stamp = nowIso();
-  let savedAmount = edAmount, savedDate = edDate;
 
-  if (kind === 'pending') {
-    const p = state.pendingImports.find(x => sameId(x.id, id));
-    if (!p) return;
-    const cf = normalizeCashflow({
-      id: makeId('cf'),
-      type: edType,
-      amount: edAmount,
-      date: edDate,
-      accountId,
-      merchant,
-      category: reasonSelectedCat,
-      reason,
-      needsReason: false,
-      source: p.source,
-      refId: p.refId,
-      createdAt: stamp,
-      updatedAt: stamp
-    });
-    state.cashflows.unshift(cf);
-    // Keep audit trail instead of deleting!
-    Object.assign(p, {
-      status: 'added',
-      type: edType,
-      amount: edAmount,
-      date: edDate,
-      accountId,
-      merchant,
-      category: reasonSelectedCat,
-      reason,
-      linkedCfId: cf.id,
-      updatedAt: stamp
-    });
-  } else {
-    const c = state.cashflows.find(x => sameId(x.id, id));
-    if (!c) return;
-    c.type = edType;
-    c.amount = edAmount;
-    c.date = edDate;
-    c.category = reasonSelectedCat;
-    c.reason = reason;
-    c.merchant = merchant || c.merchant;
-    c.accountId = accountId || c.accountId;
-    c.needsReason = false;
-    c.updatedAt = stamp;
+  const accountId = $('reasonAccount')?.value || '';
+  const toAccountId = dest === 'transfer' ? ($('reasonToAccount')?.value || '') : '';
+  if (dest === 'transfer') {
+    if (!accountId || !toAccountId) {
+      toast('Select both From and To accounts for a self-transfer.', 'err');
+      return;
+    }
+    if (sameId(accountId, toAccountId)) {
+      toast('From and To accounts must be different.', 'err');
+      return;
+    }
   }
 
-  // Optional: also log in People Ledger (symmetrically linked so no double counting!)
-  let createdCf = kind === 'pending' ? (state.cashflows[0] || null) : (state.cashflows.find(x => sameId(x.id, id)) || null);
-  if ($('reasonLinkLedger').checked && createdCf && !createdCf.linkedTxId) {
-    const person = $('reasonLedgerPerson').value.trim() || merchant || 'Unnamed';
-    const lType = $('reasonLedgerType').value;
-    const newTxId = makeId('tx');
-    state.transactions.unshift({
-      id: newTxId,
-      type: lType,
-      desc: person,
-      person,
-      amount: savedAmount,
-      date: savedDate,
-      note: reason,
-      accountId: createdCf.accountId || '',
-      linkedCfId: createdCf.id,
-      createdAt: stamp,
+  const merchant = dest === 'transfer'
+    ? ($('reasonMerchantTransfer')?.value.trim() || `${accountById(accountId)?.name || 'Account'} → ${accountById(toAccountId)?.name || 'Account'}`)
+    : ($('reasonMerchant')?.value.trim() || '');
+  const reason = $('reasonText')?.value.trim() || reasonSelectedCat;
+  const edType = dest === 'transfer' ? 'transfer'
+    : dest === 'income' ? 'income'
+      : dest === 'ledger' ? (['in', 'returnin'].includes($('reasonLedgerType')?.value) ? 'income' : 'expense')
+        : 'expense';
+
+  const billId = dest === 'bill' ? ($('reasonBillSelect')?.value || '') : '';
+  const billYm = dest === 'bill' ? ($('reasonBillMonth')?.value || edDate.slice(0, 7)) : '';
+  if (dest === 'bill' && !billId) {
+    toast('Add or select a Monthly Bill first.', 'err');
+    return;
+  }
+  const renewalId = dest === 'renewal' ? ($('reasonRenewalSelect')?.value || '') : '';
+  if (dest === 'renewal' && !renewalId) {
+    toast('Add or select a Renewal first.', 'err');
+    return;
+  }
+  const ledgerType = dest === 'ledger' ? ($('reasonLedgerType')?.value || 'out') : '';
+  const ledgerPerson = dest === 'ledger' ? ($('reasonLedgerPerson')?.value.trim() || merchant || 'Unnamed') : '';
+  const reflectAcct = dest === 'ledger' ? (!!$('reasonLedgerReflectAcct')?.checked) : true;
+  const linkedBillKey = dest === 'bill' ? `${billId}|${billYm}` : dest === 'renewal' ? `renewal|${renewalId}` : '';
+
+  const pRef = kind === 'pending' ? state.pendingImports.find(x => sameId(x.id, id)) : null;
+  if (kind === 'pending' && !pRef) return;
+
+  let cf = null;
+  if (kind === 'pending') {
+    // Prevent duplicate cashflow when re-editing an already-routed pending mail!
+    cf = pRef.linkedCfId ? state.cashflows.find(c => sameId(c.id, pRef.linkedCfId)) : null;
+    if (!reflectAcct && cf) {
+      state.cashflows = state.cashflows.filter(c => !sameId(c.id, cf.id));
+      markRecordDeleted('cashflow', cf.id);
+      cf = null;
+    } else if (reflectAcct) {
+      const billObj = billId ? state.utilities.find(u => sameId(u.id, billId)) : null;
+      const renObj = renewalId ? state.renewals.find(r => sameId(r.id, renewalId)) : null;
+      const cfMerchant = billObj ? billObj.name : renObj ? renObj.name : (ledgerPerson || merchant);
+      if (cf) {
+        Object.assign(cf, {
+          type: edType, amount: edAmount, date: edDate, accountId, toAccountId,
+          merchant: cfMerchant, category: reasonSelectedCat, reason,
+          needsReason: false, dest, linkedBillKey,
+          channel: pRef.channel || cf.channel || '', vpa: pRef.vpa || cf.vpa || '',
+          senderEmail: pRef.senderEmail || cf.senderEmail || '',
+          availableBalance: pRef.availableBalance ?? cf.availableBalance ?? null,
+          updatedAt: stamp
+        });
+      } else {
+        cf = normalizeCashflow({
+          id: makeId('cf'), type: edType, amount: edAmount, date: edDate, accountId, toAccountId,
+          merchant: cfMerchant, category: reasonSelectedCat, reason,
+          needsReason: false, source: pRef.source, refId: pRef.refId,
+          channel: pRef.channel || '', vpa: pRef.vpa || '', senderEmail: pRef.senderEmail || '',
+          availableBalance: pRef.availableBalance ?? null, dest, linkedBillKey,
+          createdAt: stamp, updatedAt: stamp
+        });
+        state.cashflows.unshift(cf);
+      }
+    }
+
+    // Handle Bill link/unlink cleanly
+    if (pRef.linkedBillKey && pRef.linkedBillKey !== linkedBillKey && !String(pRef.linkedBillKey).startsWith('renewal|')) {
+      const [oldBId, oldYm] = String(pRef.linkedBillKey).split('|');
+      const oldU = state.utilities.find(x => sameId(x.id, oldBId));
+      if (oldU && oldYm) {
+        delete oldU.paid?.[oldYm]; delete oldU.paidAmounts?.[oldYm];
+        delete oldU.paidDates?.[oldYm]; delete oldU.paidAccounts?.[oldYm];
+        oldU.updatedAt = stamp;
+      }
+    }
+    if (dest === 'bill' && billId) {
+      const u = state.utilities.find(x => sameId(x.id, billId));
+      if (u) {
+        u.paid = u.paid || {}; u.paidAmounts = u.paidAmounts || {};
+        u.paidDates = u.paidDates || {}; u.paidAccounts = u.paidAccounts || {};
+        u.paid[billYm] = true; u.paidAmounts[billYm] = edAmount;
+        u.paidDates[billYm] = edDate;
+        if (accountId) u.paidAccounts[billYm] = accountId; else delete u.paidAccounts[billYm];
+        u.updatedAt = stamp;
+      }
+    }
+
+    // Handle Ledger link/unlink cleanly
+    let txId = '';
+    if (dest === 'ledger') {
+      const existingTx = pRef.linkedTxId ? state.transactions.find(t => sameId(t.id, pRef.linkedTxId)) : null;
+      if (existingTx) {
+        Object.assign(existingTx, {
+          type: ledgerType, desc: ledgerPerson, person: ledgerPerson, amount: edAmount,
+          date: edDate, note: reason, accountId: reflectAcct ? accountId : '',
+          linkedCfId: cf ? cf.id : '', updatedAt: stamp
+        });
+        txId = existingTx.id;
+      } else {
+        txId = makeId('tx');
+        state.transactions.unshift({
+          id: txId, type: ledgerType, desc: ledgerPerson, person: ledgerPerson,
+          amount: edAmount, date: edDate, note: reason,
+          accountId: reflectAcct ? accountId : '', linkedCfId: cf ? cf.id : '',
+          createdAt: stamp, updatedAt: stamp
+        });
+      }
+      if (cf) cf.linkedTxId = txId;
+      ensurePersonExists(ledgerPerson, stamp);
+    } else if (pRef.linkedTxId) {
+      const ti = state.transactions.findIndex(t => sameId(t.id, pRef.linkedTxId));
+      if (ti !== -1) {
+        const rem = state.transactions.splice(ti, 1)[0];
+        markTransactionDeleted(rem.id);
+      }
+      if (cf) cf.linkedTxId = '';
+    }
+
+    Object.assign(pRef, {
+      status: 'added', parseStatus: 'parsed', dest, type: edType, amount: edAmount, date: edDate,
+      accountId, toAccountId, merchant, category: reasonSelectedCat, reason,
+      reasonSource: 'User Verified', ignoreReason: '',
+      ledgerType, ledgerPerson, billId, renewalId,
+      linkedCfId: cf ? cf.id : '', linkedTxId: txId, linkedBillKey,
       updatedAt: stamp
     });
-    createdCf.linkedTxId = newTxId;
-    ensurePersonExists(person, stamp);
-    renderMoney();
+
+    maybeLearnRuleFromModal(pRef, dest, edType, reasonSelectedCat, accountId, toAccountId, reason, ledgerType, ledgerPerson, billId, renewalId);
+  } else {
+    cf = state.cashflows.find(x => sameId(x.id, id));
+    if (!cf) return;
+    Object.assign(cf, {
+      type: edType, amount: edAmount, date: edDate, accountId, toAccountId,
+      merchant: merchant || cf.merchant, category: reasonSelectedCat, reason,
+      needsReason: false, dest, linkedBillKey: linkedBillKey || cf.linkedBillKey, updatedAt: stamp
+    });
+    if (dest === 'ledger') {
+      const existingTx = cf.linkedTxId ? state.transactions.find(t => sameId(t.id, cf.linkedTxId)) : null;
+      if (existingTx) {
+        Object.assign(existingTx, {
+          type: ledgerType, desc: ledgerPerson, person: ledgerPerson, amount: edAmount,
+          date: edDate, note: reason, accountId, linkedCfId: cf.id, updatedAt: stamp
+        });
+      } else {
+        const newTxId = makeId('tx');
+        state.transactions.unshift({
+          id: newTxId, type: ledgerType, desc: ledgerPerson, person: ledgerPerson,
+          amount: edAmount, date: edDate, note: reason, accountId, linkedCfId: cf.id,
+          createdAt: stamp, updatedAt: stamp
+        });
+        cf.linkedTxId = newTxId;
+      }
+      ensurePersonExists(ledgerPerson, stamp);
+    }
+    if (dest === 'bill' && billId) {
+      const u = state.utilities.find(x => sameId(x.id, billId));
+      if (u) {
+        u.paid = u.paid || {}; u.paidAmounts = u.paidAmounts || {};
+        u.paidDates = u.paidDates || {}; u.paidAccounts = u.paidAccounts || {};
+        u.paid[billYm] = true; u.paidAmounts[billYm] = edAmount;
+        u.paidDates[billYm] = edDate;
+        if (accountId) u.paidAccounts[billYm] = accountId;
+        u.updatedAt = stamp;
+      }
+    }
   }
 
   save();
   closeModal('reasonModal');
-  renderManager();
-  toast('Verified & reflected in Accounts!', 'ok');
+  renderAll();
+  toast(`✅ Routed → ${getDestLabel(dest, { ledgerPerson })}`, 'ok');
+}
+
+function maybeLearnRuleFromModal(item, dest, type, category, accountId, toAccountId, reason, ledgerType, ledgerPerson, billId, renewalId) {
+  if (!$('reasonLearnRule')?.checked) return;
+  const matchField = $('reasonRuleField')?.value || 'merchant';
+  const pattern = ($('reasonRulePattern')?.value || '').trim().toLowerCase();
+  if (!pattern || pattern.length < 2) return;
+  const stamp = nowIso();
+  const existing = state.smartRules.find(r => r.matchField === matchField && r.pattern === pattern);
+  const ruleObj = normalizeSmartRule({
+    id: existing ? existing.id : makeId('rule'),
+    name: `${pattern} → ${dest === 'ledger' ? (ledgerPerson || 'Ledger') : dest === 'ignore' ? 'Ignore' : category}`,
+    enabled: true,
+    matchField, pattern, dirMatch: 'any',
+    dest, type, category, accountId, toAccountId, reason,
+    ledgerType, ledgerPerson, billId, renewalId,
+    hitCount: (existing?.hitCount || 0) + 1,
+    createdAt: existing?.createdAt || stamp,
+    updatedAt: stamp
+  });
+  if (existing) state.smartRules = state.smartRules.map(r => sameId(r.id, existing.id) ? ruleObj : r);
+  else state.smartRules.unshift(ruleObj);
+
+  if ($('reasonRuleApplyExisting')?.checked) {
+    let applied = 0;
+    state.pendingImports.forEach(p => {
+      if (p.status !== 'pending' || sameId(p.id, item?.id)) return;
+      if (testRuleField(p, matchField, pattern)) {
+        applyRuleToPendingItem(p, ruleObj, false);
+        applied++;
+      }
+    });
+    if (applied > 0) {
+      ruleObj.hitCount += applied;
+      toast(`🧠 Learned rule & pre-routed ${applied} pending mail${applied === 1 ? '' : 's'}!`, 'ok');
+    } else {
+      toast(`🧠 Rule learned: "${pattern}"`, 'ok');
+    }
+  } else {
+    toast(`🧠 Rule learned: "${pattern}"`, 'ok');
+  }
+}
+
+function applyPendingItemDirectly(p) {
+  if (!p || p.status !== 'pending' || p.parseStatus === 'unparsed' || p.amount <= 0) return false;
+  const stamp = nowIso();
+  const dest = p.dest || (p.type === 'transfer' ? 'transfer' : p.type === 'income' ? 'income' : 'expense');
+  if (dest === 'ignore') {
+    p.status = 'ignored';
+    p.ignoreReason = p.ignoreReason || (p.matchedRuleName ? `Rule: ${p.matchedRuleName}` : 'Ignored by rule');
+    p.updatedAt = stamp;
+    return true;
+  }
+  const billId = p.billId || '';
+  const billYm = String(p.date || localDateStr()).slice(0, 7);
+  const renewalId = p.renewalId || '';
+  const linkedBillKey = dest === 'bill' && billId ? `${billId}|${billYm}` : dest === 'renewal' && renewalId ? `renewal|${renewalId}` : '';
+  const cf = normalizeCashflow({
+    id: makeId('cf'),
+    type: dest === 'transfer' ? 'transfer' : dest === 'income' ? 'income' : (dest === 'ledger' && ['in', 'returnin'].includes(p.ledgerType) ? 'income' : 'expense'),
+    amount: p.amount,
+    date: p.date,
+    accountId: p.accountId || '',
+    toAccountId: dest === 'transfer' ? (p.toAccountId || '') : '',
+    merchant: p.merchant || p.category,
+    category: p.category || (dest === 'transfer' ? 'Transfer' : 'Other'),
+    reason: p.reason || p.category || 'Verified Alert',
+    needsReason: false,
+    source: p.source,
+    refId: p.refId,
+    channel: p.channel || '',
+    vpa: p.vpa || '',
+    senderEmail: p.senderEmail || '',
+    availableBalance: p.availableBalance ?? null,
+    dest,
+    linkedBillKey,
+    createdAt: stamp,
+    updatedAt: stamp
+  });
+  state.cashflows.unshift(cf);
+  let txId = '';
+  if (dest === 'ledger') {
+    const person = p.ledgerPerson || p.merchant || 'Unnamed';
+    txId = makeId('tx');
+    state.transactions.unshift({
+      id: txId, type: p.ledgerType || (p.type === 'income' ? 'returnin' : 'out'),
+      desc: person, person, amount: p.amount, date: p.date,
+      note: p.reason || p.category, accountId: p.accountId || '',
+      linkedCfId: cf.id, createdAt: stamp, updatedAt: stamp
+    });
+    cf.linkedTxId = txId;
+    ensurePersonExists(person, stamp);
+  }
+  if (dest === 'bill' && billId) {
+    const u = state.utilities.find(x => sameId(x.id, billId));
+    if (u) {
+      u.paid = u.paid || {}; u.paidAmounts = u.paidAmounts || {};
+      u.paidDates = u.paidDates || {}; u.paidAccounts = u.paidAccounts || {};
+      u.paid[billYm] = true; u.paidAmounts[billYm] = p.amount;
+      u.paidDates[billYm] = p.date;
+      if (p.accountId) u.paidAccounts[billYm] = p.accountId;
+      u.updatedAt = stamp;
+    }
+  }
+  Object.assign(p, {
+    status: 'added', dest, linkedCfId: cf.id, linkedTxId: txId, linkedBillKey,
+    reasonSource: p.reasonSource || 'Rule Auto-Route', updatedAt: stamp
+  });
+  return true;
 }
 
 function discardReasonTarget() {
@@ -9875,184 +11138,482 @@ function discardReasonTarget() {
   const { kind, id } = ui.reasonTarget;
   if (kind === 'pending') {
     const p = state.pendingImports.find(x => sameId(x.id, id));
-    if (p) { p.status = 'ignored'; p.updatedAt = nowIso(); }
+    if (p) {
+      unlinkPendingSideEffects(p);
+      p.status = 'ignored';
+      p.dest = 'ignore';
+      p.ignoreReason = p.ignoreReason || 'Manually ignored';
+      p.updatedAt = nowIso();
+    }
     save();
     closeModal('reasonModal');
-    renderManager();
-    toast('Marked as Ignored (still visible under Ignored filter)', 'info');
+    renderAll();
+    toast('Marked as Ignored (kept in Mail Audit)', 'info');
   } else {
     closeModal('reasonModal');
     deleteCashflow(id);
   }
 }
 
-/* ---- Smart Indian Bank / UPI Alert Parser ---- */
+/* ---- Smart Intelligence Rules Engine ---- */
+function testRuleField(item, field, pattern) {
+  const pat = String(pattern || '').trim().toLowerCase();
+  if (!pat) return false;
+  const hay = field === 'vpa' ? String(item.vpa || '')
+    : field === 'merchant' ? String(item.merchant || '')
+      : field === 'sender' ? String(item.senderEmail || '')
+        : field === 'text' ? `${item.subject || ''} ${item.rawText || ''} ${item.merchant || ''} ${item.reason || ''}`
+          : `${item.vpa || ''} ${item.merchant || ''} ${item.senderEmail || ''} ${item.subject || ''} ${item.rawText || ''} ${item.reason || ''}`;
+  return hay.toLowerCase().includes(pat);
+}
+
+function matchSmartRule(item) {
+  if (!Array.isArray(state.smartRules) || !state.smartRules.length) return null;
+  // Priority: vpa > merchant > sender > text > any
+  const prio = { vpa: 4, merchant: 3, sender: 2, text: 1, any: 0 };
+  const rules = [...state.smartRules].filter(r => r.enabled).sort((a, b) => (prio[b.matchField] || 0) - (prio[a.matchField] || 0) || (b.pattern.length - a.pattern.length));
+  return rules.find(r => {
+    if (r.dirMatch && r.dirMatch !== 'any' && item.type !== r.dirMatch) return false;
+    return testRuleField(item, r.matchField, r.pattern);
+  }) || null;
+}
+
+function applyRuleToPendingItem(item, rule, incrementHit = true) {
+  if (!item || !rule) return item;
+  item.matchedRuleId = rule.id;
+  item.matchedRuleName = rule.name || rule.pattern;
+  item.dest = rule.dest || item.dest;
+  if (rule.dest === 'ignore') {
+    item.ignoreReason = item.ignoreReason || `Rule: ${rule.name}`;
+  } else {
+    if (rule.type) item.type = rule.type;
+    if (rule.category) item.category = rule.category;
+    if (rule.accountId && !item.accountId) item.accountId = rule.accountId;
+    if (rule.toAccountId) item.toAccountId = rule.toAccountId;
+    if (rule.reason) { item.reason = rule.reason; item.reasonSource = `Rule (${rule.pattern})`; }
+    if (rule.ledgerType) item.ledgerType = rule.ledgerType;
+    if (rule.ledgerPerson) item.ledgerPerson = rule.ledgerPerson;
+    if (rule.billId) item.billId = rule.billId;
+    if (rule.renewalId) item.renewalId = rule.renewalId;
+    if (item.parseStatus === 'parsed') item.confidence = 'high';
+  }
+  item.updatedAt = nowIso();
+  if (incrementHit) rule.hitCount = (rule.hitCount || 0) + 1;
+  return item;
+}
+
+function reapplyAllRulesToPending() {
+  let matched = 0;
+  state.pendingImports.forEach(p => {
+    if (p.status !== 'pending') return;
+    const rule = matchSmartRule(p);
+    if (rule) {
+      applyRuleToPendingItem(p, rule, false);
+      matched++;
+    }
+  });
+  save();
+  renderIntelHub();
+  toast(matched ? `⚡ Applied smart rules to ${matched} pending mail${matched === 1 ? '' : 's'}!` : 'No pending mails matched existing rules.', matched ? 'ok' : 'info');
+}
+
+/* ---- Deep Indian Bank / UPI / Card Alert Analyzer v2 ---- */
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;|&rsquo;|&lsquo;/gi, "'")
+    .replace(/&#8377;|&#x20B9;|&#x20b9;/gi, '₹')
+    .replace(/&#(\d+);/g, (_, n) => { try { return String.fromCharCode(Number(n)); } catch { return ''; } })
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => { try { return String.fromCharCode(parseInt(h, 16)); } catch { return ''; } });
+}
+
 function inferCategoryFromText(text, type) {
   const s = String(text || '').toLowerCase();
+  if (type === 'transfer') return /zerodha|groww|sip|mutual fund|mf|ppf|nps|upstox|kuvera|coin|angel/.test(s) ? 'Invest' : 'Transfer';
   if (type === 'income') {
-    if (/salary|payroll|stipend/.test(s)) return 'Salary';
-    if (/bonus|cashback|reward|dividend|interest/.test(s)) return 'Bonus';
+    if (/salary|payroll|stipend|wages/.test(s)) return 'Salary';
+    if (/bonus|cashback|reward|dividend|interest|refund|reversal/.test(s)) return 'Bonus';
     return 'Other';
   }
-  if (/swiggy|zomato|mcdonald|dominos|kfc|cafe|restaurant|food|blinkit|instamart|tea|coffee/.test(s)) return 'Food';
-  if (/zepto|bigbasket|dmart|grocer|supermarket|reliance fresh|milk/.test(s)) return 'Groceries';
-  if (/petrol|diesel|fuel|hpcl|iocl|bpcl|shell|pump/.test(s)) return 'Fuel';
-  if (/uber|ola|rapido|metro|irctc|redbus|indigo|flight|toll|fastag/.test(s)) return 'Travel';
-  if (/amazon|flipkart|myntra|ajio|nykaa|meesho|mall|store/.test(s)) return 'Shopping';
-  if (/bescom|electric|water|jio|airtel|vodafone|broadband|wifi|recharge|bill|dth|netflix|spotify|prime/.test(s)) return 'Bills';
-  if (/hospital|clinic|pharmacy|apollo|medplus|1mg|doctor|medicine/.test(s)) return 'Health';
-  if (/rent|landlord|society|maintenance/.test(s)) return 'Rent';
-  if (/movie|bookmyshow|pvr|inox|game/.test(s)) return 'Fun';
-  if (/zerodha|groww|sip|mutual fund|ppf|nps|stock/.test(s)) return 'Invest';
+  if (/swiggy|zomato|mcdonald|dominos|kfc|cafe|restaurant|food|blinkit|instamart|tea|coffee|bakery|biryani|dine/.test(s)) return 'Food';
+  if (/zepto|bigbasket|dmart|grocer|supermarket|reliance fresh|milk|dairy|nature.?s basket|more retail/.test(s)) return 'Groceries';
+  if (/petrol|diesel|fuel|hpcl|iocl|bpcl|shell|pump|indian oil|bharat petroleum|cng/.test(s)) return 'Fuel';
+  if (/uber|ola|rapido|metro|irctc|redbus|indigo|air india|flight|toll|fastag|makemytrip|goibibo|train|bus|cab/.test(s)) return 'Travel';
+  if (/amazon|flipkart|myntra|ajio|nykaa|meesho|mall|store|croma|reliance digital|decathlon|ikea/.test(s)) return 'Shopping';
+  if (/bescom|kseb|tneb|msedcl|electric|water|gas|jio|airtel|vodafone|bsnl|broadband|wifi|recharge|bill|dth|netflix|spotify|prime|hotstar|youtube|apple|google one|iclou/.test(s)) return 'Bills';
+  if (/hospital|clinic|pharmacy|apollo|medplus|1mg|pharmeasy|doctor|medicine|lab|diagnost|health|insurance/.test(s)) return 'Health';
+  if (/rent|landlord|society|maintenance|nobroker|broker/.test(s)) return 'Rent';
+  if (/movie|bookmyshow|pvr|inox|game|playstation|steam|concert/.test(s)) return 'Fun';
+  if (/zerodha|groww|sip|mutual fund|ppf|nps|stock|equity|coin|kuvera|upstox|angel/.test(s)) return 'Invest';
+  if (/school|college|tuition|course|udemy|coursera|fees|exam|book/.test(s)) return 'Education';
   return 'Other';
 }
 
 function parseAlertDate(text, fallbackDate = localDateStr()) {
-  const m = String(text || '').match(/(\d{1,2})[-\/](\d{1,2}|[A-Za-z]{3})[-\/](\d{2,4})/);
-  if (!m) return fallbackDate;
-  const day = Number(m[1]);
+  const s = String(text || '');
   const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-  const mon = Number.isNaN(Number(m[2])) ? (monthNames[m[2].toLowerCase().slice(0, 3)] || 1) : Number(m[2]);
-  let yr = Number(m[3]);
-  if (yr < 100) yr += 2000;
-  if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12 && yr >= 2000 && yr <= 2100) {
-    return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  // DD-MM-YYYY / DD-MMM-YY / DD/MM/YY
+  let m = s.match(/\b(\d{1,2})[-\/\s]([A-Za-z]{3,9}|\d{1,2})[-\/\s,](\d{2,4})\b/);
+  if (m) {
+    const day = Number(m[1]);
+    const mon = Number.isNaN(Number(m[2])) ? monthNames[m[2].toLowerCase().slice(0, 3)] : Number(m[2]);
+    let yr = Number(m[3]);
+    if (yr < 100) yr += 2000;
+    if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12 && yr >= 2015 && yr <= 2100) {
+      return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+  // YYYY-MM-DD
+  m = s.match(/\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/);
+  if (m) {
+    const yr = Number(m[1]), mon = Number(m[2]), day = Number(m[3]);
+    if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12) {
+      return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
   }
   return fallbackDate;
 }
 
-function extractReasonFromAlert(text) {
+function extractVpa(text) {
+  const matches = String(text || '').match(/\b([a-zA-Z0-9._\-]{2,48}@[a-zA-Z][a-zA-Z0-9]{1,20})\b/g) || [];
+  // Filter out normal email domains (.com, .net, .in, .co.in, .org)
+  const vpa = matches.find(m => !/\.(com|net|in|org|co|io|info|biz|bank|gov)$/i.test(m) && !/@(hdfcbank|icicibank|sbi|axisbank|kotak|gmail|yahoo|outlook)/i.test(m));
+  if (vpa) return vpa.toLowerCase();
+  // Still catch known UPI bank suffixes even if similar to bank names
+  const knownUpi = matches.find(m => /@(okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|apl|upi|upi1|icici|hdfcbank|sbi|kotak|federal|jupiteraxis|slice|fbl|postbank|barodampay|cnrb|pnb|indus|rbl|yesbank|hsbc|sc|citi|dbs|idfcfirst|equitas|aubank|boi|unionbank|mahb|kvb|iob|sib|tmb|csb|bandhan|ujjivan|jio|airtel|freecharge|mobikwik|amazonpay|gpay|phonepe|waicici|wahdfcbank|wasbi|waaxis)$/i.test(m));
+  return knownUpi ? knownUpi.toLowerCase() : '';
+}
+
+function extractChannel(text, subject = '') {
+  const both = (subject + ' ' + text).toLowerCase();
+  if (/\bupi\b|vpa|bhim|gpay|google pay|phonepe|paytm/.test(both)) return 'UPI';
+  if (/\bimps\b/.test(both)) return 'IMPS';
+  if (/\bneft\b/.test(both)) return 'NEFT';
+  if (/\brtgs\b/.test(both)) return 'RTGS';
+  if (/\batm\b|cash withdrawal/.test(both)) return 'ATM';
+  if (/auto[- ]?debit|nach|\becs\b|mandate|standing instruction|\bsi\b|\bemi\b/.test(both)) return 'Auto-Debit';
+  if (/credit\s*card/.test(both)) return 'Credit Card';
+  if (/debit\s*card|pos\b/.test(both)) return 'Debit Card';
+  if (/interest|charges|gst|service fee|penalty|folio/.test(both)) return 'Bank Charge/Int';
+  if (/wallet|amazon pay|fastag/.test(both)) return 'Wallet';
+  return 'Bank';
+}
+
+function extractAvailableBalance(text) {
   const s = String(text || '');
-  // 1. Explicit remark/note/description/narration labels
+  const rxList = [
+    /(?:avl\.?\s*bal(?:ance)?|available\s+bal(?:ance)?|clr\.?\s*bal(?:ance)?|clear\s+bal(?:ance)?|remaining\s+bal(?:ance)?|current\s+bal(?:ance)?|updated\s+bal(?:ance)?|net\s+bal(?:ance)?|bal(?:ance)?\s*(?:in\s+your\s+a\/c)?(?:\s+is)?)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i
+  ];
+  for (const rx of rxList) {
+    const m = s.match(rx);
+    if (m && m[1]) {
+      const val = round2(m[1].replace(/,/g, ''));
+      if (Number.isFinite(val) && val >= 0) return val;
+    }
+  }
+  return null;
+}
+
+function extractAmountSmart(text, subject = '') {
+  const combined = `${subject}\n${text}`;
+  const notes = [];
+  // 1. Strongly labelled transaction amount fields first!
+  const labelledRx = [
+    /(?:transaction|txn|tx|purchase|payment|debit(?:ed)?|credit(?:ed)?|spent|paid|transferred|sent|received|withdrawal|withdrawn|refund(?:ed)?|amount\s+debited|amount\s+credited|amt)\s*(?:of|for|by|with|is|:|\-|amount)?\s*(?:INR|Rs\.?|₹)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i,
+    /(?:INR|Rs\.?|₹)\s*([0-9][0-9,]*(?:\.\d{1,2})?)\s*(?:has been|was|is|successfully)?\s*(?:debited|credited|spent|paid|sent|transferred|withdrawn|received|deducted|refunded)/i,
+    /(?:transaction|txn)\s+amount\s*[:\-]?\s*([0-9][0-9,]*(?:\.\d{1,2})?)\s*(?:INR|Rs\.?|₹)?/i,
+    /(?:amount|amt)\s*[:\-]\s*(?:INR|Rs\.?|₹)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i
+  ];
+  for (const rx of labelledRx) {
+    const m = combined.match(rx);
+    if (m && m[1]) {
+      const val = round2(m[1].replace(/,/g, ''));
+      if (Number.isFinite(val) && val > 0) {
+        notes.push('Exact TX amount label');
+        return { amount: val, notes };
+      }
+    }
+  }
+  // 2. Strip balance / limit / reward / due lines before generic currency search!
+  const sanitized = combined.replace(/(?:avl\.?\s*bal|available\s+bal|available\s+limit|available\s+credit|credit\s+limit|clear\s+bal|clr\.?\s*bal|current\s+bal|total\s+amount\s+due|minimum\s+amount\s+due|reward\s+points?|cashback\s+up\s*to|flat\s+off|up\s+to)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*[0-9][0-9,]*(?:\.\d{1,2})?/gi, ' ');
+  let m = sanitized.match(/(?:INR|Rs\.?|₹)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i);
+  if (!m) m = sanitized.match(/\b([0-9][0-9,]*(?:\.\d{1,2})?)\s*(?:INR|Rs\.?|₹)\b/i);
+  if (m && m[1]) {
+    const val = round2(m[1].replace(/,/g, ''));
+    if (Number.isFinite(val) && val > 0) return { amount: val, notes };
+  }
+  return { amount: 0, notes };
+}
+
+function extractReasonSmart(text, subject = '', channel = '', merchant = '', type = 'expense', vpa = '') {
+  const s = String(text || '');
+  // 1. Explicit remark / note / narration / purpose / description / info / payee labels
   const labelPatterns = [
-    /(?:remarks?|note|message|purpose|comment|reason|towards|description|narration)\s*[:\-]\s*([^\n\r|]{2,80}?)(?:\s+(?:ref|utr|upi|avl|bal|if\s+not|thank|warm|regards|please|do\s+not)|\.|$)/i
+    /(?:remarks?|note|message|purpose|comment|reason|towards|description|narration|memo|particulars)\s*[:\-]\s*([^\n\r|]{2,90}?)(?=\s+(?:ref|utr|upi|rrn|avl|bal|if\s+not|thank|warm|regards|please|do\s+not|note:)\b|[ \t]*:?[ \t]*\r?\n|$)/i
   ];
   for (const rx of labelPatterns) {
     const m = s.match(rx);
     if (m && m[1]) {
       const cand = m[1].trim().replace(/[.,;:]+$/, '');
-      if (cand.length >= 2 && !/^(na|n\/a|none|null|upi|imps|neft|rtgs)$/i.test(cand)) return cand;
+      if (cand.length >= 2 && !/^(na|n\/a|none|null|upi|imps|neft|rtgs|nil|\-+)$/i.test(cand)) {
+        return { reason: cand, source: 'From Email' };
+      }
     }
   }
-  // 2. Slash-delimited UPI narration: UPI/123456789012/Actual Reason/vpa@bank/...
-  const upiSlash = s.match(/UPI\/[0-9]{6,}\/([^\/\n\r]{2,48}?)(?:\/|$)/i);
+  // 2. UPI slash-delimited narration: UPI/123456789012/Actual Reason/vpa@bank/...
+  const upiSlash = s.match(/UPI\/[0-9]{6,}\/([^\/\n\r]{2,60}?)(?:\/|$)/i);
   if (upiSlash && upiSlash[1]) {
     const cand = upiSlash[1].trim();
     if (cand.length >= 2 && !/^(p2a|p2m|cr|dr|upi|payment)$/i.test(cand) && !/@/.test(cand) && !/^\d+$/.test(cand)) {
-      return cand;
+      return { reason: cand, source: 'UPI Narration' };
     }
   }
-  return '';
+  // 3. IMPS / NEFT / RTGS dash/slash narration
+  const neftImps = s.match(/\b(?:IMPS|NEFT|RTGS)[-\/\s]+[A-Za-z0-9]{6,}[-\/\s]+([^\/\n\r\-]{3,48}?)(?:[-\/\n\r]|$)/i);
+  if (neftImps && neftImps[1]) {
+    const cand = neftImps[1].trim();
+    if (cand.length >= 3 && !/^\d+$/.test(cand) && !/^(cr|dr|imps|neft|rtgs)$/i.test(cand)) {
+      return { reason: cand, source: `${channel || 'Bank'} Narration` };
+    }
+  }
+  // 4. Smart auto-synthesized clue (clearly tagged as Auto-clue so user verifies!)
+  if (type === 'income' && /salary|payroll/.test((subject + ' ' + s).toLowerCase())) return { reason: 'Salary credit', source: 'Auto-clue' };
+  if (type === 'income' && /refund|reversal/.test((subject + ' ' + s).toLowerCase())) return { reason: `Refund${merchant ? ' from ' + merchant : ''}`, source: 'Auto-clue' };
+  if (type === 'income' && /cashback|reward/.test((subject + ' ' + s).toLowerCase())) return { reason: 'Cashback / Reward', source: 'Auto-clue' };
+  if (/credit\s*card\s*(?:bill|payment)/.test((subject + ' ' + s).toLowerCase())) return { reason: 'Credit card bill payment', source: 'Auto-clue' };
+  if (channel === 'Auto-Debit') return { reason: `Auto-debit / Mandate${merchant ? ' — ' + merchant : ''}`, source: 'Auto-clue' };
+  if (channel === 'ATM') return { reason: 'ATM cash withdrawal', source: 'Auto-clue' };
+  if (merchant && !/^(bank debit|bank credit|card spend|review email)$/i.test(merchant)) {
+    return { reason: `${channel || 'Bank'} ${type === 'income' ? 'from' : 'to'} ${merchant}`, source: 'Auto-clue' };
+  }
+  if (vpa) return { reason: `UPI ${type === 'income' ? 'from' : 'to'} ${vpa}`, source: 'Auto-clue' };
+  return { reason: '', source: '' };
 }
 
-function matchAccountBySender(senderEmail) {
-  const s = String(senderEmail || '').toLowerCase();
-  if (!s) return null;
-  return state.accounts.find(a => {
-    if (!a.senderEmails) return false;
-    return a.senderEmails.split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean)
-      .some(token => s.includes(token));
-  }) || null;
-}
-
-function isNoiseNonTransaction(clean, subject = '') {
-  const both = (subject + ' ' + clean).toLowerCase();
-  // Definite non-transaction emails (OTPs, promos, reminders, statements)
-  const noiseRx = [
-    /\bone[- ]?time password\b/, /\botp\b/, /\bverification code\b/,
-    /\bminimum amount due\b/, /\btotal amount due\b/, /\be-?statement\b/,
-    /\bstatement (?:is )?(?:generated|ready|for)\b/, /\bwill be debited\b/,
-    /\bupcoming (?:auto-?debit|emi|payment)\b/, /\bpre-?approved\b/,
-    /\bflat\s+(?:rs\.?|inr|₹)/i, /\bup\s+to\s+(?:rs\.?|inr|₹)\s*\d+\s*cashback/i,
-    /\bapply now\b/, /\bget a loan\b/, /\bupgrade your card\b/
-  ];
-  const hasRealTxVerb = /\b(has been debited|was debited|is debited|has been credited|was credited|is credited|thank you for using your|you spent|paid rs|sent rs|debited from|credited to|withdrawn from)\b/i.test(both);
-  if (noiseRx.some(rx => rx.test(both)) && !hasRealTxVerb) return true;
-  return false;
-}
-
-function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sms', emailId = '', senderEmail = '', subject = '') {
-  const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
-  if (clean.length < 12) return null;
-  if (isNoiseNonTransaction(clean, subject)) return null;
-
-  // Amount: prefix (Rs. 450 / INR 1,250.50 / ₹2,000) OR suffix (450.00 INR / 450 Rs)
-  let amtMatch = clean.match(/(?:INR|Rs\.?|₹)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i);
-  if (!amtMatch) amtMatch = clean.match(/\b([0-9][0-9,]*(?:\.\d{1,2})?)\s*(?:INR|Rs\.?|₹)\b/i);
-  if (!amtMatch) return null;
-  const amount = round2(amtMatch[1].replace(/,/g, ''));
-  if (!Number.isFinite(amount) || amount <= 0) return null;
-
-  // Direction
-  const isDebit = /\b(debited|debit|spent|paid|sent(?:\s+to)?|transferred|transfer\s+of|withdrawn|withdrawal|purchase|txn\s+of|deducted|auto-?debit|ecs|nach|mandate|emi|used\s+at|using\s+your\s+.*card|dr\.?)\b/i.test(clean);
-  const isCredit = /\b(credited|credit(?!\s+card)|received|recd|deposited|deposit|refund|cashback|reversal|cr\.?)\b/i.test(clean);
-  if (!isDebit && !isCredit) return null;
-  const type = isCredit && !isDebit ? 'income' : 'expense';
-
-  // Last 4 digits (bank a/c, credit card, debit card)
-  const acctMatch = clean.match(/(?:a\/c|acct|account|credit\s*card|debit\s*card|card|ending(?:\s+with)?|xx+|x|\*)\s*(?:no\.?)?\s*[xX*•\-]*(\d{4})\b/i);
-  const last4 = acctMatch ? acctMatch[1] : '';
-
-  // Match account by exact Sender Email FIRST, then last 4 digits!
-  const senderAcct = matchAccountBySender(senderEmail);
-  const digitAcct = last4 ? state.accounts.find(a => a.last4 && a.last4 === last4) : null;
-  const matchedAcct = digitAcct || senderAcct || null;
-
-  // Merchant / Counterparty
-  let merchant = '';
+function extractMerchantSmart(clean, type, channel, vpa) {
   const merchPatterns = [
-    /(?:to|at|towards|vpa|merchant)\s+([A-Za-z0-9@._\- &*]{2,40}?)(?:\s+(?:on|via|ref|utr|upi|avl|bal|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not|\.|\(|$))/i,
-    /info[:\s]+([A-Za-z0-9@._\- &]{2,40}?)(?:\s+(?:on|via|ref|utr|avl|bal|remarks?|note|\.|$))/i,
-    /from\s+([A-Za-z0-9@._\- &]{2,36}?)(?:\s+(?:on|via|ref|utr|upi|into|to|remarks?|note|\.|$))/i
+    /(?:to\s+vpa|from\s+vpa|payee|beneficiary|merchant(?:\s+name)?|info|paid\s+to|sent\s+to|transferred\s+to|towards)\s*[:\-]?\s*([A-Za-z0-9@._\- &*\/]{2,48}?)(?:\s+(?:on|via|ref|utr|upi|rrn|avl|bal|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not|\(|\n|$)|\.\s)/i,
+    /\b(?:to|at)\s+([A-Za-z0-9@._\- &*]{2,42}?)(?:\s+(?:on|via|ref|utr|upi|rrn|avl|bal|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not|\(|\n|$)|\.\s)/i,
+    /\bfrom\s+([A-Za-z0-9@._\- &]{2,40}?)(?:\s+(?:on|via|ref|utr|upi|rrn|into|to|remarks?|note|avl|bal|\(|\n|$)|\.\s)/i
   ];
   for (const rx of merchPatterns) {
     const mm = clean.match(rx);
     if (mm && mm[1]) {
       const candidate = mm[1].trim().replace(/[.,;:]+$/, '');
-      if (!/^(a\/c|your|acct|account|rs|inr|bank|card|credit\s*card|debit\s*card|hdfc|sbi|icici|axis|kotak)/i.test(candidate)) {
-        merchant = candidate;
-        break;
+      if (candidate.length >= 2 && !/^(a\/c|your|acct|account|rs|inr|bank|card|credit\s*card|debit\s*card|hdfc|sbi|icici|axis|kotak|federal|the|this|my)$/i.test(candidate)) {
+        return candidate;
       }
     }
   }
-  if (!merchant) merchant = type === 'income' ? 'Bank Credit' : (/card/i.test(clean) ? 'Card Spend' : 'Bank Debit');
+  if (vpa) return vpa;
+  if (channel === 'ATM') return 'ATM Cash Withdrawal';
+  return type === 'income' ? 'Bank Credit' : (/card/i.test(clean) ? 'Card Spend' : 'Bank Debit');
+}
 
-  // UTR / Ref for dedup
-  const refMatch = clean.match(/(?:ref(?:\s*no\.?)?|utr|txn\s*id|upi\s*ref|rrn)[:\s#\-]*([A-Za-z0-9]{6,24})/i);
+function detectSelfTransfer(clean, merchant, vpa, fromAcct) {
+  const s = `${clean} ${merchant} ${vpa}`.toLowerCase();
+  // Credit card bill payment phrasing
+  const isCardBill = /\b(credit\s*card\s*(?:bill|payment)|cc\s*bill|cred\s*club|card\s*bill\s*payment|self[- ]?transfer|own\s*account)\b/i.test(s);
+  // Check if merchant / VPA / text explicitly references ANOTHER account in my name!
+  const otherAccts = state.accounts.filter(a => a.isSelfAccount !== false && (!fromAcct || !sameId(a.id, fromAcct.id)));
+  for (const oa of otherAccts) {
+    if (oa.upiIds) {
+      const upis = oa.upiIds.split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+      if (vpa && upis.some(u => vpa.toLowerCase() === u || s.includes(u))) {
+        return { isSelf: true, toAccountId: oa.id, note: `Own UPI (${oa.name})` };
+      }
+    }
+    if (oa.last4 && new RegExp(`(?:to|into|toward|card|a\/c|xx+|\\*)\\s*${oa.last4}\\b`, 'i').test(s)) {
+      return { isSelf: true, toAccountId: oa.id, note: `Own A/c ••${oa.last4}` };
+    }
+    if (isCardBill && oa.type === 'card') {
+      return { isSelf: true, toAccountId: oa.id, note: `Card Bill (${oa.name})` };
+    }
+    if (oa.holderName && oa.holderName.length >= 4 && s.includes(oa.holderName.toLowerCase()) && /\b(transfer|neft|imps|upi|self)\b/i.test(s)) {
+      return { isSelf: true, toAccountId: oa.id, note: `Holder match (${oa.name})` };
+    }
+  }
+  if (isCardBill) return { isSelf: true, toAccountId: otherAccts.find(a => a.type === 'card')?.id || '', note: 'Card Bill / Self-Transfer' };
+  return { isSelf: false, toAccountId: '', note: '' };
+}
+
+function matchAccountBySender(senderEmail) {
+  const addr = extractEmailAddress(senderEmail);
+  if (!addr) return null;
+  // 1. Check approved mailSenders registry first (explicit user assignment!)
+  const reg = state.mailSenders.find(x => x.status === 'approved' && x.email === addr && x.accountId);
+  if (reg && accountById(reg.accountId)) return accountById(reg.accountId);
+  // 2. Fallback to account.senderEmails
+  return state.accounts.find(a => {
+    if (!a.senderEmails) return false;
+    return a.senderEmails.split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean)
+      .some(token => addr === token || addr.includes(token));
+  }) || null;
+}
+
+function getApprovedSenderEmails() {
+  const set = new Set();
+  state.mailSenders.filter(s => s.status === 'approved').forEach(s => set.add(s.email));
+  state.accounts.forEach(a => {
+    (a.senderEmails || '').split(/[,;\s]+/).map(x => extractEmailAddress(x)).filter(x => x && x.includes('@')).forEach(e => set.add(e));
+  });
+  return [...set];
+}
+
+function isSenderApproved(senderEmail) {
+  const addr = extractEmailAddress(senderEmail);
+  if (!addr) return false;
+  return getApprovedSenderEmails().some(a => addr === a || addr.endsWith('@' + a.replace(/^@/, '')));
+}
+
+function isSenderMuted(senderEmail) {
+  const addr = extractEmailAddress(senderEmail);
+  return !!addr && state.mailSenders.some(s => s.status === 'muted' && s.email === addr);
+}
+
+function isNoiseNonTransaction(clean, subject = '') {
+  const both = (subject + ' ' + clean).toLowerCase();
+  const hasRealTxVerb = /\b(has been debited|was debited|is debited|has been credited|was credited|is credited|thank you for using your|you spent|you paid|paid rs|sent rs|debited from|credited to|withdrawn from|debited with|credited with|txn of rs|transaction of rs|purchase of rs|refund of rs|reversed)\b/i.test(both);
+  if (hasRealTxVerb) return { isNoise: false, reason: '' };
+  const rules = [
+    { rx: /\b(one[- ]?time password|\botp\b|verification code|secret code|login code)\b/i, reason: 'OTP / Verification' },
+    { rx: /\b(e-?statement|statement (?:is )?(?:generated|ready|for)|monthly statement|account summary)\b/i, reason: 'Statement / Summary' },
+    { rx: /\b(minimum amount due|total amount due|bill is generated|due date is|upcoming (?:auto-?debit|emi|payment)|will be debited on)\b/i, reason: 'Reminder / Upcoming Due' },
+    { rx: /\b(pre-?approved|apply now|get a loan|upgrade your card|flat\s+(?:rs\.?|inr|₹)|up\s+to\s+(?:rs\.?|inr|₹)\s*\d+\s*cashback|exclusive offer|congratulations!)\b/i, reason: 'Promo / Offer' },
+    { rx: /\b(failed|declined|unsuccessful|could not be processed)\b/i, reason: 'Failed / Declined TX' }
+  ];
+  const hit = rules.find(r => r.rx.test(both));
+  return hit ? { isNoise: true, reason: hit.reason } : { isNoise: false, reason: '' };
+}
+
+function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sms', emailId = '', senderEmail = '', subject = '', opts = {}) {
+  const clean = decodeHtmlEntities(String(rawText || '')).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const flat = clean.replace(/\s+/g, ' ').trim();
+  if (flat.length < 10 && !opts.keepUnparsed) return null;
+
+  const noise = isNoiseNonTransaction(flat, subject);
+  const channel = extractChannel(flat, subject);
+  const vpa = extractVpa(flat);
+  const availableBalance = extractAvailableBalance(clean);
+  const { amount, notes: amtNotes } = extractAmountSmart(clean, subject);
+  const acctMatch = flat.match(/(?:a\/c|acct|account|credit\s*card|debit\s*card|card|ending(?:\s+with)?|xx+|x|\*)\s*(?:no\.?)?\s*[xX*•\-]*(\d{4})\b/i);
+  const last4 = acctMatch ? acctMatch[1] : '';
+  const refMatch = flat.match(/(?:ref(?:\s*no\.?)?|utr|txn\s*id|upi\s*ref|rrn|reference\s*(?:no\.?|id)?)[:\s#\-]*([A-Za-z0-9]{6,24})/i);
   const refId = refMatch ? refMatch[1] : (emailId || '');
-  const parsedDate = parseAlertDate(clean, fallbackDate);
+  const parsedDate = parseAlertDate(`${subject} ${flat}`, fallbackDate);
 
-  // Deduplicate by refId OR composite fingerprint (date|type|amount|last4|merchant)
-  const fp = `${parsedDate}|${type}|${amount}|${last4}|${merchant.toLowerCase()}`;
-  const isDup = (refId && (
+  // Match account: exact last4 first, then approved sender email!
+  const senderAcct = matchAccountBySender(senderEmail);
+  const digitAcct = last4 ? state.accounts.find(a => a.last4 && a.last4 === last4) : null;
+  const matchedAcct = digitAcct || senderAcct || null;
+
+  const notes = [...amtNotes];
+  if (digitAcct) notes.push(`Matched A/c ••${last4}`);
+  else if (senderAcct) notes.push(`Matched Sender → ${senderAcct.name}`);
+
+  // Exact emailId dedup first (never duplicate the exact same Gmail email!)
+  if (emailId && (
+    state.pendingImports.some(p => p.emailId && p.emailId === emailId)
+  )) return null;
+
+  // Handle suspected OTP / Promo / Statement / Failed alerts
+  if (noise.isNoise) {
+    if (!opts.keepUnparsed) return null;
+    const item = normalizePending({
+      id: makeId('pend'),
+      type: 'expense', amount: amount || 0, date: parsedDate, emailDate: fallbackDate,
+      merchant: subject ? subject.slice(0, 48) : noise.reason,
+      accountId: matchedAcct ? matchedAcct.id : '', last4,
+      category: 'Other', refId, emailId, source, senderEmail, subject,
+      channel, vpa, availableBalance,
+      status: 'pending', parseStatus: 'ignored_suggested', confidence: 'low',
+      dest: 'ignore', ignoreReason: noise.reason,
+      analysisNotes: [...notes, `Auto-flagged: ${noise.reason}`],
+      rawText: clean.slice(0, 2400)
+    });
+    const rule = item && matchSmartRule(item);
+    if (rule) applyRuleToPendingItem(item, rule, true);
+    return item;
+  }
+
+  // Direction detection (handles refunds/cashbacks/reversals correctly!)
+  const isRefundOrCashback = /\b(refund|refunded|reversal|reversed|cashback|chargeback|credited\s+back)\b/i.test(flat);
+  const isDebit = /\b(debited|debit|spent|paid|sent(?:\s+to)?|transferred|transfer\s+of|withdrawn|withdrawal|purchase|txn\s+of|deducted|auto-?debit|ecs|nach|mandate|emi|used\s+at|using\s+your\s+.*card|dr\.?)\b/i.test(flat);
+  const isCredit = /\b(credited|credit(?!\s+card)|received|recd|deposited|deposit|salary|dividend|interest\s+credited|cr\.?)\b/i.test(flat);
+
+  // Could NOT parse amount or direction!
+  if (!amount || (!isDebit && !isCredit && !isRefundOrCashback)) {
+    if (!opts.keepUnparsed) return null;
+    const item = normalizePending({
+      id: makeId('pend'),
+      type: isCredit || isRefundOrCashback ? 'income' : 'expense',
+      amount: amount || 0, date: parsedDate, emailDate: fallbackDate,
+      merchant: subject ? subject.slice(0, 48) : 'Unparsed Bank Mail',
+      accountId: matchedAcct ? matchedAcct.id : '', last4,
+      category: 'Other', refId, emailId, source, senderEmail, subject,
+      channel, vpa, availableBalance,
+      status: 'pending', parseStatus: 'unparsed', confidence: 'low',
+      dest: '', analysisNotes: [...notes, 'Needs manual amount/type check'],
+      rawText: clean.slice(0, 2400)
+    });
+    const rule = item && matchSmartRule(item);
+    if (rule) applyRuleToPendingItem(item, rule, true);
+    return item;
+  }
+
+  let type = (isRefundOrCashback || (isCredit && !isDebit)) ? 'income' : 'expense';
+  if (isRefundOrCashback) notes.push('Detected Refund / Reversal → Income');
+  const merchant = extractMerchantSmart(flat, type, channel, vpa);
+  const selfCheck = detectSelfTransfer(flat, merchant, vpa, matchedAcct);
+  let toAccountId = '';
+  let dest = type;
+  if (selfCheck.isSelf) {
+    type = 'transfer';
+    toAccountId = selfCheck.toAccountId;
+    dest = 'transfer';
+    notes.push(`Self-Transfer: ${selfCheck.note}`);
+  }
+
+  // Strict dedup: exact UTR/refId first (only if real UTR, not fallback emailId)
+  if (refMatch && refId && (
     state.pendingImports.some(p => p.refId && p.refId === refId) ||
     state.cashflows.some(c => c.refId && c.refId === refId)
-  )) || state.pendingImports.some(p => `${p.date}|${p.type}|${p.amount}|${p.last4}|${(p.merchant || '').toLowerCase()}` === fp)
-    || state.cashflows.some(c => `${c.date}|${c.type}|${c.amount}|${accountById(c.accountId)?.last4 || ''}|${(c.merchant || '').toLowerCase()}` === fp);
-  if (isDup) return null;
+  )) return null;
 
-  const reason = extractReasonFromAlert(clean);
-  const hasClearVerb = /\b(debited|credited|spent|paid|withdrawn|transferred|received)\b/i.test(clean);
-  const confidence = (matchedAcct || refMatch) && hasClearVerb ? 'high' : 'low';
+  // Composite fingerprint ONLY when NO distinct UTR exists (avoids dropping real same-day same-amount TXs!)
+  if (!refMatch) {
+    const fp = `${parsedDate}|${type}|${amount}|${last4}|${merchant.toLowerCase()}`;
+    const isDupFp = state.pendingImports.some(p => p.parseStatus === 'parsed' && `${p.date}|${p.type}|${p.amount}|${p.last4}|${(p.merchant || '').toLowerCase()}` === fp)
+      || state.cashflows.some(c => `${c.date}|${c.type}|${c.amount}|${accountById(c.accountId)?.last4 || ''}|${(c.merchant || '').toLowerCase()}` === fp);
+    if (isDupFp) return null;
+  }
 
-  return normalizePending({
+  const reasonRes = extractReasonSmart(clean, subject, channel, merchant, type, vpa);
+  const category = inferCategoryFromText(`${subject} ${flat} ${merchant} ${reasonRes.reason}`, type);
+  const hasClearVerb = /\b(debited|credited|spent|paid|withdrawn|transferred|received|refund)\b/i.test(flat);
+  const confidence = (matchedAcct && (refMatch || availableBalance != null) && hasClearVerb) ? 'high'
+    : ((matchedAcct || refMatch) && hasClearVerb ? 'medium' : 'low');
+
+  const pending = normalizePending({
     id: makeId('pend'),
-    type,
-    amount,
-    date: parsedDate,
-    merchant,
-    accountId: matchedAcct ? matchedAcct.id : '',
-    last4,
-    category: inferCategoryFromText(clean + ' ' + merchant + ' ' + reason, type),
-    reason,
-    refId,
-    source,
-    senderEmail,
-    subject,
-    status: 'pending',
-    confidence,
-    rawText: clean.slice(0, 1200)
+    type, amount, date: parsedDate, emailDate: fallbackDate,
+    merchant, accountId: matchedAcct ? matchedAcct.id : '', toAccountId, last4,
+    category, reason: reasonRes.reason, reasonSource: reasonRes.source,
+    refId, emailId, source, senderEmail, subject,
+    channel, vpa, availableBalance,
+    status: 'pending', parseStatus: 'parsed', confidence, dest,
+    analysisNotes: notes,
+    rawText: clean.slice(0, 2400)
   });
+
+  // Apply learned Smart Intelligence Rule automatically!
+  const rule = pending && matchSmartRule(pending);
+  if (rule) applyRuleToPendingItem(pending, rule, true);
+  return pending;
 }
 
 function importPastedSms() {
@@ -10061,22 +11622,23 @@ function importPastedSms() {
   const blocks = raw.split(/\n\s*\n+/).map(x => x.trim()).filter(Boolean);
   let added = 0;
   blocks.forEach(b => {
-    const parsed = parseBankAlertText(b, localDateStr(), 'sms');
+    const parsed = parseBankAlertText(b, localDateStr(), 'sms', '', '', '', { keepUnparsed: true });
     if (parsed) { state.pendingImports.unshift(parsed); added++; }
   });
   if (!added) {
-    toast('No new valid alerts found (check amount/debit text or duplicates).', 'info');
+    toast('No new alerts found (duplicates skipped).', 'info');
     return;
   }
   $('smsPasteInput').value = '';
   save();
   closeModal('importModal');
+  ui.hubTab = 'review';
   renderManager();
-  toast(`Queued ${added} alert${added === 1 ? '' : 's'} — tell VITTAM the reason!`, 'ok');
+  toast(`Queued ${added} alert${added === 1 ? '' : 's'} — review & route!`, 'ok');
   if (state.pendingImports.length) openReasonModal('pending', state.pendingImports[0].id);
 }
 
-/* ---- Direct Gmail API (Read-only) ---- */
+/* ---- Direct Gmail API (Read-only, Zero-Miss Engine) ---- */
 function updateGmailUi() {
   const pill = $('gmailConnStatus');
   if (!pill) return;
@@ -10110,7 +11672,7 @@ function initGmailAuth() {
   return true;
 }
 
-function connectGmail() {
+function connectGmail(onSuccess = null) {
   if (!initGmailAuth()) return;
   gmailTokenClient.callback = resp => {
     if (resp.error) {
@@ -10121,7 +11683,8 @@ function connectGmail() {
     gmailAccessToken = resp.access_token;
     gmailTokenExpiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000) - 60000;
     updateGmailUi();
-    toast('Gmail connected! Ready to fetch alerts.', 'ok');
+    toast('Gmail connected! Ready to discover senders & fetch alerts.', 'ok');
+    if (typeof onSuccess === 'function') onSuccess();
   };
   gmailTokenClient.requestAccessToken({ prompt: gmailAccessToken ? '' : 'consent' });
 }
@@ -10151,56 +11714,171 @@ function extractEmailBodyText(payload) {
   let plain = '', html = '';
   const walk = part => {
     if (!part) return;
-    if (part.mimeType === 'text/plain' && part.body?.data) plain += ' ' + decodeBase64UrlUtf8(part.body.data);
-    else if (part.mimeType === 'text/html' && part.body?.data) html += ' ' + decodeBase64UrlUtf8(part.body.data);
+    if (part.mimeType === 'text/plain' && part.body?.data) plain += '\n' + decodeBase64UrlUtf8(part.body.data);
+    else if (part.mimeType === 'text/html' && part.body?.data) html += '\n' + decodeBase64UrlUtf8(part.body.data);
     if (Array.isArray(part.parts)) part.parts.forEach(walk);
   };
   walk(payload);
-  if (plain.trim()) return plain;
+  if (plain.trim().length >= 30) return decodeHtmlEntities(plain);
   if (html.trim()) {
-    return html.replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    // Preserve HTML table key-value pairs cleanly so bank alerts never lose structure!
+    const structured = html
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;/gi, ' ')
-      .replace(/&amp;/gi, '&')
-      .replace(/&#8377;|&rsquo;|&#x20B9;/gi, '₹');
+      .replace(/<\/(tr|p|div|li|h[1-6])>/gi, '\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(td|th)>/gi, ' : ')
+      .replace(/<[^>]+>/g, ' ');
+    return decodeHtmlEntities(structured).replace(/[ \t]+/g, ' ').replace(/\s*:\s*\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
-  return '';
+  return decodeHtmlEntities(plain);
 }
 
-async function fetchGmailAlerts(forceRescan = false) {
+function buildGmailDateClause() {
+  const mode = $('gmailLookbackDays')?.value || '30';
+  if (mode === 'month') {
+    const ym = $('gmailPickMonth')?.value || monthKey();
+    const [y, m] = ym.split('-').map(Number);
+    const after = `${y}/${String(m).padStart(2, '0')}/01`;
+    const next = new Date(y, m, 1);
+    const before = `${next.getFullYear()}/${String(next.getMonth() + 1).padStart(2, '0')}/01`;
+    return { clause: `after:${after} before:${before}`, from: `${y}-${String(m).padStart(2, '0')}-01`, to: `${y}-${String(m).padStart(2, '0')}-31`, label: ym };
+  }
+  if (mode === 'range') {
+    const from = $('gmailRangeFrom')?.value || '';
+    const to = $('gmailRangeTo')?.value || localDateStr();
+    const parts = [];
+    if (from) parts.push(`after:${from.replace(/-/g, '/')}`);
+    if (to) {
+      const td = parseLocalDate(to);
+      if (td) { td.setDate(td.getDate() + 1); parts.push(`before:${localDateStr(td).replace(/-/g, '/')}`); }
+    }
+    return { clause: parts.join(' ') || 'newer_than:30d', from, to, label: `${from || 'start'} → ${to}` };
+  }
+  const days = Number(mode) || 30;
+  return { clause: `newer_than:${days}d`, from: '', to: localDateStr(), label: `Last ${days}d` };
+}
+
+async function listAllGmailMessages(query, statusEl = null) {
+  let allMsgs = [];
+  let pageToken = '';
+  let page = 0;
+  do {
+    page++;
+    const url = 'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=500&q=' + encodeURIComponent(query) + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
+    const list = await gmailFetch(url);
+    if (Array.isArray(list.messages)) allMsgs = allMsgs.concat(list.messages);
+    pageToken = list.nextPageToken || '';
+    if (statusEl && page > 1) statusEl.textContent = `🔄 Listing ALL matching emails… (${allMsgs.length} found so far, page ${page})`;
+  } while (pageToken && page < 25);
+  return allMsgs;
+}
+
+/* ---- Step 1: Discover Financial Alert Senders (Header-Only, Fast!) ---- */
+async function discoverGmailSenders() {
   if (!gmailAccessToken || Date.now() >= gmailTokenExpiresAt) {
-    connectGmail();
+    connectGmail(() => discoverGmailSenders());
     return;
   }
-  const days = Number($('gmailLookbackDays').value) || 30;
-  // Combine user-configured bank/card sender emails with smart keyword query!
-  const customSenders = [...new Set(
-    state.accounts.flatMap(a => (a.senderEmails || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean))
-  )];
-  const senderClause = customSenders.length ? `(${customSenders.map(s => 'from:' + s).join(' OR ')}) OR ` : '';
-  const q = `newer_than:${days}d (${senderClause}(debited OR debit OR credited OR credit OR "credit card" OR "card ending" OR UPI OR spent OR transferred OR "sent to" OR "received from" OR NEFT OR IMPS OR RTGS OR ATM OR mandate OR EMI OR Rs OR INR OR ₹)) -category:promotions`;
+  const range = buildGmailDateClause();
+  const approved = getApprovedSenderEmails();
+  const senderOr = approved.length ? `${approved.map(s => 'from:' + s).join(' OR ')} OR ` : '';
+  const q = `${range.clause} (${senderOr}debited OR debit OR credited OR credit OR "credit card" OR UPI OR NEFT OR IMPS OR RTGS OR "transaction" OR "payment" OR "spent" OR "bank" OR "alert" OR "Rs." OR "INR" OR "₹" OR "account")`;
   const summary = $('gmailFetchSummary');
-  summary.textContent = customSenders.length
-    ? `🔄 Scanning ${customSenders.length} linked bank sender(s) + alerts…`
-    : '🔄 Listing matching emails from Gmail…';
+  if (summary) summary.textContent = `🔍 Discovering bank & UPI senders (${range.label})…`;
+  toast('Scanning Gmail headers to discover alert senders…', 'info');
   try {
-    let allMsgs = [];
-    let pageToken = '';
-    do {
-      const url = 'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q=' + encodeURIComponent(q) + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
-      const list = await gmailFetch(url);
-      if (Array.isArray(list.messages)) allMsgs = allMsgs.concat(list.messages);
-      pageToken = list.nextPageToken || '';
-    } while (pageToken && allMsgs.length < 250);
+    const allMsgs = await listAllGmailMessages(q, summary);
+    const agg = new Map();
+    for (let i = 0; i < allMsgs.length; i++) {
+      if (i % 15 === 0 && summary) summary.textContent = `🔍 Reading sender header ${i + 1} of ${allMsgs.length}…`;
+      const meta = await gmailFetch(
+        'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent(allMsgs[i].id) +
+        '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date'
+      );
+      const fromHdr = meta.payload?.headers?.find(h => h.name === 'From')?.value || '';
+      const subj = meta.payload?.headers?.find(h => h.name === 'Subject')?.value || '';
+      const dateHdr = meta.payload?.headers?.find(h => h.name === 'Date')?.value || '';
+      const email = extractEmailAddress(fromHdr);
+      if (!email || !email.includes('@')) continue;
+      const dStr = dateHdr && !Number.isNaN(Date.parse(dateHdr)) ? localDateStr(new Date(dateHdr)) : localDateStr();
+      const l4m = `${subj} ${meta.snippet || ''}`.match(/(?:a\/c|card|xx+|\*)\s*(?:no\.?)?\s*[xX*•\-]*(\d{4})\b/i);
+      const rec = agg.get(email) || { fromHdr, count: 0, subjects: [], last4: [], lastDate: '' };
+      rec.count++;
+      if (subj && rec.subjects.length < 4 && !rec.subjects.includes(subj)) rec.subjects.push(subj.slice(0, 110));
+      if (l4m && l4m[1] && !rec.last4.includes(l4m[1])) rec.last4.push(l4m[1]);
+      if (!rec.lastDate || dStr > rec.lastDate) rec.lastDate = dStr;
+      agg.set(email, rec);
+    }
 
-    let added = 0, alreadyKnown = 0, skippedNonTx = 0;
-    const skippedSubjects = [];
+    let newCount = 0;
+    for (const [email, info] of agg.entries()) {
+      const existed = state.mailSenders.some(s => s.email === email);
+      upsertMailSender(info.fromHdr || email, {
+        status: 'discovered',
+        seenCount: info.count,
+        lastSeenDate: info.lastDate,
+        subject: info.subjects[0] || '',
+        last4: info.last4[0] || ''
+      });
+      const rec = state.mailSenders.find(s => s.email === email);
+      if (rec) {
+        rec.sampleSubjects = [...new Set([...(info.subjects || []), ...(rec.sampleSubjects || [])])].slice(0, 5);
+        rec.detectedLast4 = [...new Set([...(info.last4 || []), ...(rec.detectedLast4 || [])])].slice(0, 6);
+        rec.seenCount = Math.max(rec.seenCount || 0, info.count);
+      }
+      if (!existed) newCount++;
+    }
+    state.mailAuditMeta.lastDiscoveredAt = nowIso();
+    save();
+    ui.hubTab = 'senders';
+    closeModal('importModal');
+    renderManager();
+    if (summary) summary.innerHTML = `✅ Discovered <b>${agg.size}</b> unique sender(s) from <b>${allMsgs.length}</b> email(s) (${newCount} new). Shortlist them in <b>Accounts &amp; Senders</b>!`;
+    toast(`Found ${agg.size} sender(s) (${newCount} new) — shortlist in Accounts & Senders!`, 'ok');
+  } catch (e) {
+    console.error(e);
+    if (summary) summary.innerHTML = `⚠️ Discovery failed: ${esc(e.message)}`;
+    toast('Sender discovery error: ' + e.message, 'err');
+  }
+}
+
+/* ---- Step 2: Zero-Miss Full-Pagination Gmail Fetch ---- */
+async function fetchGmailAlerts(forceRescan = false) {
+  if (!gmailAccessToken || Date.now() >= gmailTokenExpiresAt) {
+    connectGmail(() => fetchGmailAlerts(forceRescan));
+    return;
+  }
+  const range = buildGmailDateClause();
+  const mode = $('gmailFetchMode')?.value || 'hybrid';
+  const approvedSenders = getApprovedSenderEmails();
+
+  if (mode === 'strict' && !approvedSenders.length) {
+    toast('No approved senders yet! Run "Discover Senders" or add sender emails to an account first.', 'warn');
+    if ($('gmailFetchSummary')) $('gmailFetchSummary').innerHTML = '⚠️ <b>Strict Mode</b> needs at least 1 approved sender email. Click <b>Step 1: Discover Senders</b> first (or switch to Hybrid).';
+    return;
+  }
+
+  // Zero-miss query: NO -category:promotions filter, NO 250-message cap!
+  const senderClause = approvedSenders.length ? `(${approvedSenders.map(s => 'from:' + s).join(' OR ')})` : '';
+  const kwClause = `(debited OR debit OR credited OR credit OR "credit card" OR "card ending" OR UPI OR spent OR transferred OR "sent to" OR "received from" OR NEFT OR IMPS OR RTGS OR ATM OR mandate OR EMI OR refund OR cashback OR Rs OR INR OR ₹)`;
+  const q = mode === 'strict'
+    ? `${range.clause} ${senderClause}`
+    : (senderClause && mode === 'hybrid'
+      ? `${range.clause} (${senderClause} OR ${kwClause})`
+      : `${range.clause} ${kwClause}`);
+
+  const summary = $('gmailFetchSummary');
+  if (summary) summary.textContent = `🔄 Fetching ALL emails (${mode} • ${range.label})…`;
+  try {
+    const allMsgs = await listAllGmailMessages(q, summary);
+    let addedParsed = 0, addedUnparsed = 0, alreadyKnown = 0, mutedSkipped = 0, nonApprovedSkipped = 0;
+    const monthStats = {};
 
     for (let i = 0; i < allMsgs.length; i++) {
       const m = allMsgs[i];
       if (!forceRescan && state.importedEmailIds.includes(m.id)) { alreadyKnown++; continue; }
-      if (i % 10 === 0) summary.textContent = `🔄 Scanning full email ${i + 1} of ${allMsgs.length}…`;
+      if (i % 10 === 0 && summary) summary.textContent = `🔄 Analyzing full email ${i + 1} of ${allMsgs.length}…`;
       const full = await gmailFetch(
         'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent(m.id) + '?format=full'
       );
@@ -10208,37 +11886,463 @@ async function fetchGmailAlerts(forceRescan = false) {
       const fromHdr = full.payload?.headers?.find(h => h.name === 'From')?.value || '';
       const dateHdr = full.payload?.headers?.find(h => h.name === 'Date')?.value || '';
       const fallback = dateHdr && !Number.isNaN(Date.parse(dateHdr)) ? localDateStr(new Date(dateHdr)) : localDateStr();
+      const mk = fallback.slice(0, 7);
+      monthStats[mk] = monthStats[mk] || { fetched: 0, parsed: 0, unparsed: 0, ignored: 0, lastFetchedAt: nowIso() };
+      monthStats[mk].fetched++;
+
+      // Always register discovered sender for visibility
+      const approved = isSenderApproved(fromHdr);
+      const muted = isSenderMuted(fromHdr);
+      upsertMailSender(fromHdr, {
+        status: approved ? 'approved' : (muted ? 'muted' : 'discovered'),
+        addSeen: 1,
+        subject: subj,
+        lastSeenDate: fallback
+      });
+
+      if (muted) {
+        mutedSkipped++;
+        monthStats[mk].ignored++;
+        if (!state.importedEmailIds.includes(m.id)) state.importedEmailIds.push(m.id);
+        continue;
+      }
+
       const bodyText = extractEmailBodyText(full.payload);
-      const combined = `${subj} ${bodyText || full.snippet || ''}`;
-      const parsed = parseBankAlertText(combined, fallback, 'gmail', m.id, fromHdr, subj);
+      const combined = `${subj}\n${bodyText || full.snippet || ''}`;
+      // For approved senders, NEVER silently drop ANY email (keepUnparsed = true)!
+      const keepUnparsed = approved || mode === 'strict';
+      const parsed = parseBankAlertText(combined, fallback, 'gmail', m.id, fromHdr, subj, { keepUnparsed });
+
       if (parsed) {
         if (!state.importedEmailIds.includes(m.id)) state.importedEmailIds.push(m.id);
         state.pendingImports.unshift(parsed);
-        added++;
+        if (parsed.parseStatus === 'parsed') {
+          addedParsed++;
+          monthStats[mk].parsed++;
+          upsertMailSender(fromHdr, { addTx: 1, last4: parsed.last4 });
+        } else if (parsed.parseStatus === 'ignored_suggested') {
+          addedUnparsed++;
+          monthStats[mk].ignored++;
+        } else {
+          addedUnparsed++;
+          monthStats[mk].unparsed++;
+        }
       } else {
-        skippedNonTx++;
-        if (subj && skippedSubjects.length < 8) skippedSubjects.push((fromHdr ? `[${fromHdr.split('<')[0].trim()}] ` : '') + subj);
+        if (approved) {
+          // Was a duplicate (already in pendingImports or cashflows)
+          alreadyKnown++;
+        } else {
+          nonApprovedSkipped++;
+          monthStats[mk].ignored++;
+        }
       }
     }
-    state.importedEmailIds = state.importedEmailIds.slice(-600);
+
+    state.importedEmailIds = [...new Set(state.importedEmailIds)].slice(-10000);
+    state.mailAuditMeta.lastFullFetchAt = nowIso();
+    state.mailAuditMeta.lastRangeFrom = range.from;
+    state.mailAuditMeta.lastRangeTo = range.to;
+    state.mailAuditMeta.lastMode = mode;
+    Object.keys(monthStats).forEach(mk => {
+      const prev = state.mailAuditMeta.monthlyCoverage[mk] || { fetched: 0, parsed: 0, unparsed: 0, ignored: 0 };
+      state.mailAuditMeta.monthlyCoverage[mk] = {
+        fetched: forceRescan ? monthStats[mk].fetched : (prev.fetched + monthStats[mk].fetched),
+        parsed: forceRescan ? monthStats[mk].parsed : (prev.parsed + monthStats[mk].parsed),
+        unparsed: forceRescan ? monthStats[mk].unparsed : (prev.unparsed + monthStats[mk].unparsed),
+        ignored: forceRescan ? monthStats[mk].ignored : (prev.ignored + monthStats[mk].ignored),
+        lastFetchedAt: nowIso()
+      };
+    });
+
     save();
+    ui.hubTab = 'review';
     renderManager();
-    const skippedDetails = skippedSubjects.length
-      ? `<details style="margin-top:0.35rem"><summary style="cursor:pointer;font-size:0.72rem">Inspect ${skippedNonTx} skipped email(s)</summary><div style="font-size:0.7rem;margin-top:0.25rem;opacity:0.85">${skippedSubjects.map(s => '• ' + esc(s)).join('<br/>')}</div></details>`
-      : '';
-    summary.innerHTML = `✅ Checked <b>${allMsgs.length}</b> email(s) • Added <b>${added}</b> new alert(s) • ${alreadyKnown} already imported • ${skippedNonTx} skipped.${skippedDetails}`;
-    if (added > 0) {
-      toast(`Fetched ${added} Gmail alert${added === 1 ? '' : 's'}!`, 'ok');
+
+    const totalNew = addedParsed + addedUnparsed;
+    if (summary) {
+      summary.innerHTML = `✅ Checked <b>${allMsgs.length}</b> email(s) (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> parsed TX • <b>${addedUnparsed}</b> kept for manual verify • ${alreadyKnown} already imported • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted non-TX.`;
+    }
+    if (totalNew > 0) {
+      toast(`Fetched ${addedParsed} TX + ${addedUnparsed} verify mail(s)! Zero silent drops.`, 'ok');
       closeModal('importModal');
-      openReasonModal('pending', state.pendingImports[0].id);
     } else {
-      toast('Gmail checked — no new bank/card alerts found.', 'info');
+      toast('Gmail fully checked — no missed transactions found.', 'info');
     }
   } catch (e) {
     console.error(e);
-    summary.innerHTML = `⚠️ Could not fetch Gmail: ${esc(e.message)}. Make sure <b>Gmail API</b> is enabled in Google Cloud Console.`;
+    if (summary) summary.innerHTML = `⚠️ Could not fetch Gmail: ${esc(e.message)}. Make sure <b>Gmail API</b> is enabled in Google Cloud Console.`;
     toast('Gmail fetch error: ' + e.message, 'err');
   }
+}
+
+/* ---- Running Balance Gap Detector ("Even 1 missed TX gets caught!") ---- */
+function detectBalanceGaps() {
+  const gaps = [];
+  // Collect all parsed items & cashflows that have an extracted availableBalance
+  const byAcct = new Map();
+  const pushPoint = (acctId, item) => {
+    if (!acctId || item.availableBalance === null || item.availableBalance === undefined) return;
+    if (!Number.isFinite(Number(item.availableBalance))) return;
+    if (!byAcct.has(acctId)) byAcct.set(acctId, []);
+    byAcct.get(acctId).push(item);
+  };
+  state.cashflows.forEach(c => pushPoint(c.accountId, { date: c.date, createdAt: c.createdAt, type: c.type, amount: c.amount, availableBalance: c.availableBalance, merchant: c.merchant, source: 'cashflow', refId: c.refId }));
+  state.pendingImports.filter(p => p.status === 'pending' && p.parseStatus === 'parsed' && p.amount > 0).forEach(p => pushPoint(p.accountId, { date: p.date, createdAt: p.createdAt, type: p.type, amount: p.amount, availableBalance: p.availableBalance, merchant: p.merchant, source: 'pending', refId: p.refId }));
+
+  for (const [acctId, list] of byAcct.entries()) {
+    const acct = accountById(acctId);
+    if (!acct || list.length < 2) continue;
+    // Deduplicate identical refId points
+    const seen = new Set();
+    const sorted = list.filter(x => {
+      const k = x.refId ? `ref:${x.refId}` : `${x.date}|${x.amount}|${x.availableBalance}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }).sort((a, b) => a.date.localeCompare(b.date) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1];
+      const curr = sorted[i];
+      // Expected change if ONLY curr happened between prev and curr balances
+      const delta = curr.type === 'income' ? curr.amount : -curr.amount;
+      const expected = round2(prev.availableBalance + delta);
+      const diff = round2(curr.availableBalance - expected);
+      if (Math.abs(diff) > 1.00) {
+        gaps.push({
+          accountId: acctId,
+          accountName: acct.name + (acct.last4 ? ` ••${acct.last4}` : ''),
+          fromDate: prev.date,
+          toDate: curr.date,
+          prevBal: prev.availableBalance,
+          currBal: curr.availableBalance,
+          currAmt: curr.amount,
+          diff
+        });
+      }
+    }
+  }
+  return gaps;
+}
+
+/* ---- Mail & Account Intelligence Hub Renderers ---- */
+function renderIntelHub() {
+  const qCard = $('reviewQueueCard');
+  if (!qCard) return;
+
+  const pendingItems = state.pendingImports.filter(p => p.status === 'pending');
+  const unparsedCnt = pendingItems.filter(p => p.parseStatus === 'unparsed' || p.parseStatus === 'ignored_suggested').length;
+  const needReasonCf = state.cashflows.filter(c => c.needsReason);
+  const discoveredSendersCnt = state.mailSenders.filter(s => s.status === 'discovered').length;
+  const activeRulesCnt = state.smartRules.filter(r => r.enabled).length;
+  const gaps = detectBalanceGaps();
+
+  // Badge counts
+  const totalAttention = pendingItems.length + needReasonCf.length;
+  if ($('reviewQueueCount')) $('reviewQueueCount').textContent = String(totalAttention);
+  if ($('hubTabReviewCnt')) {
+    $('hubTabReviewCnt').textContent = String(totalAttention);
+    $('hubTabReviewCnt').className = 'intelTabCount ' + (unparsedCnt > 0 ? 'danger' : totalAttention > 0 ? 'warn' : '');
+  }
+  if ($('hubTabSendersCnt')) {
+    $('hubTabSendersCnt').textContent = discoveredSendersCnt ? `${discoveredSendersCnt} new` : String(getApprovedSenderEmails().length);
+    $('hubTabSendersCnt').className = 'intelTabCount ' + (discoveredSendersCnt > 0 ? 'warn' : '');
+  }
+  if ($('hubTabRulesCnt')) $('hubTabRulesCnt').textContent = String(activeRulesCnt);
+
+  // Switch active tab panel
+  document.querySelectorAll('#intelHubTabs [data-hub-tab]').forEach(b => b.classList.toggle('active', b.dataset.hubTab === ui.hubTab));
+  $('hubPanelReview')?.classList.toggle('hidden', ui.hubTab !== 'review');
+  $('hubPanelSenders')?.classList.toggle('hidden', ui.hubTab !== 'senders');
+  $('hubPanelRules')?.classList.toggle('hidden', ui.hubTab !== 'rules');
+
+  // Completeness Audit Strip
+  const addedCnt = state.pendingImports.filter(p => p.status === 'added').length;
+  const ignoredCnt = state.pendingImports.filter(p => p.status === 'ignored').length;
+  const approvedSendersCnt = getApprovedSenderEmails().length;
+  if ($('intelAuditStrip')) {
+    $('intelAuditStrip').innerHTML = `<div class="auditStrip">
+      <div class="auditStat blue"><small>Approved Senders</small><b>${approvedSendersCnt}</b></div>
+      <div class="auditStat ${pendingItems.length ? 'warn' : 'ok'}"><small>Pending Review</small><b>${pendingItems.length}</b></div>
+      <div class="auditStat ${unparsedCnt ? 'danger' : 'ok'}"><small>Unparsed / Verify</small><b>${unparsedCnt}</b></div>
+      <div class="auditStat ok"><small>Reflected</small><b>${addedCnt}</b></div>
+      <div class="auditStat"><small>Audit Ignored</small><b>${ignoredCnt}</b></div>
+      <div class="auditStat ${gaps.length ? 'danger' : 'ok'}"><small>Balance Gaps</small><b>${gaps.length}</b></div>
+    </div>`;
+  }
+
+  // Running Balance Gap Alerts
+  if ($('intelGapAlertBox')) {
+    if (gaps.length) {
+      $('intelGapAlertBox').innerHTML = `<div class="gapAlertBox">
+        <div class="gapAlertHead"><span>🚨 Possible Missed Transaction(s) Detected (${gaps.length})</span><small>Based on Avl Bal in alert emails</small></div>
+        ${gaps.slice(0, 6).map(g => `<div class="gapAlertItem">
+          <span><b>${esc(g.accountName)}</b> (${esc(formatDateShort(g.fromDate))} → ${esc(formatDateShort(g.toDate))}): Avl Bal went ${ruExact(g.prevBal)} → ${ruExact(g.currBal)}, unexplained <b style="color:var(--red)">${g.diff > 0 ? '+' : '−'}${ruExact(Math.abs(g.diff))}</b></span>
+          <button class="btn btnSecondary btnSm" type="button" data-gap-add="${esc(g.accountId)}" data-gap-amt="${Math.abs(g.diff)}" data-gap-dir="${g.diff > 0 ? 'income' : 'expense'}" data-gap-date="${esc(g.toDate)}">＋ Log Gap</button>
+        </div>`).join('')}
+      </div>`;
+    } else {
+      $('intelGapAlertBox').innerHTML = '';
+    }
+  }
+
+  if (ui.hubTab === 'review') renderHubReview(needReasonCf);
+  else if (ui.hubTab === 'senders') renderHubSenders();
+  else if (ui.hubTab === 'rules') renderHubRules();
+}
+
+function renderHubReview(needReasonCf) {
+  const allReview = [
+    ...state.pendingImports.map(p => ({ kind: 'pending', status: p.status || 'pending', item: p })),
+    ...needReasonCf.map(c => ({ kind: 'cashflow', status: 'pending', item: c }))
+  ];
+
+  // Populate account filter select
+  const af = $('reviewAcctFilter');
+  if (af) {
+    const cur = ui.reviewAcct || 'all';
+    af.innerHTML = `<option value="all">All Accounts</option><option value="unassigned">Unassigned</option>` +
+      state.accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}${a.last4 ? ' ••' + esc(a.last4) : ''}</option>`).join('');
+    af.value = cur;
+  }
+
+  // Month Segregation Strip
+  const monthMap = new Map();
+  allReview.forEach(x => {
+    const mk = String(x.item.date || '').slice(0, 7) || 'unknown';
+    const r = monthMap.get(mk) || { total: 0, pending: 0, inc: 0, exp: 0 };
+    r.total++;
+    if (x.status === 'pending') r.pending++;
+    if (x.item.parseStatus === 'parsed' || x.kind === 'cashflow') {
+      if (x.item.type === 'income') r.inc += Number(x.item.amount) || 0;
+      else if (x.item.type === 'expense') r.exp += Number(x.item.amount) || 0;
+    }
+    monthMap.set(mk, r);
+  });
+  const monthKeys = [...monthMap.keys()].sort((a, b) => b.localeCompare(a));
+  if ($('mailMonthStrip')) {
+    $('mailMonthStrip').innerHTML =
+      `<button class="monthPill${ui.reviewMonth === 'all' ? ' active' : ''}" type="button" data-rev-month="all"><span>All Months</span><small>${allReview.length} mails</small></button>` +
+      monthKeys.map(mk => {
+        const info = monthMap.get(mk);
+        const [y, m] = mk.split('-').map(Number);
+        const lbl = y && m ? new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : mk;
+        return `<button class="monthPill${ui.reviewMonth === mk ? ' active' : ''}" type="button" data-rev-month="${esc(mk)}">
+          <span>${esc(lbl)}${info.pending ? ` • ${info.pending}⏳` : ' • ✓'}</span>
+          <small>${info.total} • +${ru(info.inc)} / −${ru(info.exp)}</small>
+        </button>`;
+      }).join('');
+  }
+
+  // Filter by status & month first for category chips
+  $('reviewFilterPills')?.querySelectorAll('.filterPill').forEach(p => {
+    p.classList.toggle('active', p.dataset.revFilter === ui.reviewFilter);
+  });
+  const statusMonthFiltered = allReview.filter(({ status, item }) => {
+    if (ui.reviewMonth !== 'all' && String(item.date || '').slice(0, 7) !== ui.reviewMonth) return false;
+    if (ui.reviewFilter === 'unparsed') return status === 'pending' && (item.parseStatus === 'unparsed' || item.parseStatus === 'ignored_suggested');
+    if (ui.reviewFilter !== 'all' && status !== ui.reviewFilter) return false;
+    return true;
+  });
+
+  // Category segregation chips
+  const catCounts = new Map();
+  statusMonthFiltered.forEach(({ item }) => {
+    const c = item.category || 'Other';
+    catCounts.set(c, (catCounts.get(c) || 0) + 1);
+  });
+  if ($('mailCatSegStrip')) {
+    $('mailCatSegStrip').innerHTML = catCounts.size > 1
+      ? `<button class="catSegChip${ui.reviewCategory === 'all' ? ' active' : ''}" type="button" data-rev-cat="all">All Categories (${statusMonthFiltered.length})</button>` +
+        [...catCounts.entries()].sort((a, b) => b[1] - a[1]).map(([cat, cnt]) =>
+          `<button class="catSegChip${ui.reviewCategory === cat ? ' active' : ''}" type="button" data-rev-cat="${esc(cat)}">${catMeta(cat).icon} ${esc(cat)} (${cnt})</button>`
+        ).join('')
+      : '';
+  }
+
+  // Full filtering (account, direction, destination, category, search)
+  const q = String(ui.reviewSearch || '').trim().toLowerCase();
+  const shown = statusMonthFiltered.filter(({ item }) => {
+    if (ui.reviewCategory !== 'all' && (item.category || 'Other') !== ui.reviewCategory) return false;
+    if (ui.reviewAcct === 'unassigned' && item.accountId) return false;
+    if (ui.reviewAcct !== 'all' && ui.reviewAcct !== 'unassigned' && !sameId(item.accountId, ui.reviewAcct) && !sameId(item.toAccountId, ui.reviewAcct)) return false;
+    if (ui.reviewDir === 'unparsed' && item.parseStatus === 'parsed') return false;
+    if (['income', 'expense', 'transfer'].includes(ui.reviewDir) && item.type !== ui.reviewDir) return false;
+    if (ui.reviewDest !== 'all') {
+      const d = item.dest || item.type;
+      const normD = (d === 'expense' || d === 'income') ? 'manager' : d;
+      if (normD !== ui.reviewDest) return false;
+    }
+    if (!q) return true;
+    return `${item.merchant || ''} ${item.reason || ''} ${item.vpa || ''} ${item.senderEmail || ''} ${item.subject || ''} ${item.refId || ''} ${item.category || ''} ${item.amount || ''}`.toLowerCase().includes(q);
+  }).sort((a, b) => String(b.item.date || '').localeCompare(String(a.item.date || '')));
+
+  // Bulk approve bar for pending rule-matched items
+  const ruleMatchedPending = shown.filter(x => x.kind === 'pending' && x.status === 'pending' && x.item.matchedRuleId && (x.item.dest === 'ignore' || (x.item.parseStatus === 'parsed' && x.item.amount > 0)));
+  if ($('reviewBulkBar')) {
+    $('reviewBulkBar').innerHTML = ruleMatchedPending.length
+      ? `<div class="bulkBar">
+          <span>🧠 <b>${ruleMatchedPending.length}</b> mail${ruleMatchedPending.length === 1 ? '' : 's'} matched your learned Smart Rules and are pre-routed!</span>
+          <button class="btn btnPrimary btnSm" type="button" id="bulkApproveRuleBtn">✅ Approve ${ruleMatchedPending.length} Rule Matches</button>
+        </div>`
+      : '';
+  }
+
+  // Table — ZERO 40-row cap! Every fetched mail is visible & auditable!
+  if (!shown.length) {
+    $('reviewQueueList').innerHTML = `<div class="emptyState" style="padding:1.25rem 0.5rem">
+      <span class="emoji">📬</span>
+      <b>No mails in this view</b>
+      <span>${state.pendingImports.length ? 'Try switching month, status, or clearing filters.' : 'Start with Step 1: Discover Senders → shortlist your bank emails → run Strict Fetch!'}</span>
+    </div>`;
+    return;
+  }
+
+  $('reviewQueueList').innerHTML = `<div class="reviewTableWrap"><table class="reviewTable">
+    <thead><tr>
+      <th>Date / Mode</th>
+      <th>Account &amp; Sender</th>
+      <th>Counterparty / VPA</th>
+      <th style="text-align:right">Amount</th>
+      <th>Category &amp; Reason</th>
+      <th>Route / Status</th>
+      <th style="text-align:right">Action</th>
+    </tr></thead>
+    <tbody>${shown.map(({ kind, status, item }) => {
+      const isIn = item.type === 'income';
+      const isTr = item.type === 'transfer';
+      const destLabel = item.dest ? getDestLabel(item.dest, item) : (isTr ? '⇄ Transfer' : isIn ? '💰 Income' : '💸 Expense');
+      const statusBadge = status === 'added'
+        ? `<span class="reviewStatusPill added">✅ ${esc(destLabel)}</span>`
+        : status === 'ignored'
+          ? `<span class="reviewStatusPill ignored">🚫 ${esc(item.ignoreReason || 'Ignored')}</span>`
+          : item.parseStatus === 'unparsed'
+            ? '<span class="reviewStatusPill unparsed">⚠ Unparsed</span>'
+            : item.parseStatus === 'ignored_suggested'
+              ? `<span class="reviewStatusPill ignored">? ${esc(item.ignoreReason || 'Non-TX')}</span>`
+              : isTr
+                ? '<span class="reviewStatusPill transfer">⇄ Self-Transfer</span>'
+                : item.confidence === 'low'
+                  ? '<span class="reviewStatusPill lowconf">⚠ Verify</span>'
+                  : '<span class="reviewStatusPill pending">⏳ Pending</span>';
+      const senderLine = item.senderEmail
+        ? `<span class="reviewSender" title="${esc(item.senderEmail)}">${esc(extractEmailAddress(item.senderEmail))}</span>`
+        : `<span class="reviewSender">${item.source === 'gmail' ? '📧 Gmail' : item.source === 'sms' ? '📲 SMS' : '⇄ Manual'}</span>`;
+      const amtText = item.amount > 0 ? `${isIn ? '+' : isTr ? '⇄ ' : '−'}${ruExact(item.amount)}` : '⚠ Missing';
+      const amtCls = isIn ? 'oweGreen' : isTr ? '' : 'oweRed';
+      return `<tr>
+        <td style="white-space:nowrap"><b>${esc(formatDateShort(item.date))}</b>${item.channel ? `<span class="reviewSender">${esc(item.channel)}</span>` : ''}</td>
+        <td><b>${esc(accountLabel(item.accountId))}</b>${isTr && item.toAccountId ? `<span class="reviewSender">→ ${esc(accountLabel(item.toAccountId))}</span>` : ''}${senderLine}</td>
+        <td><b>${esc(item.merchant || item.subject || '—')}</b>${item.vpa ? `<span class="reviewSender">${esc(item.vpa)}</span>` : (item.refId ? `<span class="reviewSender">Ref: ${esc(item.refId)}</span>` : '')}</td>
+        <td style="text-align:right;font-weight:900;white-space:nowrap" class="tabular ${amtCls}">${amtText}${item.availableBalance != null ? `<span class="reviewSender" style="max-width:none">Bal ${ruExact(item.availableBalance)}</span>` : ''}</td>
+        <td><span class="chipTag">${catMeta(item.category).icon} ${esc(item.category || 'Other')}</span>${item.matchedRuleName ? ` <span class="chipTag purple">🧠</span>` : ''}<span class="reviewSender" style="max-width:13rem;color:var(--ink-2)">${item.reason ? esc(item.reason) : 'No reason yet'}</span></td>
+        <td>${statusBadge}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <button class="btn btnPrimary btnSm" type="button" data-reason-kind="${kind}" data-reason-id="${esc(item.id)}" style="padding:0.32rem 0.6rem;font-size:0.7rem">${status === 'added' ? '👁 Edit' : '🧭 Route'}</button>
+        </td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+function renderHubSenders() {
+  // 1. Strict list of Accounts in My Name
+  const acctHtml = state.accounts.length
+    ? state.accounts.map(a => {
+        const linkedSenders = state.mailSenders.filter(s => s.status === 'approved' && sameId(s.accountId, a.id)).map(s => s.email);
+        const rawSenders = (a.senderEmails || '').split(/[,;\s]+/).map(extractEmailAddress).filter(e => e && e.includes('@'));
+        const allSenders = [...new Set([...linkedSenders, ...rawSenders])];
+        const bal = accountBalance(a);
+        return `<div class="acctOwnerRow">
+          <div>
+            <b>${ACCT_TYPE_META[a.type]?.icon || '🏦'} ${esc(a.name)}${a.last4 ? ' ••' + esc(a.last4) : ''} ${a.isSelfAccount !== false ? '<span class="chipTag green">In My Name</span>' : ''}</b>
+            <small>${a.holderName ? 'Holder: ' + esc(a.holderName) + ' • ' : ''}${a.upiIds ? 'UPI: ' + esc(a.upiIds) + ' • ' : ''}Bal: ${ruExact(bal)}</small>
+            <small>${allSenders.length ? '📧 ' + allSenders.map(esc).join(', ') : '⚠ No alert sender linked yet — approve one below or edit account.'}</small>
+          </div>
+          <button class="btn btnSecondary btnSm" type="button" data-acct-edit-hub="${esc(a.id)}">✏️ Edit</button>
+        </div>`;
+      }).join('')
+    : `<div class="emptyState" style="padding:1rem"><span class="emoji">🏦</span><b>No accounts in your name yet</b><span>Add your bank accounts, credit cards, UPI wallets, and investment accounts first.</span></div>`;
+
+  if ($('hubMyAccountsSummary')) {
+    $('hubMyAccountsSummary').innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem">
+      <b style="font-size:0.82rem;color:var(--ink)">Accounts in My Name (${state.accounts.length})</b>
+      <button class="btn btnSecondary btnSm" type="button" id="hubAddAcctBtn">＋ Add Account</button>
+    </div>${acctHtml}`;
+  }
+
+  // 2. Shortlisted & Discovered Senders
+  $('senderFilterPills')?.querySelectorAll('.filterPill').forEach(p => {
+    p.classList.toggle('active', p.dataset.senderFilter === ui.senderFilter);
+  });
+  const list = [...state.mailSenders]
+    .filter(s => ui.senderFilter === 'all' ? true : s.status === ui.senderFilter)
+    .sort((a, b) => {
+      const ord = { discovered: 0, approved: 1, muted: 2 };
+      return (ord[a.status] - ord[b.status]) || ((b.seenCount || 0) - (a.seenCount || 0));
+    });
+
+  if (!$('hubSendersList')) return;
+  if (!list.length) {
+    $('hubSendersList').innerHTML = `<div class="emptyState" style="padding:1.25rem 0.5rem"><span class="emoji">🔍</span><b>No mail senders discovered yet</b><span>Tap <b>Discover Senders</b> to scan your Gmail headers and shortlist every bank, card, and UPI alert address.</span></div>`;
+    return;
+  }
+
+  $('hubSendersList').innerHTML = `<div class="senderGrid">${list.map(s => {
+    const acctOpts = `<option value="">— Assign to account —</option>` +
+      state.accounts.map(a => `<option value="${esc(a.id)}"${sameId(s.accountId, a.id) ? ' selected' : ''}>${esc(a.name)}${a.last4 ? ' ••' + esc(a.last4) : ''}</option>`).join('');
+    const badge = s.status === 'approved' ? '<span class="chipTag green">✅ Approved</span>'
+      : s.status === 'muted' ? '<span class="chipTag red">🚫 Muted</span>'
+        : '<span class="chipTag amber">🆕 Shortlist?</span>';
+    return `<div class="senderCard ${esc(s.status)}">
+      <div class="senderCardTop">
+        <div>
+          <div class="senderEmailText">${esc(s.email)}</div>
+          <div class="senderSubMeta">
+            ${s.displayName ? `<span>${esc(s.displayName)}</span>` : ''}
+            <span>${s.seenCount || 0} mails seen</span>
+            ${s.txCount ? `<span>• ${s.txCount} TX parsed</span>` : ''}
+            ${s.detectedLast4?.length ? `<span>• A/c ••${s.detectedLast4.map(esc).join(', ••')}</span>` : ''}
+            ${s.lastSeenDate ? `<span>• Last: ${esc(formatDateShort(s.lastSeenDate))}</span>` : ''}
+          </div>
+        </div>
+        ${badge}
+      </div>
+      ${s.sampleSubjects?.length ? `<div class="senderSamples">${s.sampleSubjects.slice(0, 3).map(t => '• ' + esc(t)).join('<br/>')}</div>` : ''}
+      <div class="senderControls">
+        <select data-sender-acct="${esc(s.email)}">${acctOpts}</select>
+        <button class="btn btnPrimary btnSm" type="button" data-sender-approve="${esc(s.email)}">✅ Approve</button>
+        <button class="btn btnSecondary btnSm" type="button" data-sender-mute="${esc(s.email)}">${s.status === 'muted' ? '↺ Unmute' : '🚫 Mute'}</button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderHubRules() {
+  const box = $('hubRulesList');
+  if (!box) return;
+  if (!state.smartRules.length) {
+    box.innerHTML = `<div class="emptyState" style="padding:1.25rem 0.5rem"><span class="emoji">🧠</span><b>No learned rules yet</b><span>When you route any email in <b>Mail Review</b>, check <b>"Remember rule for future mails"</b> — VITTAM will automatically categorize &amp; pre-route future matching mails!</span></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="senderGrid">${state.smartRules.map(r => `
+    <div class="ruleCard${r.enabled ? '' : ' disabled'}">
+      <div>
+        <b style="font-size:0.8rem;color:var(--ink)">${esc(r.name)}</b>
+        <div class="ruleBadgeRow">
+          <span class="chipTag purple">${esc(r.matchField)}: "${esc(r.pattern)}"</span>
+          <span class="chipTag blue">→ ${esc(getDestLabel(r.dest, r))}</span>
+          <span class="chipTag">${catMeta(r.category).icon} ${esc(r.category)}</span>
+          ${r.accountId ? `<span class="chipTag">${esc(accountById(r.accountId)?.name || 'Acct')}</span>` : ''}
+          ${r.reason ? `<span class="chipTag">💬 ${esc(r.reason)}</span>` : ''}
+          <span class="chipTag green">${r.hitCount || 0} hits</span>
+        </div>
+      </div>
+      <div class="sectionActions">
+        <button class="btn btnSecondary btnSm" type="button" data-rule-toggle="${esc(r.id)}">${r.enabled ? 'Pause' : 'Enable'}</button>
+        <button class="btn btnDanger btnSm" type="button" data-rule-del="${esc(r.id)}">🗑️</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
 }
 
 /* ---- Graphs: 6-Month Bar Chart & SVG Category Donut ---- */
@@ -10436,61 +12540,8 @@ function renderManager() {
     fill.className = 'mgrBudgetFill';
   }
 
-  // Bank-Grade Transaction Review & Audit Table (Date, From, To, Amount, Reason, Reflected Status, View Email!)
-  const allReview = [
-    ...state.pendingImports.map(p => ({ kind: 'pending', status: p.status || 'pending', item: p })),
-    ...state.cashflows.filter(c => c.needsReason).map(c => ({ kind: 'cashflow', status: 'pending', item: c }))
-  ];
-  const pendingCount = allReview.filter(x => x.status === 'pending').length;
-  const qCard = $('reviewQueueCard');
-  if (allReview.length) {
-    qCard.classList.remove('hidden');
-    $('reviewQueueCount').textContent = String(pendingCount);
-    $('reviewFilterPills')?.querySelectorAll('.filterPill').forEach(p => {
-      p.classList.toggle('active', p.dataset.revFilter === ui.reviewFilter);
-    });
-    const shown = allReview.filter(x => ui.reviewFilter === 'all' ? true : x.status === ui.reviewFilter);
-    if (!shown.length) {
-      $('reviewQueueList').innerHTML = `<div class="sectionSub" style="padding:0.75rem 0">No <b>${esc(ui.reviewFilter)}</b> items right now.</div>`;
-    } else {
-      $('reviewQueueList').innerHTML = `<div class="reviewTableWrap"><table class="reviewTable">
-        <thead><tr>
-          <th>Date</th>
-          <th>From (Sender / Account)</th>
-          <th>To / Counterparty</th>
-          <th style="text-align:right">Amount</th>
-          <th>Reason</th>
-          <th>Reflected</th>
-          <th style="text-align:right">Action</th>
-        </tr></thead>
-        <tbody>${shown.slice(0, 40).map(({ kind, status, item }) => {
-          const isIn = item.type === 'income';
-          const statusBadge = status === 'added'
-            ? '<span class="reviewStatusPill added">✅ Added</span>'
-            : status === 'ignored'
-              ? '<span class="reviewStatusPill ignored">🚫 Ignored</span>'
-              : item.confidence === 'low'
-                ? '<span class="reviewStatusPill lowconf">⚠ Verify</span>'
-                : '<span class="reviewStatusPill pending">⏳ Pending</span>';
-          const senderLine = item.senderEmail
-            ? `<span class="reviewSender" title="${esc(item.senderEmail)}">${esc(item.senderEmail)}</span>`
-            : `<span class="reviewSender">${item.source === 'gmail' ? '📧 Gmail' : item.source === 'sms' ? '📲 SMS' : '⇄ Transfer'}</span>`;
-          return `<tr>
-            <td style="white-space:nowrap">${esc(formatDateShort(item.date))}</td>
-            <td><b>${esc(accountLabel(item.accountId))}</b>${senderLine}</td>
-            <td><b>${esc(item.merchant || (item.type === 'transfer' ? 'Transfer' : '—'))}</b>${item.refId ? `<span class="reviewSender">Ref: ${esc(item.refId)}</span>` : ''}</td>
-            <td style="text-align:right;font-weight:900;white-space:nowrap" class="tabular ${isIn ? 'oweGreen' : 'oweRed'}">${isIn ? '+' : '−'}${ruExact(item.amount)}</td>
-            <td>${item.reason ? esc(item.reason) : '<span style="color:var(--muted-2)">Not set</span>'}</td>
-            <td>${statusBadge}</td>
-            <td style="text-align:right;white-space:nowrap">
-              <button class="btn btnPrimary btnSm" type="button" data-reason-kind="${kind}" data-reason-id="${esc(item.id)}" style="padding:0.32rem 0.6rem;font-size:0.7rem">${status === 'added' ? '👁 View' : '👁 Review'}</button>
-            </td>
-          </tr>`;
-        }).join('')}</tbody></table></div>`;
-    }
-  } else {
-    qCard.classList.add('hidden');
-  }
+  // Mail & Account Intelligence Hub (Month segregation, Senders, Smart Rules, Balance Gaps)
+  renderIntelHub();
 
   // Asset Allocation Stacked Bar (Bank, Wallet, Cash, Savings, Investment)
   const aaWrap = $('assetAllocWrap');
@@ -10530,6 +12581,10 @@ function renderManager() {
       const cardStyles = ['styleRose', 'styleFrost', 'styleSky', 'styleMint', 'styleIndigo'];
       const styleCls = cardStyles[idx % cardStyles.length];
       const maskedNum = acct.last4 ? `••••  ••••  ••••  ${esc(acct.last4)}` : '••••  ••••  ••••  ••••';
+      const senderCnt = new Set([
+        ...state.mailSenders.filter(s => s.status === 'approved' && sameId(s.accountId, acct.id)).map(s => s.email),
+        ...(acct.senderEmails || '').split(/[,;\s]+/).map(extractEmailAddress).filter(e => e && e.includes('@'))
+      ]).size;
       return `<div class="acctCard ${styleCls}${isSel ? ' selected' : ''}" data-acct-select="${esc(acct.id)}">
         <div class="acctTop">
           <div class="acctBadge" style="background:${acct.color}">${meta.icon}</div>
@@ -10541,7 +12596,7 @@ function renderManager() {
         </div>
         <div class="acctName">${esc(acct.name)}</div>
         <div class="acctCardNumber">${maskedNum}</div>
-        <div class="acctMeta"><span>${meta.label} Balance</span><span>${esc(acct.institution || '')}</span></div>
+        <div class="acctMeta"><span>${meta.label}${acct.holderName ? ' • ' + esc(acct.holderName) : ''}</span><span>${senderCnt ? `📧 ${senderCnt} sender${senderCnt === 1 ? '' : 's'}` : esc(acct.institution || '')}</span></div>
         <div class="acctBalance${bal < 0 ? ' neg' : ''}">${bal < 0 ? '−' + ru(Math.abs(bal)) : ru(bal)}</div>
         <div class="acctShareTrack"><span class="acctShareFill" style="width:${pct}%;background:${acct.color}"></span></div>
       </div>`;
@@ -10700,6 +12755,146 @@ function wireManagerEvents() {
     else if (ed) openCashflowModal('expense', ed.dataset.cfEdit);
     else if (del) deleteCashflow(del.dataset.cfDel);
   });
+
+  // Mail & Account Intelligence Hub Controls
+  $('intelHubTabs')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-hub-tab]');
+    if (!btn) return;
+    ui.hubTab = btn.dataset.hubTab;
+    renderIntelHub();
+  });
+  $('hubDiscoverBtn')?.addEventListener('click', () => {
+    document.querySelectorAll('[data-import-tab]').forEach(b => b.classList.toggle('active', b.dataset.importTab === 'gmail'));
+    $('importGmailPanel')?.classList.remove('hidden');
+    $('importSmsPanel')?.classList.add('hidden');
+    updateGmailUi();
+    if (gmailAccessToken && Date.now() < gmailTokenExpiresAt) discoverGmailSenders();
+    else openModal('importModal');
+  });
+  $('hubFetchBtn')?.addEventListener('click', () => {
+    document.querySelectorAll('[data-import-tab]').forEach(b => b.classList.toggle('active', b.dataset.importTab === 'gmail'));
+    $('importGmailPanel')?.classList.remove('hidden');
+    $('importSmsPanel')?.classList.add('hidden');
+    updateGmailUi();
+    openModal('importModal');
+  });
+  $('mailMonthStrip')?.addEventListener('click', e => {
+    const p = e.target.closest('[data-rev-month]');
+    if (!p) return;
+    ui.reviewMonth = p.dataset.revMonth;
+    ui.reviewCategory = 'all';
+    renderIntelHub();
+  });
+  $('mailCatSegStrip')?.addEventListener('click', e => {
+    const c = e.target.closest('[data-rev-cat]');
+    if (!c) return;
+    ui.reviewCategory = c.dataset.revCat;
+    renderIntelHub();
+  });
+  $('reviewSearch')?.addEventListener('input', e => { ui.reviewSearch = e.target.value; renderIntelHub(); });
+  $('reviewAcctFilter')?.addEventListener('change', e => { ui.reviewAcct = e.target.value; renderIntelHub(); });
+  $('reviewDirFilter')?.addEventListener('change', e => { ui.reviewDir = e.target.value; renderIntelHub(); });
+  $('reviewDestFilter')?.addEventListener('change', e => { ui.reviewDest = e.target.value; renderIntelHub(); });
+  $('reviewBulkBar')?.addEventListener('click', e => {
+    if (!e.target.closest('#bulkApproveRuleBtn')) return;
+    let approvedCnt = 0;
+    state.pendingImports.forEach(p => {
+      if (p.status !== 'pending' || !p.matchedRuleId) return;
+      if (ui.reviewMonth !== 'all' && String(p.date || '').slice(0, 7) !== ui.reviewMonth) return;
+      if (applyPendingItemDirectly(p)) approvedCnt++;
+    });
+    save();
+    renderAll();
+    toast(approvedCnt ? `✅ Approved & routed ${approvedCnt} rule-matched mail${approvedCnt === 1 ? '' : 's'}!` : 'No rule-matched mails to approve.', approvedCnt ? 'ok' : 'info');
+  });
+  $('intelGapAlertBox')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-gap-add]');
+    if (!btn) return;
+    const type = btn.dataset.gapDir === 'income' ? 'income' : 'expense';
+    openCashflowModal(type);
+    $('cfAmount').value = String(btn.dataset.gapAmt || '');
+    $('cfDate').value = btn.dataset.gapDate || localDateStr();
+    $('cfAccount').value = btn.dataset.gapAdd || '';
+    $('cfReason').value = 'Missed transaction gap from Avl Bal check';
+  });
+  $('hubMyAccountsSummary')?.addEventListener('click', e => {
+    if (e.target.closest('#hubAddAcctBtn')) { openAccountModal(); return; }
+    const ed = e.target.closest('[data-acct-edit-hub]');
+    if (ed) openAccountModal(ed.dataset.acctEditHub);
+  });
+  $('senderFilterPills')?.addEventListener('click', e => {
+    const p = e.target.closest('[data-sender-filter]');
+    if (!p) return;
+    ui.senderFilter = p.dataset.senderFilter;
+    renderIntelHub();
+  });
+  $('hubSendersList')?.addEventListener('click', e => {
+    const app = e.target.closest('[data-sender-approve]');
+    const mute = e.target.closest('[data-sender-mute]');
+    if (app) {
+      const email = app.dataset.senderApprove;
+      const sel = $('hubSendersList').querySelector(`[data-sender-acct="${CSS.escape(email)}"]`);
+      const acctId = sel ? sel.value : '';
+      const rec = state.mailSenders.find(s => s.email === email);
+      if (rec) {
+        rec.status = 'approved';
+        if (acctId) rec.accountId = acctId;
+        rec.updatedAt = nowIso();
+        // Also append to the assigned account's senderEmails list!
+        if (acctId) {
+          const acct = accountById(acctId);
+          if (acct) {
+            const existing = (acct.senderEmails || '').split(/[,;\s]+/).map(extractEmailAddress).filter(Boolean);
+            if (!existing.includes(email)) {
+              acct.senderEmails = [...existing, email].join(', ');
+              acct.updatedAt = nowIso();
+            }
+          }
+        }
+        // Re-match any unassigned pending mails from this sender!
+        if (acctId) {
+          state.pendingImports.forEach(p => {
+            if (p.status === 'pending' && !p.accountId && extractEmailAddress(p.senderEmail) === email) {
+              p.accountId = acctId;
+              p.updatedAt = nowIso();
+            }
+          });
+        }
+        save();
+        renderManager();
+        toast(`✅ Approved ${email}${acctId ? ' → ' + (accountById(acctId)?.name || '') : ''}`, 'ok');
+      }
+      return;
+    }
+    if (mute) {
+      const email = mute.dataset.senderMute;
+      const rec = state.mailSenders.find(s => s.email === email);
+      if (rec) {
+        rec.status = rec.status === 'muted' ? 'discovered' : 'muted';
+        rec.updatedAt = nowIso();
+        save();
+        renderIntelHub();
+        toast(rec.status === 'muted' ? `Muted ${email}` : `Unmuted ${email}`, 'info');
+      }
+    }
+  });
+  $('reapplyRulesBtn')?.addEventListener('click', reapplyAllRulesToPending);
+  $('hubRulesList')?.addEventListener('click', e => {
+    const tog = e.target.closest('[data-rule-toggle]');
+    const del = e.target.closest('[data-rule-del]');
+    if (tog) {
+      const r = state.smartRules.find(x => sameId(x.id, tog.dataset.ruleToggle));
+      if (r) { r.enabled = !r.enabled; r.updatedAt = nowIso(); save(); renderIntelHub(); toast(r.enabled ? 'Rule enabled' : 'Rule paused', 'info'); }
+    } else if (del) {
+      const rid = del.dataset.ruleDel;
+      state.smartRules = state.smartRules.filter(x => !sameId(x.id, rid));
+      markRecordDeleted('smartRule', rid);
+      save();
+      renderIntelHub();
+      toast('Rule deleted', 'info');
+    }
+  });
+
   $('reviewQueueList').addEventListener('click', e => {
     const why = e.target.closest('[data-reason-id]');
     if (why) openReasonModal(why.dataset.reasonKind, why.dataset.reasonId);
@@ -10708,13 +12903,37 @@ function wireManagerEvents() {
     const pill = e.target.closest('[data-rev-filter]');
     if (!pill) return;
     ui.reviewFilter = pill.dataset.revFilter;
-    renderManager();
+    ui.reviewCategory = 'all';
+    renderIntelHub();
   });
+
+  // Analyze & Route Modal Controls
+  $('reasonDestGrid')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-dest]');
+    if (!btn) return;
+    setReasonDest(btn.dataset.dest);
+  });
+  $('reasonLedgerType')?.addEventListener('change', e => {
+    if (ui.reasonDest === 'ledger') {
+      const lt = e.target.value;
+      reasonSelectedCat = lt === 'in' ? 'Borrowed' : lt === 'returnin' ? 'Returned' : lt === 'returnout' ? 'Repaid' : 'Lent';
+      renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; });
+    }
+  });
+  $('reasonIgnorePreset')?.addEventListener('change', e => {
+    if ($('reasonIgnoreReason')) $('reasonIgnoreReason').value = e.target.value;
+  });
+  $('reasonLearnRule')?.addEventListener('change', e => {
+    $('reasonLearnRuleFields')?.classList.toggle('hidden', !e.target.checked);
+    if (e.target.checked) refreshReasonRuleMatchCount();
+  });
+  $('reasonRuleField')?.addEventListener('change', refreshReasonRuleMatchCount);
+  $('reasonRulePattern')?.addEventListener('input', refreshReasonRuleMatchCount);
   $('reasonSaveBtn').addEventListener('click', saveReasonModal);
-  $('reasonSkipBtn').addEventListener('click', () => { closeModal('reasonModal'); toast('Saved in Needs Reason queue', 'info'); });
+  $('reasonSkipBtn').addEventListener('click', () => { closeModal('reasonModal'); toast('Saved in Mail Review queue', 'info'); });
   $('reasonDiscardBtn').addEventListener('click', discardReasonTarget);
-  $('reasonLinkLedger').addEventListener('change', e => {
-    $('reasonLedgerFields').classList.toggle('hidden', !e.target.checked);
+  $('reasonLinkLedger')?.addEventListener('change', e => {
+    $('reasonLedgerFields')?.classList.toggle('hidden', !e.target.checked);
   });
 
   // Budget
@@ -10745,10 +12964,18 @@ function wireManagerEvents() {
   document.querySelectorAll('[data-import-tab]').forEach(b => {
     b.addEventListener('click', () => switchImportTab(b.dataset.importTab));
   });
+  $('gmailLookbackDays')?.addEventListener('change', e => {
+    const v = e.target.value;
+    $('gmailMonthPickWrap')?.classList.toggle('hidden', v !== 'month');
+    $('gmailRangePickWrap')?.classList.toggle('hidden', v !== 'range');
+    if (v === 'month' && $('gmailPickMonth') && !$('gmailPickMonth').value) $('gmailPickMonth').value = monthKey();
+    if (v === 'range' && $('gmailRangeTo') && !$('gmailRangeTo').value) $('gmailRangeTo').value = localDateStr();
+  });
   $('openGmailImportBtn').addEventListener('click', () => { switchImportTab('gmail'); openModal('importModal'); });
   $('openSmsImportBtn').addEventListener('click', () => { switchImportTab('sms'); openModal('importModal'); });
-  $('gmailConnectBtn').addEventListener('click', connectGmail);
+  $('gmailConnectBtn').addEventListener('click', () => connectGmail());
   $('gmailFetchNowBtn').addEventListener('click', () => fetchGmailAlerts(false));
+  $('gmailDiscoverSendersBtn')?.addEventListener('click', discoverGmailSenders);
   $('gmailRescanBtn').addEventListener('click', () => fetchGmailAlerts(true));
   $('smsSampleBtn').addEventListener('click', () => {
     const l4 = state.accounts.find(a => a.last4)?.last4 || '1234';
