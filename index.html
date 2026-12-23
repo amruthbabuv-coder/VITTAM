@@ -1088,6 +1088,74 @@ body[data-active-tab="todo"],
   color: var(--muted);
 }
 
+/* v16.3 Approved Bank Email IDs Registry & Inline Editor */
+.bankEmailGroup {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.65rem 0.78rem;
+  margin-bottom: 0.5rem;
+}
+.bankEmailGroupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+.bankEmailGroupHead b { font-size: 0.8rem; color: var(--ink); }
+.bankEmailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding: 0.38rem 0.5rem;
+  border-radius: 10px;
+  background: var(--card-subtle);
+  border: 1px solid var(--line);
+  margin-top: 0.32rem;
+  font-size: 0.73rem;
+}
+.bankEmailRow .emailAddr {
+  font-weight: 800;
+  color: var(--ink);
+  word-break: break-all;
+}
+.bankEmailRow .emailMeta {
+  font-size: 0.64rem;
+  color: var(--muted);
+  display: block;
+}
+.approvedEditorBox {
+  background: var(--blue-soft);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  border-radius: 13px;
+  padding: 0.65rem 0.75rem;
+  margin: 0.45rem 0 0.6rem;
+}
+.approvedEditorGrid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 0.8fr;
+  gap: 0.38rem;
+  align-items: end;
+}
+@media (max-width: 680px) {
+  .approvedEditorGrid { grid-template-columns: 1fr; }
+}
+.autoFetchStatusLine {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.34rem 0.6rem;
+  border-radius: 10px;
+  background: var(--bg-elev);
+  color: var(--ink-2);
+  margin-top: 0.4rem;
+}
+.autoFetchStatusLine.warn { background: var(--amber-soft); color: var(--amber); }
+.autoFetchStatusLine.ok { background: var(--green-soft); color: var(--green); }
+
 @media (max-width: 560px) {
   #managerPage .mgrQuickRow { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .modalBox.xl { width: 100vw; max-width: 100vw; max-height: 95vh; border-radius: 18px 18px 0 0; }
@@ -5874,12 +5942,14 @@ input[type="file"].field::file-selector-button:hover {
           <div class="modalActions" style="margin-top:0.4rem">
             <button class="btn btnSecondary btnSm" id="gmailConnectBtn" type="button">🔐 Connect Gmail</button>
             <button class="btn btnPrimary btnSm" id="gmailFetchNowBtn" type="button">📥 Fetch Alerts</button>
+            <button class="btn btnSecondary btnSm" id="gmailCheckLatestBtn" type="button">⚡ Check Latest (7d)</button>
           </div>
           <div class="modalActions" style="margin-top:0.4rem">
             <button class="btn btnSecondary btnSm" id="gmailDiscoverSendersBtn" type="button">🔍 Discover Senders</button>
             <button class="btn btnSecondary btnSm" id="gmailRescanBtn" type="button">🔄 Force Re-scan</button>
           </div>
-          <div id="gmailFetchSummary" class="formHint" style="margin-top:0.55rem">
+          <div id="gmailAutoFetchStatus" class="autoFetchStatusLine hidden"></div>
+          <div id="gmailFetchSummary" class="formHint" style="margin-top:0.5rem">
             No 250-email limit &amp; no Promotions filter — unparseable emails from approved senders stay in <b>Review → Unparsed</b> so nothing is silently dropped.
           </div>
           <details style="margin-top:0.5rem">
@@ -5902,6 +5972,39 @@ input[type="file"].field::file-selector-button:hover {
             <button class="btn btnPrimary btnSm" id="smsParseBtn" type="button">🔍 Parse &amp; Queue</button>
           </div>
         </div>
+      </div>
+
+      <!-- Dedicated Editable Approved Email IDs Grouped by Bank -->
+      <div id="approvedBankEmailsSection" style="margin:0.5rem 0 0.85rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.3rem">
+          <b style="font-size:0.84rem;color:var(--ink)">🏦 Approved Email IDs for My Banks <span class="chipTag green" id="approvedEmailsTotalChip">0</span></b>
+          <button class="btn btnSecondary btnSm" id="toggleAddEmailEditorBtn" type="button">＋ Add Email ID</button>
+        </div>
+        <div class="sectionSub" style="margin:0 0 0.35rem;font-size:0.7rem">
+          Add an exact address (e.g. <code>alerts@hdfcbank.net</code>) <b>or</b> a whole bank domain (e.g. <code>@hdfcbank.net</code>) so new UPI alert addresses from the same bank are never missed!
+        </div>
+        <div id="approvedEmailEditorBox" class="approvedEditorBox hidden">
+          <input type="hidden" id="editApprovedEmailOld" value=""/>
+          <div class="approvedEditorGrid">
+            <div>
+              <label class="fieldLabel" for="approvedEmailInput" style="margin-top:0">Email ID or @domain</label>
+              <input class="field" id="approvedEmailInput" type="text" placeholder="alerts@hdfcbank.net or @hdfcbank.net" style="padding:0.38rem 0.55rem;font-size:0.76rem"/>
+            </div>
+            <div>
+              <label class="fieldLabel" for="approvedEmailAcct" style="margin-top:0">Bank / Account</label>
+              <select class="field" id="approvedEmailAcct" style="padding:0.38rem 0.5rem;font-size:0.76rem"></select>
+            </div>
+            <div>
+              <label class="fieldLabel" for="approvedEmailLabel" style="margin-top:0">Label <small>optional</small></label>
+              <input class="field" id="approvedEmailLabel" type="text" placeholder="e.g. UPI Alerts" style="padding:0.38rem 0.55rem;font-size:0.76rem"/>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.4rem;justify-content:flex-end;margin-top:0.45rem">
+            <button class="btn btnSecondary btnSm" id="cancelApprovedEmailBtn" type="button">Cancel</button>
+            <button class="btn btnPrimary btnSm" id="saveApprovedEmailBtn" type="button">✅ Save &amp; Approve</button>
+          </div>
+        </div>
+        <div id="approvedBankEmailsList"></div>
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin:0.3rem 0 0.35rem">
@@ -6504,7 +6607,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.2.0';
+const APP_VERSION = '16.3.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -10325,15 +10428,43 @@ function extractDomain(email) {
   return idx >= 0 ? addr.slice(idx + 1).toLowerCase() : '';
 }
 
+function normalizeSenderToken(str) {
+  const raw = String(str || '').trim().toLowerCase().replace(/^from:\s*/i, '').replace(/^["'<]+|[>"']+$/g, '');
+  if (!raw) return '';
+  if (raw.includes('<') && raw.includes('>')) {
+    const inside = extractEmailAddress(raw);
+    return inside.includes('@') ? inside : '';
+  }
+  // Exact email address
+  const em = raw.match(/^([a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,})$/i);
+  if (em) return em[1].toLowerCase();
+  // @domain wildcard (e.g. @hdfcbank.net) or bare domain (e.g. hdfcbank.net)
+  const dom = raw.match(/^@?([a-z0-9\-]+(?:\.[a-z0-9\-]+)+)$/i);
+  if (dom) return '@' + dom[1].toLowerCase();
+  const extracted = extractEmailAddress(raw);
+  return /^([a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,})$/i.test(extracted) ? extracted : '';
+}
+
+function senderTokenMatches(senderEmail, token) {
+  const addr = extractEmailAddress(senderEmail);
+  const tok = normalizeSenderToken(token);
+  if (!addr || !tok) return false;
+  if (tok.startsWith('@')) {
+    const dom = tok.slice(1);
+    return addr.endsWith('@' + dom) || addr.endsWith('.' + dom);
+  }
+  return addr === tok;
+}
+
 function normalizeMailSender(s) {
   if (!s) return null;
-  const email = extractEmailAddress(s.email || s.id || '');
-  if (!email || !email.includes('@')) return null;
+  const email = normalizeSenderToken(s.email || s.id || '');
+  if (!email) return null;
   const stamp = nowIso();
   return {
     id: String(s.id || email),
     email,
-    domain: extractDomain(email),
+    domain: email.startsWith('@') ? email.slice(1) : extractDomain(email),
     displayName: String(s.displayName || '').trim(),
     status: ['approved', 'muted', 'discovered'].includes(s.status) ? s.status : 'discovered',
     accountId: s.accountId ? String(s.accountId) : '',
@@ -10348,8 +10479,8 @@ function normalizeMailSender(s) {
 }
 
 function upsertMailSender(rawFrom, patch = {}) {
-  const email = extractEmailAddress(rawFrom);
-  if (!email || !email.includes('@')) return null;
+  const email = normalizeSenderToken(rawFrom);
+  if (!email) return null;
   const displayFromHdr = String(rawFrom || '').includes('<') ? String(rawFrom).split('<')[0].replace(/["']/g, '').trim() : '';
   const existing = state.mailSenders.find(x => x.email === email);
   const stamp = nowIso();
@@ -10554,12 +10685,23 @@ function saveAccount() {
   });
   if (old) state.accounts = state.accounts.map(x => sameId(x.id, old.id) ? obj : x);
   else state.accounts.push(obj);
-  // Sync senderEmails into approved mailSenders registry automatically!
-  if (senderEmails) {
-    senderEmails.split(/[,;\s]+/).map(x => extractEmailAddress(x)).filter(Boolean).forEach(email => {
-      upsertMailSender(email, { status: 'approved', accountId: obj.id, displayName: obj.institution || obj.name });
+  // Sync senderEmails (supports exact email & @domain) — remove stale ghost approvals for this account too!
+  const nextTokens = senderEmails.split(/[,;\s]+/).map(normalizeSenderToken).filter(Boolean);
+  if (old) {
+    const oldTokens = (old.senderEmails || '').split(/[,;\s]+/).map(normalizeSenderToken).filter(Boolean);
+    oldTokens.forEach(tok => {
+      if (!nextTokens.includes(tok)) {
+        const idx = state.mailSenders.findIndex(s => s.email === tok && sameId(s.accountId, obj.id));
+        if (idx !== -1) {
+          state.mailSenders.splice(idx, 1);
+          markRecordDeleted('mailSender', tok);
+        }
+      }
     });
   }
+  nextTokens.forEach(tok => {
+    upsertMailSender(tok, { status: 'approved', accountId: obj.id, displayName: obj.institution || obj.name });
+  });
   save();
   closeModal('accountModal');
   renderManager();
@@ -11602,22 +11744,28 @@ function detectSelfTransfer(clean, merchant, vpa, fromAcct) {
 function matchAccountBySender(senderEmail) {
   const addr = extractEmailAddress(senderEmail);
   if (!addr) return null;
-  // 1. Check approved mailSenders registry first (explicit user assignment!)
-  const reg = state.mailSenders.find(x => x.status === 'approved' && x.email === addr && x.accountId);
-  if (reg && accountById(reg.accountId)) return accountById(reg.accountId);
-  // 2. Fallback to account.senderEmails
+  // 1. Exact approved email match first (highest priority!)
+  const exactReg = state.mailSenders.find(x => x.status === 'approved' && !x.email.startsWith('@') && x.email === addr && x.accountId);
+  if (exactReg && accountById(exactReg.accountId)) return accountById(exactReg.accountId);
+  // 2. Approved @domain match
+  const domReg = state.mailSenders.find(x => x.status === 'approved' && x.email.startsWith('@') && senderTokenMatches(addr, x.email) && x.accountId);
+  if (domReg && accountById(domReg.accountId)) return accountById(domReg.accountId);
+  // 3. Fallback to account.senderEmails (supports both exact email & @domain)
   return state.accounts.find(a => {
     if (!a.senderEmails) return false;
-    return a.senderEmails.split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean)
-      .some(token => addr === token || addr.includes(token));
+    return a.senderEmails.split(/[,;\s]+/).map(normalizeSenderToken).filter(Boolean)
+      .some(token => senderTokenMatches(addr, token));
   }) || null;
 }
 
 function getApprovedSenderEmails() {
   const set = new Set();
-  state.mailSenders.filter(s => s.status === 'approved').forEach(s => set.add(s.email));
+  state.mailSenders.filter(s => s.status === 'approved').forEach(s => {
+    const t = normalizeSenderToken(s.email);
+    if (t) set.add(t);
+  });
   state.accounts.forEach(a => {
-    (a.senderEmails || '').split(/[,;\s]+/).map(x => extractEmailAddress(x)).filter(x => x && x.includes('@')).forEach(e => set.add(e));
+    (a.senderEmails || '').split(/[,;\s]+/).map(normalizeSenderToken).filter(Boolean).forEach(e => set.add(e));
   });
   return [...set];
 }
@@ -11625,7 +11773,7 @@ function getApprovedSenderEmails() {
 function isSenderApproved(senderEmail) {
   const addr = extractEmailAddress(senderEmail);
   if (!addr) return false;
-  return getApprovedSenderEmails().some(a => addr === a || addr.endsWith('@' + a.replace(/^@/, '')));
+  return getApprovedSenderEmails().some(tok => senderTokenMatches(addr, tok));
 }
 
 function isSenderMuted(senderEmail) {
@@ -12047,6 +12195,17 @@ async function listAllGmailMessages(query, statusEl = null) {
   return allMsgs;
 }
 
+function getGmailHeader(headers, name) {
+  const target = String(name || '').toLowerCase();
+  return (Array.isArray(headers) ? headers : []).find(h => String(h?.name || '').toLowerCase() === target)?.value || '';
+}
+
+function gmailSenderQueryToken(tok) {
+  const t = normalizeSenderToken(tok);
+  if (!t) return '';
+  return 'from:' + (t.startsWith('@') ? t.slice(1) : t);
+}
+
 /* ---- Step 1: Discover Financial Alert Senders (Header-Only, Fast!) ---- */
 async function discoverGmailSenders() {
   if (!gmailAccessToken || Date.now() >= gmailTokenExpiresAt) {
@@ -12055,7 +12214,7 @@ async function discoverGmailSenders() {
   }
   const range = buildGmailDateClause();
   const approved = getApprovedSenderEmails();
-  const senderOr = approved.length ? `${approved.map(s => 'from:' + s).join(' OR ')} OR ` : '';
+  const senderOr = approved.length ? `${approved.map(gmailSenderQueryToken).filter(Boolean).join(' OR ')} OR ` : '';
   const q = `${range.clause} (${senderOr}debited OR debit OR credited OR credit OR "credit card" OR UPI OR NEFT OR IMPS OR RTGS OR "transaction" OR "payment" OR "spent" OR "bank" OR "alert" OR "Rs." OR "INR" OR "₹" OR "account")`;
   const summary = $('gmailFetchSummary');
   if (summary) summary.textContent = `🔍 Discovering bank & UPI senders (${range.label})…`;
@@ -12069,9 +12228,9 @@ async function discoverGmailSenders() {
         'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent(allMsgs[i].id) +
         '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date'
       );
-      const fromHdr = meta.payload?.headers?.find(h => h.name === 'From')?.value || '';
-      const subj = meta.payload?.headers?.find(h => h.name === 'Subject')?.value || '';
-      const dateHdr = meta.payload?.headers?.find(h => h.name === 'Date')?.value || '';
+      const fromHdr = getGmailHeader(meta.payload?.headers, 'From');
+      const subj = getGmailHeader(meta.payload?.headers, 'Subject');
+      const dateHdr = getGmailHeader(meta.payload?.headers, 'Date');
       const email = extractEmailAddress(fromHdr);
       if (!email || !email.includes('@')) continue;
       const dStr = dateHdr && !Number.isNaN(Date.parse(dateHdr)) ? localDateStr(new Date(dateHdr)) : localDateStr();
@@ -12106,8 +12265,8 @@ async function discoverGmailSenders() {
     save();
     ui.hubTab = 'senders';
     renderManager();
-    if (summary) summary.innerHTML = `✅ Discovered <b>${agg.size}</b> unique sender(s) from <b>${allMsgs.length}</b> email(s) (${newCount} new). Shortlist them in <b>Accounts &amp; Senders</b>!`;
-    toast(`Found ${agg.size} sender(s) (${newCount} new) — shortlist in Accounts & Senders!`, 'ok');
+    if (summary) summary.innerHTML = `✅ Discovered <b>${agg.size}</b> unique sender(s) from <b>${allMsgs.length}</b> email(s) (${newCount} new). Shortlist them in <b>Fetch &amp; Senders</b>!`;
+    toast(`Found ${agg.size} sender(s) (${newCount} new) — shortlist in Fetch & Senders!`, 'ok');
   } catch (e) {
     console.error(e);
     if (summary) summary.innerHTML = `⚠️ Discovery failed: ${esc(e.message)}`;
@@ -12116,24 +12275,24 @@ async function discoverGmailSenders() {
 }
 
 /* ---- Step 2: Zero-Miss Full-Pagination Gmail Fetch ---- */
-async function fetchGmailAlerts(forceRescan = false) {
+async function fetchGmailAlerts(forceRescan = false, opts = {}) {
   if (!gmailAccessToken || Date.now() >= gmailTokenExpiresAt) {
-    connectGmail(() => fetchGmailAlerts(forceRescan));
+    connectGmail(() => fetchGmailAlerts(forceRescan, opts));
     return;
   }
-  const range = buildGmailDateClause();
-  const mode = $('gmailFetchMode')?.value || 'hybrid';
+  const range = opts.rangeOverride || buildGmailDateClause();
+  const mode = opts.modeOverride || $('gmailFetchMode')?.value || 'hybrid';
   const approvedSenders = getApprovedSenderEmails();
 
   if (mode === 'strict' && !approvedSenders.length) {
     toast('No approved senders yet! Run "Discover Senders" or add sender emails to an account first.', 'warn');
-    if ($('gmailFetchSummary')) $('gmailFetchSummary').innerHTML = '⚠️ <b>Strict Mode</b> needs at least 1 approved sender email. Click <b>Step 1: Discover Senders</b> first (or switch to Hybrid).';
+    if ($('gmailFetchSummary')) $('gmailFetchSummary').innerHTML = '⚠️ <b>Strict Mode</b> needs at least 1 approved sender email. Add one in <b>Approved Email IDs</b> or switch to Hybrid.';
     return;
   }
 
-  // Zero-miss query: NO -category:promotions filter, NO 250-message cap!
-  const senderClause = approvedSenders.length ? `(${approvedSenders.map(s => 'from:' + s).join(' OR ')})` : '';
-  const kwClause = `(debited OR debit OR credited OR credit OR "credit card" OR "card ending" OR UPI OR spent OR transferred OR "sent to" OR "received from" OR NEFT OR IMPS OR RTGS OR ATM OR mandate OR EMI OR refund OR cashback OR Rs OR INR OR ₹)`;
+  // Zero-miss query: NO -category:promotions filter, NO 250-message cap, supports @domain!
+  const senderClause = approvedSenders.length ? `(${approvedSenders.map(gmailSenderQueryToken).filter(Boolean).join(' OR ')})` : '';
+  const kwClause = `(debited OR debit OR credited OR credit OR "credit card" OR "card ending" OR UPI OR spent OR transferred OR "sent to" OR "received from" OR "you paid" OR "you sent" OR "you received" OR "money received" OR NEFT OR IMPS OR RTGS OR ATM OR mandate OR EMI OR refund OR cashback OR Rs OR INR OR ₹)`;
   const q = mode === 'strict'
     ? `${range.clause} ${senderClause}`
     : (senderClause && mode === 'hybrid'
@@ -12154,9 +12313,9 @@ async function fetchGmailAlerts(forceRescan = false) {
       const full = await gmailFetch(
         'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent(m.id) + '?format=full'
       );
-      const subj = full.payload?.headers?.find(h => h.name === 'Subject')?.value || '';
-      const fromHdr = full.payload?.headers?.find(h => h.name === 'From')?.value || '';
-      const dateHdr = full.payload?.headers?.find(h => h.name === 'Date')?.value || '';
+      const subj = getGmailHeader(full.payload?.headers, 'Subject');
+      const fromHdr = getGmailHeader(full.payload?.headers, 'From');
+      const dateHdr = getGmailHeader(full.payload?.headers, 'Date');
       const fallback = dateHdr && !Number.isNaN(Date.parse(dateHdr)) ? localDateStr(new Date(dateHdr)) : localDateStr();
       const mk = fallback.slice(0, 7);
       monthStats[mk] = monthStats[mk] || { fetched: 0, parsed: 0, unparsed: 0, ignored: 0, lastFetchedAt: nowIso() };
@@ -12200,7 +12359,6 @@ async function fetchGmailAlerts(forceRescan = false) {
         }
       } else {
         if (approved) {
-          // Was a duplicate (already in pendingImports or cashflows)
           alreadyKnown++;
         } else {
           nonApprovedSkipped++;
@@ -12227,8 +12385,14 @@ async function fetchGmailAlerts(forceRescan = false) {
       };
     });
 
+    setAutoFetchStatus(
+      addedParsed > 0
+        ? `✓ Checked ${range.label}: ${addedParsed} new TX, ${totalAutoIgnored} Failed/OTP/Promo ignored`
+        : `✓ Checked ${range.label}: ${allMsgs.length} mails scanned, no new TX`,
+      'ok'
+    );
     save();
-    ui.hubTab = 'review';
+    if (!opts.silent) ui.hubTab = 'review';
     renderManager();
 
     const totalNew = addedParsed + addedUnparsed;
@@ -12237,13 +12401,14 @@ async function fetchGmailAlerts(forceRescan = false) {
     }
     if (totalNew > 0 || totalAutoIgnored > 0) {
       toast(`Sorted ${addedParsed} TX • ${totalAutoIgnored} Failed/OTP/Promo ignored • ${addedUnparsed} unparsed`, 'ok');
-    } else {
-      toast('Gmail fully checked — no missed transactions found.', 'info');
+    } else if (!opts.silent) {
+      toast('Gmail fully checked — no new transactions found.', 'info');
     }
   } catch (e) {
     console.error(e);
+    setAutoFetchStatus(`⚠ Fetch failed: ${e.message}`, 'warn');
     if (summary) summary.innerHTML = `⚠️ Could not fetch Gmail: ${esc(e.message)}. Make sure <b>Gmail API</b> is enabled in Google Cloud Console.`;
-    toast('Gmail fetch error: ' + e.message, 'err');
+    if (!opts.silent) toast('Gmail fetch error: ' + e.message, 'err');
   }
 }
 
@@ -12878,7 +13043,178 @@ async function deleteSelectedMonthsAndRescan(rescanAfter = false) {
   }
 }
 
+function openApprovedEmailEditor(oldEmail = '', defaultAcctId = '') {
+  const box = $('approvedEmailEditorBox');
+  if (!box) return;
+  const oldNorm = normalizeSenderToken(oldEmail);
+  const existing = oldNorm ? state.mailSenders.find(s => s.email === oldNorm) : null;
+  if ($('editApprovedEmailOld')) $('editApprovedEmailOld').value = oldNorm || '';
+  if ($('approvedEmailInput')) $('approvedEmailInput').value = oldNorm || '';
+  if ($('approvedEmailLabel')) $('approvedEmailLabel').value = existing?.displayName || '';
+  populateAccountSelect($('approvedEmailAcct'), true, defaultAcctId || existing?.accountId || (state.accounts[0]?.id || ''));
+  if ($('saveApprovedEmailBtn')) $('saveApprovedEmailBtn').textContent = oldNorm ? '💾 Save Changes' : '✅ Save & Approve';
+  box.classList.remove('hidden');
+  setTimeout(() => $('approvedEmailInput')?.focus(), 40);
+}
+
+function saveApprovedEmailEntry() {
+  const raw = $('approvedEmailInput')?.value || '';
+  const token = normalizeSenderToken(raw);
+  if (!token) {
+    toast('Enter a valid email ID (e.g. alerts@hdfcbank.net) or bank domain (e.g. @hdfcbank.net).', 'err');
+    $('approvedEmailInput')?.focus();
+    return;
+  }
+  const oldToken = normalizeSenderToken($('editApprovedEmailOld')?.value || '');
+  const acctId = $('approvedEmailAcct')?.value || '';
+  const label = $('approvedEmailLabel')?.value.trim() || '';
+  const stamp = nowIso();
+
+  // If renaming an existing approved email ID, cleanly remove old entry & unlink from accounts!
+  if (oldToken && oldToken !== token) {
+    deleteApprovedEmailEntry(oldToken, true);
+  }
+
+  upsertMailSender(token, { status: 'approved', accountId: acctId, displayName: label });
+  const rec = state.mailSenders.find(s => s.email === token);
+  if (rec) {
+    rec.status = 'approved';
+    rec.accountId = acctId;
+    if (label) rec.displayName = label;
+    rec.updatedAt = stamp;
+  }
+
+  // Sync account.senderEmails (remove from other accounts if reassigned, add to chosen account!)
+  state.accounts.forEach(a => {
+    const tokens = (a.senderEmails || '').split(/[,;\s]+/).map(normalizeSenderToken).filter(Boolean);
+    const has = tokens.includes(token);
+    if (acctId && sameId(a.id, acctId)) {
+      if (!has) { a.senderEmails = [...tokens, token].join(', '); a.updatedAt = stamp; }
+    } else if (has) {
+      a.senderEmails = tokens.filter(t => t !== token).join(', ');
+      a.updatedAt = stamp;
+    }
+  });
+
+  // Immediately match unassigned pending mails from this email / @domain!
+  let rematched = 0;
+  if (acctId) {
+    state.pendingImports.forEach(p => {
+      if (p.status === 'pending' && !p.accountId && senderTokenMatches(p.senderEmail, token)) {
+        p.accountId = acctId;
+        p.updatedAt = stamp;
+        rematched++;
+      }
+    });
+  }
+
+  $('approvedEmailEditorBox')?.classList.add('hidden');
+  save();
+  renderManager();
+  toast(oldToken
+    ? `Updated approved email: ${token}${rematched ? ` (matched ${rematched} pending mail${rematched === 1 ? '' : 's'})` : ''}`
+    : `✅ Approved ${token}${acctId ? ' → ' + (accountById(acctId)?.name || '') : ''}${rematched ? ` (matched ${rematched} mail${rematched === 1 ? '' : 's'})` : ''}`, 'ok');
+}
+
+function deleteApprovedEmailEntry(rawToken, silent = false) {
+  const token = normalizeSenderToken(rawToken);
+  if (!token) return;
+  const stamp = nowIso();
+  state.mailSenders = state.mailSenders.filter(s => s.email !== token);
+  markRecordDeleted('mailSender', token);
+  state.accounts.forEach(a => {
+    const tokens = (a.senderEmails || '').split(/[,;\s]+/).map(normalizeSenderToken).filter(Boolean);
+    if (tokens.includes(token)) {
+      a.senderEmails = tokens.filter(t => t !== token).join(', ');
+      a.updatedAt = stamp;
+    }
+  });
+  if (!silent) {
+    save();
+    renderManager();
+    toast(`Removed approved email: ${token}`, 'info');
+  }
+}
+
+function renderApprovedBankEmails() {
+  const listEl = $('approvedBankEmailsList');
+  if (!listEl) return;
+
+  // Gather all approved email IDs / @domains across both state.mailSenders AND account.senderEmails
+  const entries = new Map();
+  state.mailSenders.filter(s => s.status === 'approved').forEach(s => {
+    entries.set(s.email, { email: s.email, accountId: s.accountId || '', displayName: s.displayName || '', txCount: s.txCount || 0, seenCount: s.seenCount || 0, lastSeenDate: s.lastSeenDate || '' });
+  });
+  state.accounts.forEach(a => {
+    (a.senderEmails || '').split(/[,;\s]+/).map(normalizeSenderToken).filter(Boolean).forEach(tok => {
+      if (!entries.has(tok)) entries.set(tok, { email: tok, accountId: a.id, displayName: a.institution || '', txCount: 0, seenCount: 0, lastSeenDate: '' });
+      else if (!entries.get(tok).accountId) entries.get(tok).accountId = a.id;
+    });
+  });
+
+  const allEntries = [...entries.values()];
+  if ($('approvedEmailsTotalChip')) $('approvedEmailsTotalChip').textContent = String(allEntries.length);
+
+  // Restore last auto-fetch status banner
+  const afEl = $('gmailAutoFetchStatus');
+  if (afEl && state.mailAuditMeta?.lastAutoFetchMsg) {
+    const tStr = state.mailAuditMeta.lastAutoFetchAt ? ` • ${new Date(state.mailAuditMeta.lastAutoFetchAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : '';
+    afEl.textContent = state.mailAuditMeta.lastAutoFetchMsg + tStr;
+    afEl.className = 'autoFetchStatusLine' + (state.mailAuditMeta.lastAutoFetchTone ? ' ' + state.mailAuditMeta.lastAutoFetchTone : '');
+  }
+
+  if (!state.accounts.length && !allEntries.length) {
+    listEl.innerHTML = `<div class="emptyState" style="padding:0.9rem 0.5rem"><span class="emoji">🏦</span><b>No bank accounts or email IDs yet</b><span>Add your bank accounts in the <b>Accounts</b> tab, then approve or add their alert email IDs here.</span></div>`;
+    return;
+  }
+
+  const groupsHtml = state.accounts.map(a => {
+    const rows = allEntries.filter(e => sameId(e.accountId, a.id)).sort((x, y) => x.email.localeCompare(y.email));
+    return `<div class="bankEmailGroup">
+      <div class="bankEmailGroupHead">
+        <b>${ACCT_TYPE_META[a.type]?.icon || '🏦'} ${esc(a.name)}${a.last4 ? ' ••' + esc(a.last4) : ''} <span class="chipTag ${rows.length ? 'green' : 'amber'}">${rows.length} email${rows.length === 1 ? '' : 's'}</span></b>
+        <button class="btn btnSecondary btnSm" type="button" data-approved-add-acct="${esc(a.id)}" style="padding:0.22rem 0.52rem;font-size:0.68rem">＋ Add</button>
+      </div>
+      ${rows.length
+        ? rows.map(r => {
+            const isDom = r.email.startsWith('@');
+            return `<div class="bankEmailRow">
+              <div>
+                <span class="emailAddr">${esc(r.email)} ${isDom ? '<span class="chipTag blue">🌐 Domain</span>' : ''}</span>
+                <span class="emailMeta">${r.displayName ? esc(r.displayName) + ' • ' : ''}${r.txCount ? `${r.txCount} TX parsed` : (r.seenCount ? `${r.seenCount} seen` : 'Ready')}${r.lastSeenDate ? ' • Last ' + esc(formatDateShort(r.lastSeenDate)) : ''}</span>
+              </div>
+              <div class="sectionActions" style="gap:0.25rem">
+                <button class="btn btnSecondary btnSm" type="button" data-approved-edit="${esc(r.email)}" data-approved-acct="${esc(a.id)}" style="padding:0.24rem 0.48rem;font-size:0.68rem">✏️ Edit</button>
+                <button class="btn btnDanger btnSm" type="button" data-approved-del="${esc(r.email)}" style="padding:0.24rem 0.45rem;font-size:0.68rem">🗑️</button>
+              </div>
+            </div>`;
+          }).join('')
+        : `<div class="sectionSub" style="font-size:0.7rem;margin:0.15rem 0 0">⚠ No approved email ID linked yet — tap <b>＋ Add</b> or approve one from Discovered Senders below.</div>`}
+    </div>`;
+  }).join('');
+
+  const unassigned = allEntries.filter(e => !e.accountId || !accountById(e.accountId));
+  const unassignedHtml = unassigned.length
+    ? `<div class="bankEmailGroup">
+        <div class="bankEmailGroupHead"><b>📧 Unassigned Approved Emails <span class="chipTag amber">${unassigned.length}</span></b></div>
+        ${unassigned.map(r => `<div class="bankEmailRow">
+          <div>
+            <span class="emailAddr">${esc(r.email)} ${r.email.startsWith('@') ? '<span class="chipTag blue">🌐 Domain</span>' : ''}</span>
+            <span class="emailMeta">Tap Edit to assign to a bank account</span>
+          </div>
+          <div class="sectionActions" style="gap:0.25rem">
+            <button class="btn btnSecondary btnSm" type="button" data-approved-edit="${esc(r.email)}" data-approved-acct="" style="padding:0.24rem 0.48rem;font-size:0.68rem">✏️ Edit</button>
+            <button class="btn btnDanger btnSm" type="button" data-approved-del="${esc(r.email)}" style="padding:0.24rem 0.45rem;font-size:0.68rem">🗑️</button>
+          </div>
+        </div>`).join('')}
+      </div>`
+    : '';
+
+  listEl.innerHTML = groupsHtml + unassignedHtml;
+}
+
 function renderHubSenders() {
+  renderApprovedBankEmails();
   // Shortlisted & Discovered Senders (Accounts now have their own dedicated tab!)
   $('senderFilterPills')?.querySelectorAll('.filterPill').forEach(p => {
     p.classList.toggle('active', p.dataset.senderFilter === ui.senderFilter);
@@ -13681,6 +14017,24 @@ function wireManagerEvents() {
   $('gmailFetchNowBtn').addEventListener('click', () => fetchGmailAlerts(false));
   $('gmailDiscoverSendersBtn')?.addEventListener('click', discoverGmailSenders);
   $('gmailRescanBtn').addEventListener('click', () => fetchGmailAlerts(true));
+  $('gmailCheckLatestBtn')?.addEventListener('click', () => {
+    fetchGmailAlerts(false, {
+      rangeOverride: { clause: 'newer_than:7d', from: '', to: localDateStr(), label: 'Last 7d (latest)' },
+      modeOverride: 'hybrid'
+    });
+  });
+  $('toggleAddEmailEditorBtn')?.addEventListener('click', () => openApprovedEmailEditor('', ''));
+  $('cancelApprovedEmailBtn')?.addEventListener('click', () => $('approvedEmailEditorBox')?.classList.add('hidden'));
+  $('saveApprovedEmailBtn')?.addEventListener('click', saveApprovedEmailEntry);
+  $('approvedEmailInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveApprovedEmailEntry(); } });
+  $('approvedBankEmailsList')?.addEventListener('click', e => {
+    const ed = e.target.closest('[data-approved-edit]');
+    const del = e.target.closest('[data-approved-del]');
+    const addA = e.target.closest('[data-approved-add-acct]');
+    if (ed) { openApprovedEmailEditor(ed.dataset.approvedEdit, ed.dataset.approvedAcct || ''); return; }
+    if (del) { deleteApprovedEmailEntry(del.dataset.approvedDel); return; }
+    if (addA) { openApprovedEmailEditor('', addA.dataset.approvedAddAcct || ''); }
+  });
   $('smsSampleBtn').addEventListener('click', () => {
     const l4 = state.accounts.find(a => a.last4)?.last4 || '1234';
     $('smsPasteInput').value =
@@ -13922,7 +14276,21 @@ function saveReconcile() {
   toast(Math.abs(diff) < 0.005 ? '✅ Balance verified — every penny matches!' : `⚖️ Adjusted by ${diff > 0 ? '+' : '−'}${ruExact(Math.abs(diff))} & matched!`, 'ok');
 }
 
-/* Auto-fetch Gmail silently on open if already authorized & enabled */
+function setAutoFetchStatus(text, tone = '') {
+  try {
+    state.mailAuditMeta = state.mailAuditMeta || {};
+    state.mailAuditMeta.lastAutoFetchMsg = text;
+    state.mailAuditMeta.lastAutoFetchTone = tone;
+    state.mailAuditMeta.lastAutoFetchAt = nowIso();
+  } catch {}
+  const el = $('gmailAutoFetchStatus');
+  if (el) {
+    el.textContent = text;
+    el.className = 'autoFetchStatusLine' + (tone ? ' ' + tone : '');
+  }
+}
+
+/* Auto-fetch Gmail silently on open if already authorized & enabled (ALWAYS checks latest 7 days in hybrid mode!) */
 function tryAutoFetchGmailOnOpen() {
   if (!getGoogleClientId() || localStorage.getItem(GMAIL_AUTO_FETCH_KEY) === '0') return;
   let tries = 0;
@@ -13935,10 +14303,20 @@ function tryAutoFetchGmailOnOpen() {
           gmailAccessToken = resp.access_token;
           gmailTokenExpiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000) - 60000;
           updateGmailUi();
-          fetchGmailAlerts();
+          fetchGmailAlerts(false, {
+            rangeOverride: { clause: 'newer_than:7d', from: '', to: localDateStr(), label: 'Last 7d (auto)' },
+            modeOverride: 'hybrid',
+            silent: true
+          });
+        } else {
+          setAutoFetchStatus('⚠ Gmail sign-in expired — tap "Connect Gmail" or "Check Latest (7d)" to fetch your latest UPI alerts.', 'warn');
         }
       };
-      try { gmailTokenClient.requestAccessToken({ prompt: 'none' }); } catch {}
+      try {
+        gmailTokenClient.requestAccessToken({ prompt: 'none' });
+      } catch {
+        setAutoFetchStatus('⚠ Auto-fetch needs a quick Gmail reconnect — tap "Connect Gmail".', 'warn');
+      }
       return;
     }
     if (tries < 10) setTimeout(attempt, 600);
