@@ -965,6 +965,137 @@ body[data-active-tab="todo"],
 .acctOwnerRow b { font-size: 0.8rem; color: var(--ink); }
 .acctOwnerRow small { font-size: 0.67rem; color: var(--muted); display: block; margin-top: 0.12rem; }
 
+/* ==================== v16.1 Unified Mail & Accounts Menu + Reset Months ==================== */
+#managerPage .mgrQuickRow {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0.55rem;
+}
+#managerPage .mgrQuickRow .mgrQuickBtn { position: relative; }
+.quickMenuBadge {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.34rem;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(239, 68, 68, 0.45);
+  border: 2px solid var(--bg);
+}
+.quickMenuBadge.hidden { display: none !important; }
+
+.hubAttentionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  background: var(--amber-soft);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  border-radius: 16px;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.78rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.hubAttentionBar:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.hubAttentionBar.danger {
+  background: var(--red-soft);
+  border-color: rgba(217, 60, 77, 0.32);
+}
+.hubAttentionBar b { color: var(--ink); }
+.hubAttentionMeta { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 0.08rem; }
+
+.modalBox.xl {
+  max-width: 58rem;
+  width: 96vw;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.1rem 1.15rem 1.2rem;
+}
+
+.hubModalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.35rem;
+}
+.hubModalHeader h2 { margin: 0; font-size: 1.08rem; }
+.hubModalHeader .sectionSub { margin-top: 0.15rem; }
+
+.fetchCardBox {
+  background: var(--card-subtle);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.85rem 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.resetMonthList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.65rem 0;
+}
+.resetMonthRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-subtle);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.resetMonthRow:hover { border-color: var(--blue); }
+.resetMonthRow.selected {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+.resetMonthRow input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--red);
+  flex: 0 0 auto;
+}
+.resetMonthInfo { flex: 1; min-width: 0; }
+.resetMonthInfo b { font-size: 0.83rem; color: var(--ink); display: block; }
+.resetMonthInfo small { font-size: 0.69rem; color: var(--muted); display: block; margin-top: 0.1rem; }
+.resetMonthTags { display: flex; gap: 0.28rem; flex-wrap: wrap; justify-content: flex-end; }
+.resetImpactBox {
+  background: var(--red-soft);
+  border: 1px solid rgba(217, 60, 77, 0.28);
+  border-radius: 13px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.74rem;
+  color: var(--ink);
+  margin: 0.65rem 0;
+}
+.resetImpactBox.empty {
+  background: var(--card-subtle);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  #managerPage .mgrQuickRow { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .modalBox.xl { width: 100vw; max-width: 100vw; max-height: 95vh; border-radius: 18px 18px 0 0; }
+  .resetMonthRow { flex-wrap: wrap; }
+  .resetMonthTags { justify-content: flex-start; width: 100%; padding-left: 1.7rem; }
+}
+
+
 
 /* Bank / Wallet Cards styled like real pastel debit cards! */
 .acctCard {
@@ -5062,97 +5193,13 @@ input[type="file"].field::file-selector-button:hover {
         <span class="mgrQuickEmoji">⇄</span><span>Transfer</span>
       </button>
       <button class="mgrQuickBtn" type="button" id="openGmailImportBtn">
-        <span class="mgrQuickEmoji">📧</span><span>Fetch Gmail</span>
-      </button>
-      <button class="mgrQuickBtn" type="button" id="openSmsImportBtn">
-        <span class="mgrQuickEmoji">📲</span><span>Paste SMS</span>
+        <span class="quickMenuBadge hidden" id="quickMenuBadge">0</span>
+        <span class="mgrQuickEmoji">🧭</span><span>Mail &amp; Accounts</span>
       </button>
     </div>
 
-    <!-- Mail & Account Intelligence Hub (v16: Zero-Miss Control Center) -->
-    <div class="intelHubCard" id="reviewQueueCard">
-      <div class="sectionHead" style="margin-bottom:0.25rem">
-        <div>
-          <div class="sectionTitle">🧭 Mail &amp; Account Intelligence Hub <span class="todoPill today" id="reviewQueueCount">0</span></div>
-          <div class="sectionSub">1) Shortlist accounts in your name &amp; alert senders → 2) Segregate mails per month → 3) Route with zero missed transactions.</div>
-        </div>
-        <div class="sectionActions">
-          <button class="btn btnSecondary btnSm" id="hubDiscoverBtn" type="button">🔍 Discover Senders</button>
-          <button class="btn btnPrimary btnSm" id="hubFetchBtn" type="button">📥 Strict Fetch</button>
-        </div>
-      </div>
-
-      <div class="intelHubTabs" id="intelHubTabs">
-        <button class="intelTabBtn active" type="button" data-hub-tab="review">📥 Mail Review <span class="intelTabCount warn" id="hubTabReviewCnt">0</span></button>
-        <button class="intelTabBtn" type="button" data-hub-tab="senders">🏦 Accounts &amp; Senders <span class="intelTabCount" id="hubTabSendersCnt">0</span></button>
-        <button class="intelTabBtn" type="button" data-hub-tab="rules">🧠 Smart Rules <span class="intelTabCount" id="hubTabRulesCnt">0</span></button>
-      </div>
-
-      <!-- Completeness Audit & Running Balance Gap Alerts (always visible when data exists) -->
-      <div id="intelAuditStrip"></div>
-      <div id="intelGapAlertBox"></div>
-
-      <!-- TAB 1: MONTH-BY-MONTH MAIL REVIEW & ROUTING -->
-      <div id="hubPanelReview">
-        <div class="monthStrip" id="mailMonthStrip"></div>
-        <div class="pillRow" id="reviewFilterPills" style="margin-bottom:0.35rem">
-          <button class="filterPill active" type="button" data-rev-filter="pending">⏳ Pending</button>
-          <button class="filterPill" type="button" data-rev-filter="unparsed">⚠ Unparsed</button>
-          <button class="filterPill" type="button" data-rev-filter="added">✅ Reflected</button>
-          <button class="filterPill" type="button" data-rev-filter="ignored">🚫 Ignored</button>
-          <button class="filterPill" type="button" data-rev-filter="all">All</button>
-        </div>
-        <div class="reviewFilterBar">
-          <input type="search" id="reviewSearch" placeholder="Search merchant, VPA, reason, sender, ref…"/>
-          <select id="reviewAcctFilter" aria-label="Filter by account"><option value="all">All Accounts</option></select>
-          <select id="reviewDirFilter" aria-label="Filter by direction">
-            <option value="all">All Directions</option>
-            <option value="income">↗ Incoming</option>
-            <option value="expense">↙ Expense</option>
-            <option value="transfer">⇄ Self-Transfer</option>
-            <option value="unparsed">⚠ Unparsed</option>
-          </select>
-          <select id="reviewDestFilter" aria-label="Filter by destination">
-            <option value="all">All Destinations</option>
-            <option value="manager">Manager</option>
-            <option value="transfer">Self-Transfer</option>
-            <option value="ledger">People Ledger</option>
-            <option value="bill">Monthly Bill</option>
-            <option value="renewal">Renewal</option>
-            <option value="ignore">Ignored</option>
-          </select>
-        </div>
-        <div class="catSegStrip" id="mailCatSegStrip"></div>
-        <div id="reviewBulkBar"></div>
-        <div id="reviewQueueList"></div>
-      </div>
-
-      <!-- TAB 2: ACCOUNTS IN MY NAME & APPROVED MAIL SENDERS -->
-      <div id="hubPanelSenders" class="hidden">
-        <div id="hubMyAccountsSummary"></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin:0.75rem 0 0.35rem">
-          <b style="font-size:0.82rem;color:var(--ink)">Shortlisted &amp; Discovered Alert Senders</b>
-          <div class="pillRow" id="senderFilterPills">
-            <button class="filterPill active" type="button" data-sender-filter="all">All</button>
-            <button class="filterPill" type="button" data-sender-filter="discovered">🆕 Unlisted</button>
-            <button class="filterPill" type="button" data-sender-filter="approved">✅ Approved</button>
-            <button class="filterPill" type="button" data-sender-filter="muted">🚫 Muted</button>
-          </div>
-        </div>
-        <div id="hubSendersList"></div>
-      </div>
-
-      <!-- TAB 3: LEARNED INTELLIGENCE RULES -->
-      <div id="hubPanelRules" class="hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
-          <div class="sectionSub" style="margin:0">VITTAM learns from every mail you route — edit or apply rules to pending mails anytime.</div>
-          <div class="sectionActions">
-            <button class="btn btnSecondary btnSm" id="reapplyRulesBtn" type="button">⚡ Re-apply Rules to Pending</button>
-          </div>
-        </div>
-        <div id="hubRulesList"></div>
-      </div>
-    </div>
+    <!-- Compact Attention Bar (only appears when mails need review or balance gaps exist!) -->
+    <div id="hubAttentionBar" class="hubAttentionBar hidden" role="button" tabindex="0" aria-label="Open Mail and Accounts Menu"></div>
 
     <!-- Bank Accounts & Wallets -->
     <section class="section">
@@ -5162,9 +5209,9 @@ input[type="file"].field::file-selector-button:hover {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
             Accounts &amp; Wallets
           </div>
-          <div class="sectionSub" id="acctFilterHint">Tap an account to filter activity • add last 4 digits for auto-match</div>
+          <div class="sectionSub" id="acctFilterHint">Tap an account to filter activity • open Mail &amp; Accounts to add or link senders</div>
         </div>
-        <button class="btn btnPrimary btnSm" id="addAccountBtn" type="button">＋ Add Account</button>
+        <button class="btn btnSecondary btnSm" id="addAccountBtn" type="button">⚙️ Manage</button>
       </div>
       <div id="assetAllocWrap"></div>
       <div id="accountsGrid"></div>
@@ -5704,94 +5751,195 @@ input[type="file"].field::file-selector-button:hover {
   </div>
 </div>
 
-<!-- Gmail Fetch & SMS/Email Alert Importer Modal -->
+<!-- Unified Mail & Accounts Control Menu Modal (v16.1: Single Clean Hub) -->
 <div class="modal" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
-  <div class="modalBox">
-    <div class="closeRow">
-      <h2 id="importModalTitle">📧 Import Bank &amp; UPI Alerts</h2>
+  <div class="modalBox xl" id="reviewQueueCard">
+    <div class="hubModalHeader">
+      <div>
+        <h2 id="importModalTitle">🧭 Mail &amp; Accounts Menu <span class="todoPill today" id="reviewQueueCount">0</span></h2>
+        <div class="sectionSub">One place for accounts in your name, alert senders, Gmail fetch, monthly review, smart rules, and month reset &amp; re-scan.</div>
+      </div>
       <button class="closeBtn" type="button" data-close="importModal" aria-label="Close">✕</button>
     </div>
-    <div class="segControl" style="width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:0.7rem">
-      <button class="segBtn active" type="button" data-import-tab="gmail">📧 Direct from Gmail</button>
-      <button class="segBtn" type="button" data-import-tab="sms">📲 Paste SMS / Alert</button>
+
+    <div class="intelHubTabs" id="intelHubTabs">
+      <button class="intelTabBtn active" type="button" data-hub-tab="review">📥 Review <span class="intelTabCount warn" id="hubTabReviewCnt">0</span></button>
+      <button class="intelTabBtn" type="button" data-hub-tab="accounts">🏦 Accounts <span class="intelTabCount" id="hubTabAcctsCnt">0</span></button>
+      <button class="intelTabBtn" type="button" data-hub-tab="senders">📧 Fetch &amp; Senders <span class="intelTabCount" id="hubTabSendersCnt">0</span></button>
+      <button class="intelTabBtn" type="button" data-hub-tab="rules">🧠 Rules <span class="intelTabCount" id="hubTabRulesCnt">0</span></button>
+      <button class="intelTabBtn" type="button" data-hub-tab="reset">🗑️ Reset Months</button>
     </div>
 
-    <div class="sectionSub" style="margin-bottom:0.45rem">Why can't VITTAM pull live bank/wallet balances automatically?</div>
-    <div class="formHint" style="margin:0 0 0.6rem">
-      🔒 Indian banks (HDFC, SBI, ICICI, Axis) and UPI wallets (GPay, PhonePe, Paytm) block personal web apps from logging in or reading live balances directly (only RBI-licensed Account Aggregators have bank API access).<br/>
-      ✅ <b>What VITTAM automates instead:</b> Connect Gmail below to <b>auto-fetch bank/UPI alert emails on app open</b>, sync every edit across devices via Google Drive, and use <b>⚖️ Check Balance</b> to match any penny difference in 1 tap!
-    </div>
-    <!-- Gmail Panel -->
-    <div id="importGmailPanel">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem">
-        <span class="gmailStatusPill warn" id="gmailConnStatus">Not connected</span>
-        <select class="searchInput" id="gmailLookbackDays" style="flex:0 0 auto;width:auto;padding:0.32rem 0.55rem;font-size:0.76rem">
-          <option value="7">Last 7 days</option>
-          <option value="30" selected>Last 30 days</option>
-          <option value="90">Last 90 days</option>
-          <option value="180">Last 6 months</option>
-          <option value="365">Last 1 year</option>
-          <option value="month">Specific Month</option>
-          <option value="range">Custom Date Range</option>
+    <!-- Completeness Audit & Running Balance Gap Alerts -->
+    <div id="intelAuditStrip"></div>
+    <div id="intelGapAlertBox"></div>
+
+    <!-- TAB 1: MONTH-BY-MONTH MAIL REVIEW & ROUTING -->
+    <div id="hubPanelReview">
+      <div class="monthStrip" id="mailMonthStrip"></div>
+      <div class="pillRow" id="reviewFilterPills" style="margin-bottom:0.35rem">
+        <button class="filterPill active" type="button" data-rev-filter="pending">⏳ Pending</button>
+        <button class="filterPill" type="button" data-rev-filter="unparsed">⚠ Unparsed</button>
+        <button class="filterPill" type="button" data-rev-filter="added">✅ Reflected</button>
+        <button class="filterPill" type="button" data-rev-filter="ignored">🚫 Ignored</button>
+        <button class="filterPill" type="button" data-rev-filter="all">All</button>
+      </div>
+      <div class="reviewFilterBar">
+        <input type="search" id="reviewSearch" placeholder="Search merchant, VPA, reason, sender, ref…"/>
+        <select id="reviewAcctFilter" aria-label="Filter by account"><option value="all">All Accounts</option></select>
+        <select id="reviewDirFilter" aria-label="Filter by direction">
+          <option value="all">All Directions</option>
+          <option value="income">↗ Incoming</option>
+          <option value="expense">↙ Expense</option>
+          <option value="transfer">⇄ Self-Transfer</option>
+          <option value="unparsed">⚠ Unparsed</option>
+        </select>
+        <select id="reviewDestFilter" aria-label="Filter by destination">
+          <option value="all">All Destinations</option>
+          <option value="manager">Manager</option>
+          <option value="transfer">Self-Transfer</option>
+          <option value="ledger">People Ledger</option>
+          <option value="bill">Monthly Bill</option>
+          <option value="renewal">Renewal</option>
+          <option value="ignore">Ignored</option>
         </select>
       </div>
-      <div id="gmailMonthPickWrap" class="hidden" style="margin-bottom:0.5rem">
-        <label class="fieldLabel" for="gmailPickMonth" style="margin-top:0">Fetch Exact Month</label>
-        <input class="field" id="gmailPickMonth" type="month"/>
-      </div>
-      <div id="gmailRangePickWrap" class="monthRangeGrid hidden" style="margin-bottom:0.5rem">
-        <div>
-          <label class="fieldLabel" for="gmailRangeFrom" style="margin-top:0">From Date</label>
-          <input class="field" id="gmailRangeFrom" type="date"/>
-        </div>
-        <div>
-          <label class="fieldLabel" for="gmailRangeTo" style="margin-top:0">To Date</label>
-          <input class="field" id="gmailRangeTo" type="date"/>
-        </div>
-      </div>
-      <label class="fieldLabel" for="gmailFetchMode" style="margin-top:0.15rem">Fetch Strategy (Zero-Miss Control)</label>
-      <select class="field" id="gmailFetchMode" style="font-size:0.78rem;padding:0.42rem 0.55rem">
-        <option value="strict">🔒 Strict: Approved Account Senders Only (100% coverage, no spam)</option>
-        <option value="hybrid" selected>🧭 Hybrid: Approved Senders + Catch Unknown Bank Alerts</option>
-        <option value="all">🌐 Broad Discovery: All Bank/UPI/Card Keyword Mails</option>
-      </select>
-      <div class="formHint" style="margin:0.3rem 0 0.45rem;font-size:0.7rem">
-        ✅ No 250-email limit &amp; no Promotions filter — VITTAM paginates through <b>every matching email</b>. Any unparseable mail from an approved sender is kept in <b>Verify / Unparsed</b> so <b>nothing is ever silently dropped</b>.
-      </div>
-      <label class="driveAutoRow" style="padding:0.15rem 0 0.35rem">
-        <input type="checkbox" id="gmailAutoFetchToggle" checked/>
-        <span><b>Auto-fetch Gmail when opening VITTAM</b><small>Scans for new bank &amp; UPI alerts automatically once authorized.</small></span>
-      </label>
-      <div class="modalActions" style="margin-top:0.4rem">
-        <button class="btn btnSecondary btnSm" id="gmailConnectBtn" type="button">🔐 Connect Gmail</button>
-        <button class="btn btnPrimary btnSm" id="gmailFetchNowBtn" type="button">📥 Fetch Alerts</button>
-      </div>
-      <div class="modalActions" style="margin-top:0.4rem">
-        <button class="btn btnSecondary btnSm" id="gmailDiscoverSendersBtn" type="button">🔍 Step 1: Discover Senders</button>
-        <button class="btn btnSecondary btnSm" id="gmailRescanBtn" type="button">🔄 Re-scan All (Force)</button>
-      </div>
-      <div id="gmailFetchSummary" class="formHint" style="margin-top:0.65rem">
-        Recommended workflow: <b>1)</b> List accounts in your name → <b>2)</b> Tap <b>Discover Senders</b> to shortlist bank alert emails → <b>3)</b> Run <b>Strict Fetch</b> month-by-month with zero missed transactions.
-      </div>
-      <details style="margin-top:0.65rem">
-        <summary style="cursor:pointer;font-size:0.78rem;font-weight:750;color:var(--blue)">One-time Gmail API setup guide</summary>
-        <div class="formHint" style="margin-top:0.4rem">
-          1. Use the same Google OAuth Web Client ID saved in <b>Settings → Google Drive Sync</b>.<br/>
-          2. In <b>Google Cloud Console → APIs &amp; Services → Library</b>, enable <b>Gmail API</b>.<br/>
-          3. Add your app origin (e.g. <code>https://amruthbabuv-coder.github.io</code>) under Authorized JavaScript Origins.<br/>
-          4. If your OAuth consent screen is in <i>Testing</i> mode, add your Gmail under <b>Test users</b>.<br/>
-          <small style="display:block;margin-top:0.35rem;opacity:0.8">ℹ️ Because VITTAM is a serverless offline HTML app, Gmail is fetched when you open the app and tap Fetch Alerts (no background server ever sees your emails).</small>
-        </div>
-      </details>
+      <div class="catSegStrip" id="mailCatSegStrip"></div>
+      <div id="reviewBulkBar"></div>
+      <div id="reviewQueueList"></div>
     </div>
 
-    <!-- Paste SMS / Alert Panel -->
-    <div id="importSmsPanel" class="hidden">
-      <div class="sectionSub" style="margin-bottom:0.45rem">Paste one or more bank SMS/UPI alert emails below (one per blank line). VITTAM automatically extracts amount, merchant, account last 4 digits, date, and UTR!</div>
-      <textarea class="field" id="smsPasteInput" rows="5" placeholder="e.g. Rs.450.00 debited from A/c XX1234 on 22-12-26 to SWIGGY UPI Ref 435612345678"></textarea>
-      <div class="modalActions">
-        <button class="btn btnSecondary btnSm" id="smsSampleBtn" type="button">✨ Try Sample Alerts</button>
-        <button class="btn btnPrimary btnSm" id="smsParseBtn" type="button">🔍 Parse &amp; Queue</button>
+    <!-- TAB 2: ACCOUNTS IN MY NAME -->
+    <div id="hubPanelAccounts" class="hidden">
+      <div id="hubMyAccountsSummary"></div>
+      <div class="formHint" style="margin-top:0.5rem">
+        💡 Tip: Add each bank account, credit card, UPI wallet, and investment account in your name with its <b>last 4 digits</b> and <b>own UPI IDs</b> so VITTAM automatically detects self-transfers and matches alerts accurately.
+      </div>
+    </div>
+
+    <!-- TAB 3: GMAIL FETCH, SMS PASTE & SENDER SHORTLIST -->
+    <div id="hubPanelSenders" class="hidden">
+      <div class="fetchCardBox">
+        <div class="segControl" style="width:100%;display:grid;grid-template-columns:1fr 1fr;margin-bottom:0.65rem">
+          <button class="segBtn active" type="button" data-import-tab="gmail">📧 Direct from Gmail</button>
+          <button class="segBtn" type="button" data-import-tab="sms">📲 Paste SMS / Alert</button>
+        </div>
+
+        <!-- Gmail Panel -->
+        <div id="importGmailPanel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem">
+            <span class="gmailStatusPill warn" id="gmailConnStatus">Not connected</span>
+            <select class="searchInput" id="gmailLookbackDays" style="flex:0 0 auto;width:auto;padding:0.32rem 0.55rem;font-size:0.76rem">
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="180">Last 6 months</option>
+              <option value="365">Last 1 year</option>
+              <option value="month">Specific Month</option>
+              <option value="range">Custom Date Range</option>
+            </select>
+          </div>
+          <div id="gmailMonthPickWrap" class="hidden" style="margin-bottom:0.5rem">
+            <label class="fieldLabel" for="gmailPickMonth" style="margin-top:0">Fetch Exact Month</label>
+            <input class="field" id="gmailPickMonth" type="month"/>
+          </div>
+          <div id="gmailRangePickWrap" class="monthRangeGrid hidden" style="margin-bottom:0.5rem">
+            <div>
+              <label class="fieldLabel" for="gmailRangeFrom" style="margin-top:0">From Date</label>
+              <input class="field" id="gmailRangeFrom" type="date"/>
+            </div>
+            <div>
+              <label class="fieldLabel" for="gmailRangeTo" style="margin-top:0">To Date</label>
+              <input class="field" id="gmailRangeTo" type="date"/>
+            </div>
+          </div>
+          <label class="fieldLabel" for="gmailFetchMode" style="margin-top:0.15rem">Fetch Strategy (Zero-Miss Control)</label>
+          <select class="field" id="gmailFetchMode" style="font-size:0.78rem;padding:0.42rem 0.55rem">
+            <option value="strict">🔒 Strict: Approved Account Senders Only (100% coverage, no spam)</option>
+            <option value="hybrid" selected>🧭 Hybrid: Approved Senders + Catch Unknown Bank Alerts</option>
+            <option value="all">🌐 Broad Discovery: All Bank/UPI/Card Keyword Mails</option>
+          </select>
+          <label class="driveAutoRow" style="padding:0.35rem 0 0.25rem">
+            <input type="checkbox" id="gmailAutoFetchToggle" checked/>
+            <span><b>Auto-fetch Gmail when opening VITTAM</b><small>Scans for new bank &amp; UPI alerts automatically once authorized.</small></span>
+          </label>
+          <div class="modalActions" style="margin-top:0.4rem">
+            <button class="btn btnSecondary btnSm" id="gmailConnectBtn" type="button">🔐 Connect Gmail</button>
+            <button class="btn btnPrimary btnSm" id="gmailFetchNowBtn" type="button">📥 Fetch Alerts</button>
+          </div>
+          <div class="modalActions" style="margin-top:0.4rem">
+            <button class="btn btnSecondary btnSm" id="gmailDiscoverSendersBtn" type="button">🔍 Discover Senders</button>
+            <button class="btn btnSecondary btnSm" id="gmailRescanBtn" type="button">🔄 Force Re-scan</button>
+          </div>
+          <div id="gmailFetchSummary" class="formHint" style="margin-top:0.55rem">
+            No 250-email limit &amp; no Promotions filter — unparseable emails from approved senders stay in <b>Review → Unparsed</b> so nothing is silently dropped.
+          </div>
+          <details style="margin-top:0.5rem">
+            <summary style="cursor:pointer;font-size:0.75rem;font-weight:750;color:var(--blue)">One-time Gmail API setup guide</summary>
+            <div class="formHint" style="margin-top:0.35rem">
+              1. Use the same Google OAuth Web Client ID saved in <b>Settings → Google Drive Sync</b>.<br/>
+              2. In <b>Google Cloud Console → APIs &amp; Services → Library</b>, enable <b>Gmail API</b>.<br/>
+              3. Add your app origin (e.g. <code>https://amruthbabuv-coder.github.io</code>) under Authorized JavaScript Origins.<br/>
+              4. If your OAuth consent screen is in <i>Testing</i> mode, add your Gmail under <b>Test users</b>.
+            </div>
+          </details>
+        </div>
+
+        <!-- Paste SMS / Alert Panel -->
+        <div id="importSmsPanel" class="hidden">
+          <div class="sectionSub" style="margin-bottom:0.45rem">Paste one or more bank SMS/UPI alert emails below (one per blank line). VITTAM extracts amount, merchant, VPA, account last 4 digits, date, available balance, and UTR!</div>
+          <textarea class="field" id="smsPasteInput" rows="5" placeholder="e.g. Rs.450.00 debited from A/c XX1234 on 22-12-26 to SWIGGY UPI Ref 435612345678"></textarea>
+          <div class="modalActions">
+            <button class="btn btnSecondary btnSm" id="smsSampleBtn" type="button">✨ Try Sample Alerts</button>
+            <button class="btn btnPrimary btnSm" id="smsParseBtn" type="button">🔍 Parse &amp; Queue</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin:0.3rem 0 0.35rem">
+        <b style="font-size:0.82rem;color:var(--ink)">Shortlisted &amp; Discovered Alert Senders</b>
+        <div class="pillRow" id="senderFilterPills">
+          <button class="filterPill active" type="button" data-sender-filter="all">All</button>
+          <button class="filterPill" type="button" data-sender-filter="discovered">🆕 Unlisted</button>
+          <button class="filterPill" type="button" data-sender-filter="approved">✅ Approved</button>
+          <button class="filterPill" type="button" data-sender-filter="muted">🚫 Muted</button>
+        </div>
+      </div>
+      <div id="hubSendersList"></div>
+    </div>
+
+    <!-- TAB 4: LEARNED INTELLIGENCE RULES -->
+    <div id="hubPanelRules" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem">
+        <div class="sectionSub" style="margin:0">VITTAM learns from every mail you route — edit or apply rules to pending mails anytime.</div>
+        <div class="sectionActions">
+          <button class="btn btnSecondary btnSm" id="reapplyRulesBtn" type="button">⚡ Re-apply Rules to Pending</button>
+        </div>
+      </div>
+      <div id="hubRulesList"></div>
+    </div>
+
+    <!-- TAB 5: DELETE MONTH(S) & RE-SCAN ALTOGETHER -->
+    <div id="hubPanelReset" class="hidden">
+      <div class="sectionSub" style="margin-bottom:0.45rem">
+        Select one or more months below to <b>cleanly remove fetched mail transactions</b> and reset their Gmail IDs so a fresh re-scan captures everything cleanly from scratch. <b>Purely manual entries, your accounts, approved senders, and smart rules stay untouched.</b>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.3rem">
+        <b style="font-size:0.8rem;color:var(--ink)">Months with Fetched Data</b>
+        <div class="sectionActions">
+          <button class="btn btnSecondary btnSm" id="resetSelectAllBtn" type="button">Select All</button>
+          <button class="btn btnSecondary btnSm" id="resetClearSelBtn" type="button">Clear</button>
+        </div>
+      </div>
+      <div id="resetMonthList" class="resetMonthList"></div>
+      <label class="driveAutoRow" style="padding:0.35rem 0 0.15rem">
+        <input type="checkbox" id="resetIncludeLinked" checked/>
+        <span><b>Also remove linked Manager cashflows, Ledger entries &amp; Bill Paid marks created from those fetched mails</b><small>Prevents duplicates when you re-scan. Manual entries are NEVER touched.</small></span>
+      </label>
+      <div id="resetImpactBox" class="resetImpactBox empty">Select one or more months above to preview what will be deleted.</div>
+      <div class="modalActions" style="margin-top:0.45rem">
+        <button class="btn btnDanger btnSm" id="resetDeleteOnlyBtn" type="button">🗑️ Delete Selected Month(s)</button>
+        <button class="btn btnPrimary btnSm" id="resetDeleteAndRescanBtn" type="button">🗑️🔄 Delete &amp; Re-scan Gmail Now</button>
       </div>
     </div>
   </div>
@@ -6348,7 +6496,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.0.0';
+const APP_VERSION = '16.1.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -6445,6 +6593,7 @@ let ui = {
   reviewDest: 'all',
   reviewSearch: '',
   senderFilter: 'all',
+  resetSelectedMonths: [],
   allowExit: false,
   lastUndo: null,
   chartPoints: []
@@ -11832,7 +11981,6 @@ async function discoverGmailSenders() {
     state.mailAuditMeta.lastDiscoveredAt = nowIso();
     save();
     ui.hubTab = 'senders';
-    closeModal('importModal');
     renderManager();
     if (summary) summary.innerHTML = `✅ Discovered <b>${agg.size}</b> unique sender(s) from <b>${allMsgs.length}</b> email(s) (${newCount} new). Shortlist them in <b>Accounts &amp; Senders</b>!`;
     toast(`Found ${agg.size} sender(s) (${newCount} new) — shortlist in Accounts & Senders!`, 'ok');
@@ -11964,7 +12112,6 @@ async function fetchGmailAlerts(forceRescan = false) {
     }
     if (totalNew > 0) {
       toast(`Fetched ${addedParsed} TX + ${addedUnparsed} verify mail(s)! Zero silent drops.`, 'ok');
-      closeModal('importModal');
     } else {
       toast('Gmail fully checked — no missed transactions found.', 'info');
     }
@@ -12025,11 +12172,8 @@ function detectBalanceGaps() {
   return gaps;
 }
 
-/* ---- Mail & Account Intelligence Hub Renderers ---- */
+/* ---- Unified Mail & Accounts Menu Renderers ---- */
 function renderIntelHub() {
-  const qCard = $('reviewQueueCard');
-  if (!qCard) return;
-
   const pendingItems = state.pendingImports.filter(p => p.status === 'pending');
   const unparsedCnt = pendingItems.filter(p => p.parseStatus === 'unparsed' || p.parseStatus === 'ignored_suggested').length;
   const needReasonCf = state.cashflows.filter(c => c.needsReason);
@@ -12037,13 +12181,39 @@ function renderIntelHub() {
   const activeRulesCnt = state.smartRules.filter(r => r.enabled).length;
   const gaps = detectBalanceGaps();
 
-  // Badge counts
-  const totalAttention = pendingItems.length + needReasonCf.length;
-  if ($('reviewQueueCount')) $('reviewQueueCount').textContent = String(totalAttention);
-  if ($('hubTabReviewCnt')) {
-    $('hubTabReviewCnt').textContent = String(totalAttention);
-    $('hubTabReviewCnt').className = 'intelTabCount ' + (unparsedCnt > 0 ? 'danger' : totalAttention > 0 ? 'warn' : '');
+  // Live attention badge on the single "Mail & Accounts" quick menu button + compact home bar!
+  const totalAttention = pendingItems.length + needReasonCf.length + gaps.length;
+  const qBadge = $('quickMenuBadge');
+  if (qBadge) {
+    qBadge.textContent = totalAttention > 99 ? '99+' : String(totalAttention);
+    qBadge.classList.toggle('hidden', totalAttention === 0);
   }
+  const attBar = $('hubAttentionBar');
+  if (attBar) {
+    if (totalAttention > 0) {
+      const parts = [];
+      if (pendingItems.length) parts.push(`${pendingItems.length} mail${pendingItems.length === 1 ? '' : 's'} to review`);
+      if (unparsedCnt) parts.push(`${unparsedCnt} unparsed`);
+      if (gaps.length) parts.push(`${gaps.length} balance gap${gaps.length === 1 ? '' : 's'}`);
+      if (needReasonCf.length) parts.push(`${needReasonCf.length} missing reason`);
+      attBar.className = 'hubAttentionBar' + ((gaps.length || unparsedCnt) ? ' danger' : '');
+      attBar.innerHTML = `<div><b>${gaps.length || unparsedCnt ? '🚨' : '⏳'} ${esc(parts.join(' • '))}</b><span class="hubAttentionMeta">Tap to review, route, or reset &amp; re-scan in Mail &amp; Accounts Menu</span></div><span class="btn btnPrimary btnSm" style="pointer-events:none">Open Menu →</span>`;
+    } else {
+      attBar.className = 'hubAttentionBar hidden';
+      attBar.innerHTML = '';
+    }
+  }
+
+  const qCard = $('reviewQueueCard');
+  if (!qCard) return;
+
+  // Badge counts inside unified menu modal
+  if ($('reviewQueueCount')) $('reviewQueueCount').textContent = String(pendingItems.length + needReasonCf.length);
+  if ($('hubTabReviewCnt')) {
+    $('hubTabReviewCnt').textContent = String(pendingItems.length + needReasonCf.length);
+    $('hubTabReviewCnt').className = 'intelTabCount ' + (unparsedCnt > 0 ? 'danger' : (pendingItems.length + needReasonCf.length) > 0 ? 'warn' : '');
+  }
+  if ($('hubTabAcctsCnt')) $('hubTabAcctsCnt').textContent = String(state.accounts.length);
   if ($('hubTabSendersCnt')) {
     $('hubTabSendersCnt').textContent = discoveredSendersCnt ? `${discoveredSendersCnt} new` : String(getApprovedSenderEmails().length);
     $('hubTabSendersCnt').className = 'intelTabCount ' + (discoveredSendersCnt > 0 ? 'warn' : '');
@@ -12053,27 +12223,30 @@ function renderIntelHub() {
   // Switch active tab panel
   document.querySelectorAll('#intelHubTabs [data-hub-tab]').forEach(b => b.classList.toggle('active', b.dataset.hubTab === ui.hubTab));
   $('hubPanelReview')?.classList.toggle('hidden', ui.hubTab !== 'review');
+  $('hubPanelAccounts')?.classList.toggle('hidden', ui.hubTab !== 'accounts');
   $('hubPanelSenders')?.classList.toggle('hidden', ui.hubTab !== 'senders');
   $('hubPanelRules')?.classList.toggle('hidden', ui.hubTab !== 'rules');
+  $('hubPanelReset')?.classList.toggle('hidden', ui.hubTab !== 'reset');
 
-  // Completeness Audit Strip
+  // Completeness Audit Strip (hidden on Accounts/Reset to keep those views super clean)
+  const showAudit = ui.hubTab === 'review' || ui.hubTab === 'senders';
   const addedCnt = state.pendingImports.filter(p => p.status === 'added').length;
   const ignoredCnt = state.pendingImports.filter(p => p.status === 'ignored').length;
   const approvedSendersCnt = getApprovedSenderEmails().length;
   if ($('intelAuditStrip')) {
-    $('intelAuditStrip').innerHTML = `<div class="auditStrip">
+    $('intelAuditStrip').innerHTML = showAudit ? `<div class="auditStrip">
       <div class="auditStat blue"><small>Approved Senders</small><b>${approvedSendersCnt}</b></div>
       <div class="auditStat ${pendingItems.length ? 'warn' : 'ok'}"><small>Pending Review</small><b>${pendingItems.length}</b></div>
       <div class="auditStat ${unparsedCnt ? 'danger' : 'ok'}"><small>Unparsed / Verify</small><b>${unparsedCnt}</b></div>
       <div class="auditStat ok"><small>Reflected</small><b>${addedCnt}</b></div>
       <div class="auditStat"><small>Audit Ignored</small><b>${ignoredCnt}</b></div>
       <div class="auditStat ${gaps.length ? 'danger' : 'ok'}"><small>Balance Gaps</small><b>${gaps.length}</b></div>
-    </div>`;
+    </div>` : '';
   }
 
   // Running Balance Gap Alerts
   if ($('intelGapAlertBox')) {
-    if (gaps.length) {
+    if (showAudit && gaps.length) {
       $('intelGapAlertBox').innerHTML = `<div class="gapAlertBox">
         <div class="gapAlertHead"><span>🚨 Possible Missed Transaction(s) Detected (${gaps.length})</span><small>Based on Avl Bal in alert emails</small></div>
         ${gaps.slice(0, 6).map(g => `<div class="gapAlertItem">
@@ -12087,8 +12260,10 @@ function renderIntelHub() {
   }
 
   if (ui.hubTab === 'review') renderHubReview(needReasonCf);
+  else if (ui.hubTab === 'accounts') renderHubAccounts();
   else if (ui.hubTab === 'senders') renderHubSenders();
   else if (ui.hubTab === 'rules') renderHubRules();
+  else if (ui.hubTab === 'reset') renderHubReset();
 }
 
 function renderHubReview(needReasonCf) {
@@ -12244,8 +12419,21 @@ function renderHubReview(needReasonCf) {
     }).join('')}</tbody></table></div>`;
 }
 
-function renderHubSenders() {
-  // 1. Strict list of Accounts in My Name
+function openMailAccountsMenu(tab = 'review', subImportTab = 'gmail') {
+  ui.hubTab = ['review', 'accounts', 'senders', 'rules', 'reset'].includes(tab) ? tab : 'review';
+  if (subImportTab === 'sms' || subImportTab === 'gmail') {
+    document.querySelectorAll('[data-import-tab]').forEach(b => b.classList.toggle('active', b.dataset.importTab === subImportTab));
+    $('importGmailPanel')?.classList.toggle('hidden', subImportTab !== 'gmail');
+    $('importSmsPanel')?.classList.toggle('hidden', subImportTab !== 'sms');
+    if (subImportTab === 'gmail') updateGmailUi();
+  }
+  renderIntelHub();
+  openModal('importModal');
+}
+
+function renderHubAccounts() {
+  const box = $('hubMyAccountsSummary');
+  if (!box) return;
   const acctHtml = state.accounts.length
     ? state.accounts.map(a => {
         const linkedSenders = state.mailSenders.filter(s => s.status === 'approved' && sameId(s.accountId, a.id)).map(s => s.email);
@@ -12256,21 +12444,268 @@ function renderHubSenders() {
           <div>
             <b>${ACCT_TYPE_META[a.type]?.icon || '🏦'} ${esc(a.name)}${a.last4 ? ' ••' + esc(a.last4) : ''} ${a.isSelfAccount !== false ? '<span class="chipTag green">In My Name</span>' : ''}</b>
             <small>${a.holderName ? 'Holder: ' + esc(a.holderName) + ' • ' : ''}${a.upiIds ? 'UPI: ' + esc(a.upiIds) + ' • ' : ''}Bal: ${ruExact(bal)}</small>
-            <small>${allSenders.length ? '📧 ' + allSenders.map(esc).join(', ') : '⚠ No alert sender linked yet — approve one below or edit account.'}</small>
+            <small>${allSenders.length ? '📧 ' + allSenders.map(esc).join(', ') : '⚠ No alert sender linked yet — approve one in Fetch &amp; Senders or edit account.'}</small>
           </div>
-          <button class="btn btnSecondary btnSm" type="button" data-acct-edit-hub="${esc(a.id)}">✏️ Edit</button>
+          <div class="sectionActions">
+            <button class="btn btnSecondary btnSm" type="button" data-acct-edit-hub="${esc(a.id)}">✏️ Edit</button>
+          </div>
         </div>`;
       }).join('')
     : `<div class="emptyState" style="padding:1rem"><span class="emoji">🏦</span><b>No accounts in your name yet</b><span>Add your bank accounts, credit cards, UPI wallets, and investment accounts first.</span></div>`;
 
-  if ($('hubMyAccountsSummary')) {
-    $('hubMyAccountsSummary').innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem">
-      <b style="font-size:0.82rem;color:var(--ink)">Accounts in My Name (${state.accounts.length})</b>
-      <button class="btn btnSecondary btnSm" type="button" id="hubAddAcctBtn">＋ Add Account</button>
-    </div>${acctHtml}`;
+  box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem;flex-wrap:wrap">
+    <b style="font-size:0.84rem;color:var(--ink)">Accounts in My Name (${state.accounts.length})</b>
+    <button class="btn btnPrimary btnSm" type="button" id="hubAddAcctBtn">＋ Add Account</button>
+  </div>${acctHtml}`;
+}
+
+function getFetchedMonthsSummary() {
+  const map = new Map();
+  const ensure = ym => {
+    if (!map.has(ym)) {
+      map.set(ym, {
+        ym,
+        pendingCount: 0, addedCount: 0, ignoredCount: 0, totalMails: 0,
+        linkedCfCount: 0, orphanFetchedCfCount: 0, linkedTxCount: 0, linkedBillCount: 0,
+        emailIds: new Set()
+      });
+    }
+    return map.get(ym);
+  };
+  const linkedCfIds = new Set();
+  state.pendingImports.forEach(p => {
+    const ym = String(p.date || p.emailDate || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(ym)) return;
+    const r = ensure(ym);
+    r.totalMails++;
+    if (p.status === 'pending') r.pendingCount++;
+    else if (p.status === 'added') r.addedCount++;
+    else if (p.status === 'ignored') r.ignoredCount++;
+    if (p.emailId) r.emailIds.add(p.emailId);
+    if (p.linkedCfId) {
+      r.linkedCfCount++;
+      linkedCfIds.add(String(p.linkedCfId));
+    }
+    if (p.linkedTxId) r.linkedTxCount++;
+    if (p.linkedBillKey && !String(p.linkedBillKey).startsWith('renewal|')) r.linkedBillCount++;
+  });
+  // Also catch fetched cashflows (gmail/sms) whose pending item might already be missing
+  state.cashflows.forEach(c => {
+    if (c.source !== 'gmail' && c.source !== 'sms') return;
+    if (linkedCfIds.has(String(c.id))) return;
+    const ym = String(c.date || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(ym)) return;
+    const r = ensure(ym);
+    r.orphanFetchedCfCount++;
+    if (c.linkedTxId) r.linkedTxCount++;
+    if (c.linkedBillKey && !String(c.linkedBillKey).startsWith('renewal|')) r.linkedBillCount++;
+  });
+  Object.keys(state.mailAuditMeta?.monthlyCoverage || {}).forEach(ym => {
+    if (/^\d{4}-\d{2}$/.test(ym)) ensure(ym);
+  });
+  return [...map.values()].sort((a, b) => b.ym.localeCompare(a.ym));
+}
+
+function renderHubReset() {
+  const listEl = $('resetMonthList');
+  const impactEl = $('resetImpactBox');
+  if (!listEl || !impactEl) return;
+  const months = getFetchedMonthsSummary();
+  const validYms = new Set(months.map(m => m.ym));
+  ui.resetSelectedMonths = (ui.resetSelectedMonths || []).filter(ym => validYms.has(ym));
+  const selected = new Set(ui.resetSelectedMonths);
+  const includeLinked = $('resetIncludeLinked') ? $('resetIncludeLinked').checked : true;
+
+  if (!months.length) {
+    listEl.innerHTML = `<div class="emptyState" style="padding:1.1rem 0.5rem"><span class="emoji">✨</span><b>No fetched months yet</b><span>Fetch alerts from Gmail or paste SMS in <b>Fetch &amp; Senders</b> first.</span></div>`;
+    impactEl.className = 'resetImpactBox empty';
+    impactEl.textContent = 'Nothing to delete right now.';
+    if ($('resetDeleteOnlyBtn')) $('resetDeleteOnlyBtn').disabled = true;
+    if ($('resetDeleteAndRescanBtn')) $('resetDeleteAndRescanBtn').disabled = true;
+    return;
   }
 
-  // 2. Shortlisted & Discovered Senders
+  listEl.innerHTML = months.map(m => {
+    const [y, mo] = m.ym.split('-').map(Number);
+    const label = new Date(y, (mo || 1) - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    const isSel = selected.has(m.ym);
+    const cfTot = m.linkedCfCount + m.orphanFetchedCfCount;
+    return `<label class="resetMonthRow${isSel ? ' selected' : ''}">
+      <input type="checkbox" data-reset-ym="${esc(m.ym)}"${isSel ? ' checked' : ''}/>
+      <div class="resetMonthInfo">
+        <b>${esc(label)} <small style="display:inline;font-weight:700">(${esc(m.ym)})</small></b>
+        <small>${m.totalMails} fetched mail${m.totalMails === 1 ? '' : 's'} • ${m.emailIds.size} Gmail ID${m.emailIds.size === 1 ? '' : 's'} will be reset for re-scan</small>
+      </div>
+      <div class="resetMonthTags">
+        ${m.pendingCount ? `<span class="chipTag amber">${m.pendingCount} pending</span>` : ''}
+        ${m.addedCount ? `<span class="chipTag green">${m.addedCount} reflected</span>` : ''}
+        ${m.ignoredCount ? `<span class="chipTag">${m.ignoredCount} ignored</span>` : ''}
+        ${cfTot ? `<span class="chipTag blue">${cfTot} cashflow${cfTot === 1 ? '' : 's'}</span>` : ''}
+        ${m.linkedTxCount ? `<span class="chipTag purple">${m.linkedTxCount} ledger</span>` : ''}
+        ${m.linkedBillCount ? `<span class="chipTag">${m.linkedBillCount} bill</span>` : ''}
+      </div>
+    </label>`;
+  }).join('');
+
+  const selRows = months.filter(m => selected.has(m.ym));
+  if (!selRows.length) {
+    impactEl.className = 'resetImpactBox empty';
+    impactEl.textContent = 'Select one or more months above to preview what will be deleted.';
+    if ($('resetDeleteOnlyBtn')) $('resetDeleteOnlyBtn').disabled = true;
+    if ($('resetDeleteAndRescanBtn')) $('resetDeleteAndRescanBtn').disabled = true;
+    return;
+  }
+
+  const totMails = selRows.reduce((s, m) => s + m.totalMails, 0);
+  const totEmailIds = selRows.reduce((s, m) => s + m.emailIds.size, 0);
+  const totCf = selRows.reduce((s, m) => s + m.linkedCfCount + m.orphanFetchedCfCount, 0);
+  const totTx = selRows.reduce((s, m) => s + m.linkedTxCount, 0);
+  const totBill = selRows.reduce((s, m) => s + m.linkedBillCount, 0);
+  impactEl.className = 'resetImpactBox';
+  impactEl.innerHTML = `<b>Selected ${selRows.length} month${selRows.length === 1 ? '' : 's'} (${selRows.map(r => r.ym).sort().join(', ')}):</b><br/>` +
+    `• Will remove <b>${totMails}</b> fetched mail record${totMails === 1 ? '' : 's'} &amp; clear <b>${totEmailIds}</b> Gmail ID${totEmailIds === 1 ? '' : 's'} so re-scan re-fetches them.<br/>` +
+    (includeLinked
+      ? `• Will also remove <b>${totCf}</b> linked cashflow${totCf === 1 ? '' : 's'}, <b>${totTx}</b> linked Ledger entr${totTx === 1 ? 'y' : 'ies'}, and <b>${totBill}</b> linked Bill Paid mark${totBill === 1 ? '' : 's'}.`
+      : `• Linked cashflows, Ledger entries, and Bills will be <b>kept untouched</b>.`);
+  if ($('resetDeleteOnlyBtn')) $('resetDeleteOnlyBtn').disabled = false;
+  if ($('resetDeleteAndRescanBtn')) $('resetDeleteAndRescanBtn').disabled = false;
+}
+
+function deleteFetchedMonths(months, includeLinked = true) {
+  const targetSet = new Set((months || []).filter(ym => /^\d{4}-\d{2}$/.test(ym)));
+  if (!targetSet.size) return { deletedMails: 0, clearedEmailIds: 0, deletedCf: 0, deletedTx: 0, clearedBills: 0 };
+
+  const removedEmailIds = new Set();
+  const cfIdsToRemove = new Set();
+  const txIdsToRemove = new Set();
+  let deletedMails = 0, deletedCf = 0, deletedTx = 0, clearedBills = 0;
+
+  const remainingPending = [];
+  state.pendingImports.forEach(p => {
+    const ym = String(p.date || p.emailDate || '').slice(0, 7);
+    if (!targetSet.has(ym)) { remainingPending.push(p); return; }
+    deletedMails++;
+    if (p.emailId) removedEmailIds.add(String(p.emailId));
+    markRecordDeleted('pending', p.id);
+    if (includeLinked) {
+      if (p.linkedCfId) cfIdsToRemove.add(String(p.linkedCfId));
+      if (p.linkedTxId) txIdsToRemove.add(String(p.linkedTxId));
+      if (p.linkedBillKey && !String(p.linkedBillKey).startsWith('renewal|')) {
+        const [bId, bYm] = String(p.linkedBillKey).split('|');
+        const u = state.utilities.find(x => sameId(x.id, bId));
+        if (u && bYm && u.paid?.[bYm]) {
+          delete u.paid[bYm]; delete u.paidAmounts?.[bYm];
+          delete u.paidDates?.[bYm]; delete u.paidAccounts?.[bYm];
+          u.updatedAt = nowIso();
+          clearedBills++;
+        }
+      }
+    }
+  });
+  state.pendingImports = remainingPending;
+
+  // Remove linked cashflows AND any orphaned gmail/sms cashflows from those months!
+  if (includeLinked) {
+    const remainingCf = [];
+    state.cashflows.forEach(c => {
+      const ym = String(c.date || '').slice(0, 7);
+      const isLinked = cfIdsToRemove.has(String(c.id));
+      const isOrphanFetched = targetSet.has(ym) && (c.source === 'gmail' || c.source === 'sms');
+      if (isLinked || isOrphanFetched) {
+        deletedCf++;
+        if (c.linkedTxId) txIdsToRemove.add(String(c.linkedTxId));
+        if (c.linkedBillKey && !String(c.linkedBillKey).startsWith('renewal|')) {
+          const [bId, bYm] = String(c.linkedBillKey).split('|');
+          const u = state.utilities.find(x => sameId(x.id, bId));
+          if (u && bYm && u.paid?.[bYm]) {
+            delete u.paid[bYm]; delete u.paidAmounts?.[bYm];
+            delete u.paidDates?.[bYm]; delete u.paidAccounts?.[bYm];
+            u.updatedAt = nowIso();
+            clearedBills++;
+          }
+        }
+        markRecordDeleted('cashflow', c.id);
+      } else {
+        remainingCf.push(c);
+      }
+    });
+    state.cashflows = remainingCf;
+
+    if (txIdsToRemove.size) {
+      const remainingTx = [];
+      state.transactions.forEach(t => {
+        if (txIdsToRemove.has(String(t.id))) {
+          deletedTx++;
+          markTransactionDeleted(t.id);
+        } else {
+          remainingTx.push(t);
+        }
+      });
+      state.transactions = remainingTx;
+    }
+  }
+
+  // Clear matching Gmail message IDs so re-scan ACTUALLY re-fetches them!
+  const beforeIds = state.importedEmailIds.length;
+  state.importedEmailIds = state.importedEmailIds.filter(id => !removedEmailIds.has(String(id)));
+  const clearedEmailIds = beforeIds - state.importedEmailIds.length;
+
+  // Reset monthly coverage audit metadata for deleted months
+  if (state.mailAuditMeta?.monthlyCoverage) {
+    targetSet.forEach(ym => { delete state.mailAuditMeta.monthlyCoverage[ym]; });
+  }
+  if (targetSet.has(ui.reviewMonth)) ui.reviewMonth = 'all';
+  ui.resetSelectedMonths = [];
+
+  save();
+  return { deletedMails, clearedEmailIds, deletedCf, deletedTx, clearedBills };
+}
+
+async function deleteSelectedMonthsAndRescan(rescanAfter = false) {
+  const months = [...(ui.resetSelectedMonths || [])].sort();
+  if (!months.length) { toast('Select at least one month first.', 'warn'); return; }
+  const includeLinked = $('resetIncludeLinked') ? $('resetIncludeLinked').checked : true;
+  const ok = await askConfirm(
+    rescanAfter ? 'Delete & Re-scan Month(s)?' : 'Delete Fetched Month(s)?',
+    `Remove fetched mail data for ${months.join(', ')}${includeLinked ? ' and linked Manager/Ledger/Bill entries' : ''}? Manual entries, accounts, approved senders, and smart rules stay safe.`,
+    rescanAfter ? 'Delete & Re-scan' : 'Delete Selected',
+    true
+  );
+  if (!ok) return;
+
+  const res = deleteFetchedMonths(months, includeLinked);
+  renderAll();
+  toast(`🗑️ Deleted ${res.deletedMails} mail(s), ${res.deletedCf} cashflow(s), cleared ${res.clearedEmailIds} Gmail ID(s)`, 'ok');
+
+  if (rescanAfter) {
+    // Configure Gmail date range to cover the deleted month(s) cleanly!
+    ui.hubTab = 'senders';
+    renderIntelHub();
+    document.querySelectorAll('[data-import-tab]').forEach(b => b.classList.toggle('active', b.dataset.importTab === 'gmail'));
+    $('importGmailPanel')?.classList.remove('hidden');
+    $('importSmsPanel')?.classList.add('hidden');
+    if (months.length === 1) {
+      if ($('gmailLookbackDays')) $('gmailLookbackDays').value = 'month';
+      if ($('gmailPickMonth')) $('gmailPickMonth').value = months[0];
+      $('gmailMonthPickWrap')?.classList.remove('hidden');
+      $('gmailRangePickWrap')?.classList.add('hidden');
+    } else {
+      const firstYm = months[0];
+      const lastYm = months[months.length - 1];
+      const [ly, lm] = lastYm.split('-').map(Number);
+      const lastDay = new Date(ly, lm, 0).getDate();
+      if ($('gmailLookbackDays')) $('gmailLookbackDays').value = 'range';
+      if ($('gmailRangeFrom')) $('gmailRangeFrom').value = `${firstYm}-01`;
+      if ($('gmailRangeTo')) $('gmailRangeTo').value = `${lastYm}-${String(lastDay).padStart(2, '0')}`;
+      $('gmailMonthPickWrap')?.classList.add('hidden');
+      $('gmailRangePickWrap')?.classList.remove('hidden');
+    }
+    fetchGmailAlerts(true);
+  }
+}
+
+function renderHubSenders() {
+  // Shortlisted & Discovered Senders (Accounts now have their own dedicated tab!)
   $('senderFilterPills')?.querySelectorAll('.filterPill').forEach(p => {
     p.classList.toggle('active', p.dataset.senderFilter === ui.senderFilter);
   });
@@ -12691,7 +13126,7 @@ function wireManagerEvents() {
   document.querySelectorAll('[data-cf-type]').forEach(b => {
     b.addEventListener('click', () => setCfType(b.dataset.cfType));
   });
-  $('addAccountBtn').addEventListener('click', () => openAccountModal());
+  $('addAccountBtn').addEventListener('click', () => openMailAccountsMenu('accounts'));
   $('saveAccountBtn').addEventListener('click', saveAccount);
   $('acctColorSwatches').addEventListener('click', e => {
     const sw = e.target.closest('.swatchBtn');
@@ -12971,8 +13406,38 @@ function wireManagerEvents() {
     if (v === 'month' && $('gmailPickMonth') && !$('gmailPickMonth').value) $('gmailPickMonth').value = monthKey();
     if (v === 'range' && $('gmailRangeTo') && !$('gmailRangeTo').value) $('gmailRangeTo').value = localDateStr();
   });
-  $('openGmailImportBtn').addEventListener('click', () => { switchImportTab('gmail'); openModal('importModal'); });
-  $('openSmsImportBtn').addEventListener('click', () => { switchImportTab('sms'); openModal('importModal'); });
+  $('openGmailImportBtn').addEventListener('click', () => {
+    const smartTab = !state.accounts.length ? 'accounts'
+      : !getApprovedSenderEmails().length ? 'senders'
+        : state.pendingImports.some(p => p.status === 'pending') ? 'review'
+          : 'senders';
+    openMailAccountsMenu(smartTab, 'gmail');
+  });
+  $('openSmsImportBtn')?.addEventListener('click', () => openMailAccountsMenu('senders', 'sms'));
+  $('hubAttentionBar')?.addEventListener('click', () => openMailAccountsMenu('review'));
+  $('hubAttentionBar')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMailAccountsMenu('review'); }
+  });
+  $('resetSelectAllBtn')?.addEventListener('click', () => {
+    ui.resetSelectedMonths = getFetchedMonthsSummary().map(m => m.ym);
+    renderHubReset();
+  });
+  $('resetClearSelBtn')?.addEventListener('click', () => {
+    ui.resetSelectedMonths = [];
+    renderHubReset();
+  });
+  $('resetMonthList')?.addEventListener('change', e => {
+    const cb = e.target.closest('input[data-reset-ym]');
+    if (!cb) return;
+    const ym = cb.dataset.resetYm;
+    const set = new Set(ui.resetSelectedMonths || []);
+    if (cb.checked) set.add(ym); else set.delete(ym);
+    ui.resetSelectedMonths = [...set].sort((a, b) => b.localeCompare(a));
+    renderHubReset();
+  });
+  $('resetIncludeLinked')?.addEventListener('change', renderHubReset);
+  $('resetDeleteOnlyBtn')?.addEventListener('click', () => deleteSelectedMonthsAndRescan(false));
+  $('resetDeleteAndRescanBtn')?.addEventListener('click', () => deleteSelectedMonthsAndRescan(true));
   $('gmailConnectBtn').addEventListener('click', () => connectGmail());
   $('gmailFetchNowBtn').addEventListener('click', () => fetchGmailAlerts(false));
   $('gmailDiscoverSendersBtn')?.addEventListener('click', discoverGmailSenders);
