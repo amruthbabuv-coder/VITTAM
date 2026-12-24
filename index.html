@@ -6607,7 +6607,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.3.0';
+const APP_VERSION = '16.4.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -11556,13 +11556,23 @@ function inferCategoryFromText(text, type) {
 function parseAlertDate(text, fallbackDate = localDateStr()) {
   const s = String(text || '');
   const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-  // DD-MM-YYYY / DD-MMM-YY / DD/MM/YY
-  let m = s.match(/\b(\d{1,2})[-\/\s]([A-Za-z]{3,9}|\d{1,2})[-\/\s,](\d{2,4})\b/);
+  // DD-MM-YYYY / DD-MMM-YY / DD/MM/YY / 23 Dec 2026
+  let m = s.match(/\b(\d{1,2})[-\/\s]([A-Za-z]{3,9}|\d{1,2})[-\/\s,]+\s*(\d{2,4})\b/);
   if (m) {
     const day = Number(m[1]);
     const mon = Number.isNaN(Number(m[2])) ? monthNames[m[2].toLowerCase().slice(0, 3)] : Number(m[2]);
     let yr = Number(m[3]);
     if (yr < 100) yr += 2000;
+    if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12 && yr >= 2015 && yr <= 2100) {
+      return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+  // MMM DD, YYYY (e.g. Dec 23, 2026 — Jupiter, GPay, Stripe, Apple)
+  m = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(\d{4})\b/i);
+  if (m) {
+    const mon = monthNames[m[1].toLowerCase().slice(0, 3)];
+    const day = Number(m[2]);
+    const yr = Number(m[3]);
     if (day >= 1 && day <= 31 && mon >= 1 && mon <= 12 && yr >= 2015 && yr <= 2100) {
       return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
@@ -11696,15 +11706,18 @@ function extractReasonSmart(text, subject = '', channel = '', merchant = '', typ
 
 function extractMerchantSmart(clean, type, channel, vpa) {
   const merchPatterns = [
-    /(?:to\s+vpa|from\s+vpa|payee|beneficiary|merchant(?:\s+name)?|info|paid\s+to|sent\s+to|transferred\s+to|towards)\s*[:\-]?\s*([A-Za-z0-9@._\- &*\/]{2,48}?)(?:\s+(?:on|via|ref|utr|upi|rrn|avl|bal|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not|\(|\n|$)|\.\s)/i,
-    /\b(?:to|at)\s+([A-Za-z0-9@._\- &*]{2,42}?)(?:\s+(?:on|via|ref|utr|upi|rrn|avl|bal|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not|\(|\n|$)|\.\s)/i,
-    /\bfrom\s+([A-Za-z0-9@._\- &]{2,40}?)(?:\s+(?:on|via|ref|utr|upi|rrn|into|to|remarks?|note|avl|bal|\(|\n|$)|\.\s)/i
+    /(?:to\s+vpa|from\s+vpa|payee|beneficiary|merchant(?:\s+name)?|info|paid\s+to|sent\s+to|transferred\s+to|towards)\s*[:\-]?\s*([A-Za-z0-9@._\- &*\/]{2,72}?)(?=\s+(?:on|via|ref|utr|upi|rrn|avl|bal|date|time|amount|status|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not)\b|\s*\(|\r?\n|$|\.\s)/i,
+    /\b(?:to|at)\s+([A-Za-z0-9@._\- &*]{2,56}?)(?=\s+(?:on|via|ref|utr|upi|rrn|avl|bal|date|time|amount|status|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not)\b|\s*\(|\r?\n|$|\.\s)/i,
+    /\bfrom\s+([A-Za-z0-9@._\- &]{2,48}?)(?=\s+(?:on|via|ref|utr|upi|rrn|date|time|into|to|remarks?|note|avl|bal)\b|\s*\(|\r?\n|$|\.\s)/i
   ];
   for (const rx of merchPatterns) {
     const mm = clean.match(rx);
     if (mm && mm[1]) {
-      const candidate = mm[1].trim().replace(/[.,;:]+$/, '');
-      if (candidate.length >= 2 && !/^(a\/c|your|acct|account|rs|inr|bank|card|credit\s*card|debit\s*card|hdfc|sbi|icici|axis|kotak|federal|the|this|my)$/i.test(candidate)) {
+      let candidate = mm[1].trim().replace(/[.,;:]+$/, '');
+      // Prefer human merchant name over trailing VPA (e.g. "TRINITY SERVICE STATION paytm.s156qtt@pty")
+      const withoutVpa = candidate.replace(/\s+[a-zA-Z0-9._\-]+@[a-zA-Z0-9._\-]+\s*$/g, '').trim();
+      if (withoutVpa.length >= 2) candidate = withoutVpa;
+      if (candidate.length >= 2 && !/^(a\/c|your|acct|account|rs|inr|bank|card|credit\s*card|debit\s*card|hdfc|sbi|icici|axis|kotak|federal|the|this|my|date|time)$/i.test(candidate)) {
         return candidate;
       }
     }
@@ -11781,34 +11794,55 @@ function isSenderMuted(senderEmail) {
   return !!addr && state.mailSenders.some(s => s.status === 'muted' && s.email === addr);
 }
 
+function stripEmailBoilerplateFooter(body) {
+  const s = String(body || '');
+  const cutRx = /\n?\s*(?:if\s+(?:this|you\s+(?:have\s+)?not)\s+(?:transaction|payment|did\s+not|have\s+not)|if\s+you\s+(?:did\s+not|haven't)\s+(?:initiate|authorize|make|perform)|need\s+help\??|for\s+any\s+queries|please\s+do\s+not\s+reply|this\s+is\s+an?\s+auto[- ]?generated|disclaimer\s*[:\-]|terms\s*(?:&|and)\s*conditions|privacy\s+policy|unsubscribe|registered\s+office|copyright\s*©|©\s*20\d{2}|download\s+(?:our|the)\s+(?:monthly\s+)?statement|never\s+share\s+(?:your\s+)?(?:otp|pin|cvv|password)|security\s+tip\s*[:\-])/i;
+  const idx = s.search(cutRx);
+  return idx >= 40 ? s.slice(0, idx).trim() : s;
+}
+
 function isNoiseNonTransaction(clean, subject = '') {
   const subj = String(subject || '').toLowerCase();
-  const body = String(clean || '').toLowerCase();
-  const both = `${subj} ${body}`;
+  const bodyCore = stripEmailBoilerplateFooter(clean).toLowerCase();
+  const lead = bodyCore.slice(0, 320);
+  const both = `${subj} ${bodyCore}`;
 
   // 1. REAL REFUND / CASHBACK CREDITED back always counts as a real transaction (Income)!
   const isRefundCredited = /\b(refund (?:of|for|has been|is|was|processed|completed|credited|issued)|refunded (?:to|into)|credited back|money (?:has been )?returned|reversal (?:of|credit|credited)|cashback (?:of|credited|received|added)|reward(?:s)? (?:of|credited|received))\b/i.test(both) &&
-    !/\b(refund (?:failed|declined|pending|initiated only)|not refunded)\b/i.test(both);
+    !/\b(refund (?:failed|declined|pending|initiated only)|not refunded)\b/i.test(subj + ' ' + lead);
   if (isRefundCredited) return { isNoise: false, reason: '' };
 
-  // 2. FAILED / DECLINED / NOT DEBITED / CANCELLED / BOUNCED — MUST ALWAYS WIN over "debited"/"paid"!
-  const failedRx = /\b(payment failed|transaction failed|txn failed|transfer failed|auto[- ]?debit failed|mandate failed|ecs failed|nach failed|payment declined|transaction declined|card declined|declined due to|payment unsuccessful|transaction unsuccessful|txn unsuccessful|unsuccessful transaction|could not be (?:completed|processed|debited)|unable to process|transaction rejected|payment rejected|rejected due to|insufficient (?:balance|funds)|wrong (?:upi )?pin|incorrect (?:upi )?pin|invalid pin|timed? ?out|payment cancelled|payment canceled|transaction cancelled|transaction canceled|order cancelled|order canceled|no amount (?:has been |was )?(?:debited|deducted|charged)|amount (?:has |was )?not (?:been )?(?:debited|deducted|charged)|has not been debited|not debited|not credited|did not go through|cheque bounce|ecs bounce|bounced|dishonou?red|status\s*[:\-]\s*failed|failed transaction|declined transaction|transaction is failed|has failed|was declined)\b/i;
-  if (failedRx.test(both) || /\bfailed\b/i.test(subj) || /\bdeclined\b/i.test(subj) || /\bunsuccessful\b/i.test(subj)) {
+  // 2. STRONG COMPLETED-TRANSACTION HEADLINE — overrides footer disclaimers & "if failed" boilerplate!
+  const strongSuccessHeadline = /\b(payment was successful|upi payment was successful|payment is successful|payment successful|txn (?:was )?successful|transaction (?:was )?successful|successfully paid|successfully sent|successfully transferred|has been debited|was debited|is debited|debited from|debited with|debited by|debit by transfer|has been credited|was credited|is credited|credited to|credited into|credited with|credited by|credit by transfer|money received|received in your|received rs\.?|received inr|received ₹|you received|payment received|thank you for using your|you spent|you paid|paid to\s+\S|sent rs\.?|sent inr|sent ₹|money sent|you sent|withdrawn from|atm withdrawal|refund credited|reversal credited)\b/i;
+  const headlineHasFailure = /\b(payment failed|transaction failed|txn failed|transfer failed|auto[- ]?debit failed|mandate failed|ecs failed|nach failed|payment declined|transaction declined|card declined|payment unsuccessful|transaction unsuccessful|txn unsuccessful|unsuccessful transaction|could not be (?:completed|processed|debited)|unable to process|transaction rejected|payment rejected|no amount (?:has been |was )?(?:debited|deducted|charged)|amount (?:has |was )?not (?:been )?(?:debited|deducted|charged)|has not been debited|not debited|did not go through|cheque bounce|ecs bounce|bounced|dishonou?red|status\s*[:\-]\s*failed|failed transaction|declined transaction|has failed|was declined)\b/i;
+
+  // Check SUBJECT explicitly first for failures vs successes
+  if (/\b(failed|declined|unsuccessful|rejected|cancelled|canceled|bounced)\b/i.test(subj) && !/\b(refund|reversed|credited back)\b/i.test(subj)) {
+    return { isNoise: true, reason: 'Failed / Declined' };
+  }
+  if (strongSuccessHeadline.test(subj) || strongSuccessHeadline.test(lead)) {
+    // Only reject if lead itself clearly says NOT debited / FAILED (not hypothetical "if failed"!)
+    const nonHypotheticalFail = /\b(no amount (?:has been |was )?(?:debited|deducted)|not debited|payment failed|transaction failed|txn failed|was declined|is declined|has failed|unsuccessful)\b/i;
+    const isHypothetical = /\bif\s+(?:this\s+|the\s+|your\s+)?(?:transaction|payment|amount)\s+(?:failed|was\s+declined|is\s+not)/i;
+    if (nonHypotheticalFail.test(lead) && !isHypothetical.test(lead)) {
+      return { isNoise: true, reason: 'Failed / Declined' };
+    }
+    return { isNoise: false, reason: '' };
+  }
+
+  // 3. Check FAILED / DECLINED in lead text (ignore generic footers!)
+  if (headlineHasFailure.test(subj + ' ' + lead) && !/\bif\s+(?:this\s+|the\s+|your\s+)?(?:transaction|payment)/i.test(lead)) {
     return { isNoise: true, reason: 'Failed / Declined' };
   }
 
-  // 3. Strong real completed-transaction verbs (override promo footers like "Upgrade your card"!)
-  const hasStrongCompletedTx = /\b(has been debited|was debited|is debited|debited from|debited with|debited by|has been credited|was credited|is credited|credited to|credited into|credited with|credited by|money received|received rs\.?|received inr|received ₹|you received|payment received|thank you for using your|you spent|you paid|successfully paid|payment successful|sent rs\.?|sent inr|sent ₹|money sent|you sent|withdrawn from|atm withdrawal|refund credited|reversal credited)\b/i.test(both);
-  if (hasStrongCompletedTx) return { isNoise: false, reason: '' };
-
-  // 4. Non-transaction informational emails (OTP, login, statements, reminders, promos, KYC)
+  // 4. Non-transaction informational emails (tested on footer-stripped text!)
   const rules = [
-    { rx: /\b(one[- ]?time password|\botp\b|verification code|secret code|login code|auth(?:entication)? code|do not share this code|cvv|mpin)\b/i, reason: 'OTP / Verification' },
-    { rx: /\b(login alert|signed in|new device|password changed|pin changed|pin reset|successfully logged in|security alert)\b/i, reason: 'Security / Login Alert' },
-    { rx: /\b(e-?statement|statement (?:is )?(?:generated|ready|for|attached)|monthly statement|account summary|credit card statement|consolidated statement|passbook|ledger summary|tax certificate|interest certificate|form 16a?|26as)\b/i, reason: 'Statement / Summary' },
-    { rx: /\b(minimum amount due|total amount due|bill is generated|statement generated|due date is|upcoming (?:auto-?debit|emi|payment|bill)|will be debited on|will be auto-?debited|scheduled to be debited|pre-?debit notification|reminder|payment due|pay before|overdue)\b/i, reason: 'Reminder / Upcoming Due' },
-    { rx: /\b(pre-?approved|apply now|get a loan|instant loan|personal loan|upgrade your card|flat\s+(?:rs\.?|inr|₹)|up\s+to\s+(?:rs\.?|inr|₹)\s*\d+\s*(?:cashback|off)|exclusive offer|congratulations!|special offer|cashback offer|refer & earn|win up to|discount|coupon|promo code|limited time)\b/i, reason: 'Promo / Offer' },
-    { rx: /\b(kyc|re-?kyc|update your (?:pan|aadhaar|email|mobile|address|nominee)|privacy policy|terms (?:&|and) conditions|service update|scheduled maintenance|feedback|survey|rate your experience)\b/i, reason: 'Account / Info Notice' },
+    { rx: /\b(one[- ]?time password|\botp\b|verification code|secret code|login code|auth(?:entication)? code|do not share this code|mpin)\b/i, reason: 'OTP / Verification' },
+    { rx: /\b(login alert|signed in|new device|password changed|pin changed|pin reset|successfully logged in)\b/i, reason: 'Security / Login Alert' },
+    { rx: /\b(e-?statement|statement (?:is )?(?:generated|ready|for|attached)|monthly statement|account summary|credit card statement|consolidated statement|passbook|tax certificate|interest certificate|form 16a?|26as)\b/i, reason: 'Statement / Summary' },
+    { rx: /\b(minimum amount due|total amount due|bill is generated|statement generated|due date is|upcoming (?:auto-?debit|emi|payment|bill)|will be debited on|will be auto-?debited|scheduled to be debited|pre-?debit notification|payment due|pay before|overdue)\b/i, reason: 'Reminder / Upcoming Due' },
+    { rx: /\b(pre-?approved|apply now|get a loan|instant loan|personal loan|upgrade your card|flat\s+(?:rs\.?|inr|₹)|up\s+to\s+(?:rs\.?|inr|₹)\s*\d+\s*(?:cashback|off)|exclusive offer|special offer|cashback offer|refer & earn|win up to|coupon|promo code|limited time)\b/i, reason: 'Promo / Offer' },
+    { rx: /\b(kyc|re-?kyc|update your (?:pan|aadhaar|email|mobile|address|nominee)|scheduled maintenance|feedback|survey|rate your experience)\b/i, reason: 'Account / Info Notice' },
     { rx: /\b(failed|declined|unsuccessful|could not be processed|rejected)\b/i, reason: 'Failed / Declined' }
   ];
   const hit = rules.find(r => r.rx.test(both));
@@ -11817,10 +11851,11 @@ function isNoiseNonTransaction(clean, subject = '') {
 
 function classifyDirectionEnglish(clean, subject = '') {
   const subj = String(subject || '').toLowerCase();
-  const lead = String(clean || '').slice(0, 260).toLowerCase();
-  const full = `${subj} ${String(clean || '').toLowerCase()}`;
+  const bodyCore = stripEmailBoilerplateFooter(clean).toLowerCase();
+  const lead = bodyCore.slice(0, 260);
+  const full = `${subj} ${bodyCore}`;
 
-  const refundRx = /\b(refund|refunded|reversal|reversed|cashback|chargeback|credited\s+back|money\s+returned|reimbursement|reward\s+credited)\b/i;
+  const refundRx = /\b(refund (?:of|for|has been|is|was|processed|completed|credited|issued)|refunded (?:to|into)|reversal (?:of|credit|credited)|reversed to|cashback (?:of|credited|received)|chargeback|credited\s+back|money\s+(?:has been\s+)?returned|reimbursement|reward\s+credited)\b/i;
   const creditStrongRx = /\b(credited\s+(?:to|into|with|by)|has been credited|was credited|is credited|money received|payment received|amount received|you received|received\s+(?:a\s+payment|rs\.?|inr|₹)|received\s+from|salary\s+(?:credited|processed)|deposited\s+into|deposit\s+of|neft\s*cr|imps\s*cr|rtgs\s*cr|upi\s*cr|money\s+added|added\s+to\s+your|credit\s+alert|inward\s+(?:remittance|neft|imps|rtgs)|interest\s+credited|dividend\s+credited)\b/i;
   const debitStrongRx = /\b(debited\s+(?:from|with|by|for|towards)|has been debited|was debited|is debited|spent\s+(?:rs\.?|inr|₹|on|at)|you spent|you paid|successfully paid|paid\s+(?:rs\.?|inr|₹|to)|payment\s+of\s+(?:rs\.?|inr|₹)|money sent|you sent|sent\s+(?:rs\.?|inr|₹|to)|withdrawn\s+(?:from|rs\.?|inr|₹)|atm\s+withdrawal|deducted\s+from|charged\s+(?:rs\.?|inr|₹|to)|neft\s*dr|imps\s*dr|rtgs\s*dr|upi\s*dr|debit\s+alert|outward\s+(?:remittance|neft|imps|rtgs)|using\s+your\s+.*card|purchase\s+(?:of|at|successful)|bill\s+paid|recharge\s+successful|autopay\s+(?:debited|executed|successful)|mandate\s+executed)\b/i;
 
@@ -11994,12 +12029,13 @@ function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sm
   return pending;
 }
 
-/* ---- 1-Tap Simple-English Auto-Sort on Already-Fetched Pending Emails ---- */
+/* ---- 1-Tap Simple-English Auto-Sort on Already-Fetched Emails (also rescues false-ignored alerts!) ---- */
 function smartAutoSortPending() {
   const autoIgnoreNoise = localStorage.getItem(GMAIL_AUTO_IGNORE_KEY) !== '0';
-  let sortedTx = 0, autoIgnored = 0, unparsed = 0, changed = 0;
+  let sortedTx = 0, autoIgnored = 0, rescued = 0, unparsed = 0, changed = 0;
   state.pendingImports.forEach(p => {
-    if (p.status !== 'pending') return;
+    const canRescue = p.status === 'ignored' && p.parseStatus === 'ignored_suggested' && p.ignoreReason !== 'Manually ignored';
+    if (p.status !== 'pending' && !canRescue) return;
     const re = parseBankAlertText(p.rawText || p.subject || '', p.emailDate || p.date || localDateStr(), p.source || 'gmail', p.emailId || '', p.senderEmail || '', p.subject || '', {
       keepUnparsed: true, skipDedup: true, autoIgnoreNoise
     });
@@ -12009,32 +12045,34 @@ function smartAutoSortPending() {
     p.dest = re.dest;
     p.parseStatus = re.parseStatus;
     p.confidence = re.confidence;
+    if (re.date) p.date = re.date;
     if (re.amount > 0) p.amount = re.amount;
     if (re.accountId) p.accountId = re.accountId;
     if (re.toAccountId) p.toAccountId = re.toAccountId;
-    if (re.merchant && (!p.merchant || /^(review email|bank alert|bank debit|bank credit)$/i.test(p.merchant))) p.merchant = re.merchant;
+    if (re.merchant && (!p.merchant || /^(review email|bank alert|bank debit|bank credit)$/i.test(p.merchant) || p.merchant === p.vpa)) p.merchant = re.merchant;
     if (re.category && (p.category === 'Other' || !p.category)) p.category = re.category;
     if (re.reason && !p.reason) { p.reason = re.reason; p.reasonSource = re.reasonSource; }
     if (re.channel) p.channel = re.channel;
     if (re.vpa) p.vpa = re.vpa;
     if (re.availableBalance != null) p.availableBalance = re.availableBalance;
-    if (re.ignoreReason) p.ignoreReason = re.ignoreReason;
+    if (re.parseStatus === 'ignored_suggested') {
+      p.ignoreReason = re.ignoreReason || p.ignoreReason;
+      if (autoIgnoreNoise) { p.status = 'ignored'; autoIgnored++; }
+    } else {
+      p.ignoreReason = '';
+      if (canRescue) { p.status = 'pending'; rescued++; }
+      if (re.parseStatus === 'parsed') sortedTx++;
+      else unparsed++;
+    }
     if (re.matchedRuleId) { p.matchedRuleId = re.matchedRuleId; p.matchedRuleName = re.matchedRuleName; }
     p.analysisNotes = re.analysisNotes;
-    if (re.parseStatus === 'ignored_suggested') {
-      if (autoIgnoreNoise) { p.status = 'ignored'; autoIgnored++; }
-    } else if (re.parseStatus === 'parsed') {
-      sortedTx++;
-    } else {
-      unparsed++;
-    }
     p.updatedAt = nowIso();
     const afterSig = `${p.status}|${p.parseStatus}|${p.type}|${p.dest}|${p.accountId}|${p.amount}|${p.category}`;
     if (beforeSig !== afterSig) changed++;
   });
   save();
   renderAll();
-  toast(`🪄 Auto-Sorted: ${sortedTx} TX • ${autoIgnored} Failed/OTP/Promo ignored • ${unparsed} unparsed (${changed} updated)`, 'ok');
+  toast(`🪄 Auto-Sorted: ${sortedTx} TX${rescued ? ` (${rescued} rescued!)` : ''} • ${autoIgnored} non-TX ignored • ${unparsed} unparsed`, 'ok');
 }
 
 function importPastedSms() {
@@ -12140,19 +12178,28 @@ function extractEmailBodyText(payload) {
     if (Array.isArray(part.parts)) part.parts.forEach(walk);
   };
   walk(payload);
-  if (plain.trim().length >= 30) return decodeHtmlEntities(plain);
-  if (html.trim()) {
-    // Preserve HTML table key-value pairs cleanly so bank alerts never lose structure!
-    const structured = html
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<\/(tr|p|div|li|h[1-6])>/gi, '\n')
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/(td|th)>/gi, ' : ')
-      .replace(/<[^>]+>/g, ' ');
-    return decodeHtmlEntities(structured).replace(/[ \t]+/g, ' ').replace(/\s*:\s*\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const plainClean = decodeHtmlEntities(plain).trim();
+  const htmlClean = html.trim()
+    ? decodeHtmlEntities(
+        html
+          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+          .replace(/<\/(tr|p|div|li|h[1-6])>/gi, '\n')
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/<\/(td|th)>/gi, ' : ')
+          .replace(/<[^>]+>/g, ' ')
+      ).replace(/[ \t]+/g, ' ').replace(/\s*:\s*\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+    : '';
+  const txSignalRx = /(?:₹|rs\.?|inr|\bdebited\b|\bcredited\b|\byou paid\b|\bpaid to\b|\breceived\b|\bupi\b|\btransaction\b)/i;
+  const plainIsStub = /html[- ]?enabled|enable html|view (?:this )?(?:email|message) in (?:your )?browser|cannot display html|plain text version/i.test(plainClean);
+  const plainHasTx = txSignalRx.test(plainClean);
+  const htmlHasTx = txSignalRx.test(htmlClean);
+
+  if (htmlClean && (plainIsStub || (!plainHasTx && htmlHasTx) || plainClean.length < 40)) {
+    return htmlClean;
   }
-  return decodeHtmlEntities(plain);
+  if (plainClean && (plainHasTx || !htmlClean)) return plainClean;
+  return htmlClean || plainClean;
 }
 
 function buildGmailDateClause() {
@@ -12680,12 +12727,13 @@ function renderHubReview(needReasonCf) {
     (ui.reviewFilter === 'income' ? x.item.type === 'income' : ui.reviewFilter === 'expense' ? x.item.type === 'expense' : ui.reviewFilter === 'transfer' ? x.item.type === 'transfer' : true) &&
     (x.item.matchedRuleId || (x.item.amount > 0 && x.item.accountId && (x.item.confidence === 'high' || x.item.confidence === 'medium') && (x.item.type !== 'transfer' || x.item.toAccountId)))
   ).length;
+  const autoIgnoredCnt = monthAll.filter(x => x.kind === 'pending' && x.status === 'ignored' && x.item.parseStatus === 'ignored_suggested' && x.item.ignoreReason !== 'Manually ignored').length;
   if ($('reviewBulkBar')) {
-    if (totalPendingAny > 0 || noisePendingCnt > 0 || readyPendingCnt > 0) {
+    if (totalPendingAny > 0 || noisePendingCnt > 0 || readyPendingCnt > 0 || autoIgnoredCnt > 0) {
       $('reviewBulkBar').innerHTML = `<div class="bulkBar">
-        <span style="font-weight:700">⚡ Quick Actions: <b>${pillCounts.income}</b> received • <b>${pillCounts.expense}</b> sent • <b>${pillCounts.transfer}</b> transfer${noisePendingCnt ? ` • <b>${noisePendingCnt}</b> failed/non-TX` : ''}</span>
+        <span style="font-weight:700">⚡ Quick Actions: <b>${pillCounts.income}</b> received • <b>${pillCounts.expense}</b> sent • <b>${pillCounts.transfer}</b> transfer${noisePendingCnt ? ` • <b>${noisePendingCnt}</b> failed/non-TX` : ''}${autoIgnoredCnt && !totalPendingAny ? ` • <b>${autoIgnoredCnt}</b> ignored` : ''}</span>
         <div class="sectionActions" style="gap:0.32rem">
-          <button class="btn btnSecondary btnSm" type="button" id="smartAutoSortBtn">🪄 Auto-Sort</button>
+          <button class="btn btnSecondary btnSm" type="button" id="smartAutoSortBtn">🪄 Auto-Sort &amp; Rescue</button>
           ${noisePendingCnt ? `<button class="btn btnDanger btnSm" type="button" id="bulkIgnoreNoiseBtn">🚫 Ignore Non-TX (${noisePendingCnt})</button>` : ''}
           ${readyPendingCnt ? `<button class="btn btnPrimary btnSm" type="button" id="bulkApproveReadyBtn">✅ Approve Ready (${readyPendingCnt})</button>` : ''}
         </div>
