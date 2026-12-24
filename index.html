@@ -5045,6 +5045,516 @@ input[type="file"].field::file-selector-button:hover {
   .modalBox { padding: 1rem; border-radius: 19px; }
   .modalActions.three { grid-template-columns: 1fr 1fr; }
 }
+
+/* =========================================================
+   VITTAM v18.0 • Official Executive Wealth Theme (Day & Night)
+   Private Banking Navy • Obsidian Slate • Burnished Gold
+   ========================================================= */
+:root {
+  --bg: #f3f5f8;
+  --bg-elev: #e7ebf2;
+  --card: #ffffff;
+  --card-subtle: #f7f9fc;
+  --ink: #0b172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --muted-2: #94a3b8;
+  --line: rgba(15, 39, 74, 0.09);
+  --line-strong: rgba(15, 39, 74, 0.16);
+  --navy: #0f274a;
+  --navy-2: #173663;
+  --gold: #b3832e;
+  --gold-soft: rgba(179, 131, 46, 0.12);
+  --gold-border: rgba(179, 131, 46, 0.34);
+  --blue: #0f274a;
+  --blue-hover: #0a1b35;
+  --blue-soft: rgba(15, 39, 74, 0.07);
+  --blue-border: rgba(15, 39, 74, 0.22);
+  --violet: #4338ca;
+  --violet-soft: rgba(67, 56, 202, 0.09);
+  --purple-soft: rgba(67, 56, 202, 0.08);
+  --purple-border: rgba(67, 56, 202, 0.28);
+  --green: #047857;
+  --green-soft: rgba(4, 120, 87, 0.1);
+  --green-border: rgba(4, 120, 87, 0.28);
+  --red: #b4233c;
+  --red-soft: rgba(180, 35, 60, 0.09);
+  --red-border: rgba(180, 35, 60, 0.28);
+  --amber: #a16207;
+  --amber-soft: rgba(161, 98, 7, 0.1);
+  --amber-border: rgba(161, 98, 7, 0.3);
+  --topbar-bg: rgba(243, 245, 248, 0.9);
+  --topbar-border: rgba(15, 39, 74, 0.08);
+  --hero-bg: linear-gradient(145deg, #09172b 0%, #10284a 55%, #173a69 100%);
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --modal-backdrop: rgba(6, 13, 26, 0.56);
+  --shadow-sm: 0 2px 10px rgba(9, 23, 43, 0.05);
+  --shadow: 0 10px 28px rgba(9, 23, 43, 0.075);
+  --shadow-lg: 0 24px 60px rgba(9, 23, 43, 0.22);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #070b12;
+  --bg-elev: #101724;
+  --card: #0e1522;
+  --card-subtle: #141d2e;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --muted-2: #64748b;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --navy: #0b1628;
+  --navy-2: #162844;
+  --gold: #e0b45a;
+  --gold-soft: rgba(224, 180, 90, 0.14);
+  --gold-border: rgba(224, 180, 90, 0.34);
+  --blue: #60a5fa;
+  --blue-hover: #3b82f6;
+  --blue-soft: rgba(96, 165, 250, 0.14);
+  --blue-border: rgba(96, 165, 250, 0.32);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.14);
+  --purple-soft: rgba(167, 139, 250, 0.13);
+  --purple-border: rgba(167, 139, 250, 0.32);
+  --green: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.13);
+  --green-border: rgba(52, 211, 153, 0.3);
+  --red: #fb7185;
+  --red-soft: rgba(251, 113, 133, 0.13);
+  --red-border: rgba(251, 113, 133, 0.32);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.13);
+  --amber-border: rgba(251, 191, 36, 0.3);
+  --topbar-bg: rgba(7, 11, 18, 0.9);
+  --topbar-border: rgba(255, 255, 255, 0.07);
+  --hero-bg: linear-gradient(145deg, #0b192e 0%, #112442 54%, #18325a 100%);
+  --nav-bg: rgba(12, 19, 31, 0.96);
+  --modal-backdrop: rgba(2, 5, 11, 0.76);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.32);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.64);
+  color-scheme: dark;
+}
+
+/* Topbar & Brand Executive Polish */
+.topbar {
+  background: var(--topbar-bg);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--topbar-border);
+  padding-top: 0.72rem;
+}
+.vittamName { color: var(--ink); letter-spacing: 0.14em; }
+.vittamTagline { color: var(--gold); font-weight: 700; letter-spacing: 0.04em; }
+.iconBtn {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-sm);
+}
+.iconBtn:hover { border-color: var(--gold-border); color: var(--ink); }
+
+/* Smooth Animated Live Sync Pill (Zero Screen Blink!) */
+.liveSyncPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 2.2rem;
+  padding: 0 0.72rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+  max-width: 11.5rem;
+  overflow: hidden;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, padding 0.25s ease, max-width 0.3s ease, opacity 0.25s ease;
+}
+.liveSyncPill.idle {
+  width: 2.2rem;
+  max-width: 2.2rem;
+  padding: 0;
+  justify-content: center;
+  opacity: 0.88;
+}
+.liveSyncPill.idle .liveSyncText { display: none; }
+.liveSyncPill.syncing {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold);
+  animation: syncPulseGlow 1.6s ease-in-out infinite;
+}
+.liveSyncPill.ok {
+  background: var(--green-soft);
+  border-color: var(--green-border);
+  color: var(--green);
+}
+.liveSyncPill.warn {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber);
+}
+.liveSyncPill.err {
+  background: var(--red-soft);
+  border-color: var(--red-border);
+  color: var(--red);
+}
+.liveSyncIcon {
+  width: 0.86rem;
+  height: 0.86rem;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+}
+.liveSyncPill.idle .liveSyncIcon::before {
+  content: '';
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 999px;
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+.liveSyncPill.syncing .liveSyncIcon::before {
+  content: '';
+  width: 0.82rem;
+  height: 0.82rem;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: vitSpin 0.72s linear infinite;
+}
+.liveSyncPill.ok .liveSyncIcon::before { content: '✓'; font-size: 0.78rem; font-weight: 900; line-height: 1; }
+.liveSyncPill.warn .liveSyncIcon::before { content: '!'; font-size: 0.76rem; font-weight: 900; line-height: 1; }
+.liveSyncPill.err .liveSyncIcon::before { content: '×'; font-size: 0.88rem; font-weight: 900; line-height: 1; }
+.liveSyncText { overflow: hidden; text-overflow: ellipsis; }
+@keyframes vitSpin { to { transform: rotate(360deg); } }
+@keyframes syncPulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 180, 90, 0.25); }
+  50% { box-shadow: 0 0 0 5px rgba(224, 180, 90, 0.04); }
+}
+.driveStatusBox.syncing {
+  background: linear-gradient(90deg, var(--gold-soft), rgba(224, 180, 90, 0.22), var(--gold-soft));
+  background-size: 200% 100%;
+  color: var(--gold);
+  border: 1px solid var(--gold-border);
+  animation: statusShimmer 1.8s linear infinite;
+}
+@keyframes statusShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (max-width: 520px) {
+  .liveSyncPill { height: 2.05rem; max-width: 8.6rem; padding: 0 0.56rem; font-size: 0.65rem; }
+  .liveSyncPill.idle { width: 2.05rem; max-width: 2.05rem; padding: 0; }
+}
+
+/* Official Floating Cards */
+.section, .actionPanel, .matrixCard, .manageHub, .billsVisualCard, .ganttWrap, .todoRingCard, .settingsCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+/* Authoritative Deep Sapphire Executive Hero Cards (Crisp contrast in BOTH Day & Night!) */
+#managerPage .mgrHeroCard,
+#moneyPage .heroCard,
+#billsPage .billsOverviewCard,
+#todoPage .todoHeroCard {
+  background: var(--hero-bg);
+  color: #f8fafc;
+  border: 1px solid rgba(224, 180, 90, 0.24);
+  box-shadow: 0 18px 42px rgba(7, 17, 34, 0.28);
+  border-radius: 24px;
+}
+#managerPage .mgrHeroCard::before,
+#moneyPage .heroCard::before,
+#billsPage .billsOverviewCard::before,
+#todoPage .todoHeroCard::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e0b45a, transparent);
+  opacity: 0.72;
+  pointer-events: none;
+}
+#managerPage .billsEyebrow,
+#moneyPage .heroGreeting,
+#billsPage .billsEyebrow,
+#todoPage .billsEyebrow {
+  color: rgba(226, 232, 240, 0.76);
+  letter-spacing: 0.08em;
+}
+#managerPage .mgrBalanceVal,
+#billsPage .billsAmountLeft,
+#todoPage .todoTitle {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+#moneyPage .heroMainValue.moodPositive { color: #6ee7b7; }
+#moneyPage .heroMainValue.moodNegative { color: #fda4af; }
+#moneyPage .heroMainValue.moodZero,
+[data-theme="dark"] #moneyPage .heroMainValue.moodZero { color: #fde68a; }
+#moneyPage .heroMoodPill {
+  background: rgba(224, 180, 90, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(224, 180, 90, 0.34);
+}
+#moneyPage .heroQuote,
+#billsPage .billsOverviewSub,
+#todoPage .todoSub { color: rgba(226, 232, 240, 0.78); }
+#moneyPage .flowTrack, #todoPage .todoProgressTrack, #managerPage .mgrBudgetTrack { background: rgba(255, 255, 255, 0.14); }
+#moneyPage .flowLabels { color: rgba(226, 232, 240, 0.78); }
+#moneyPage .heroStatsStrip, #managerPage .mgrBudgetWrap { border-top-color: rgba(255, 255, 255, 0.12); }
+#moneyPage .heroStat,
+#todoPage .todoStat,
+#billsPage .bMini {
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+}
+#moneyPage .heroStat small,
+#todoPage .todoStat small,
+#billsPage .bMini span { color: rgba(226, 232, 240, 0.74); }
+#billsPage .bMini.paid b { color: #6ee7b7; }
+#billsPage .bMini.due b { color: #fcd34d; }
+#billsPage .bMini.over b { color: #fda4af; }
+#managerPage .netWorthBar {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(226, 232, 240, 0.85);
+}
+#managerPage .netWorthBar b { color: #fde68a; }
+#managerPage .mgrBudgetHead { color: rgba(226, 232, 240, 0.78); }
+#managerPage .mgrBudgetHead button { color: #fde68a; }
+#managerPage .mgrBudgetFill { background: linear-gradient(90deg, #e0b45a, #34d399); }
+#managerPage #mgrAccountsCount { color: rgba(226, 232, 240, 0.78) !important; }
+#managerPage .reconcilePillBtn,
+[data-theme="dark"] #managerPage .reconcilePillBtn {
+  background: rgba(224, 180, 90, 0.2);
+  border: 1px solid rgba(224, 180, 90, 0.42);
+  color: #fde68a;
+  box-shadow: none;
+}
+#managerPage .reconcilePillBtn:hover { background: rgba(224, 180, 90, 0.3); }
+#managerPage .reconcilePillBtn.ok,
+[data-theme="dark"] #managerPage .reconcilePillBtn.ok {
+  background: rgba(52, 211, 153, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  color: #6ee7b7;
+}
+#managerPage .reconcilePillBtn.warn,
+[data-theme="dark"] #managerPage .reconcilePillBtn.warn {
+  background: rgba(251, 113, 133, 0.18);
+  border: 1px solid rgba(251, 113, 133, 0.38);
+  color: #fda4af;
+}
+#billsPage .conicRing { background: conic-gradient(#e0b45a var(--pct), rgba(255, 255, 255, 0.14) 0); }
+#billsPage .conicRing::before { background: #10284a; }
+#billsPage .conicRing b { color: #ffffff; }
+#billsPage .conicRing span { color: rgba(226, 232, 240, 0.74); }
+#todoPage .todoProgressFill { background: linear-gradient(90deg, #e0b45a, #34d399); }
+.heroSvgArt * { stroke: #e0b45a; }
+[data-theme="dark"] .heroSvgArt * { stroke: #e0b45a; }
+
+/* Rich Official Executive Summary Tiles (Emerald • Burgundy • Sapphire-Gold) */
+#managerPage .mgrHeroStats .heroStat:nth-child(1) {
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  box-shadow: 0 10px 22px rgba(4, 120, 87, 0.28);
+}
+#managerPage .mgrHeroStats .heroStat:nth-child(2) {
+  background: linear-gradient(135deg, #881337 0%, #b4233c 100%);
+  border: 1px solid rgba(253, 164, 175, 0.28);
+  box-shadow: 0 10px 22px rgba(136, 19, 55, 0.28);
+}
+#managerPage .mgrHeroStats .heroStat:nth-child(3) {
+  background: linear-gradient(135deg, #10284a 0%, #1d4478 100%);
+  border: 1px solid rgba(224, 180, 90, 0.42);
+  box-shadow: 0 10px 22px rgba(9, 23, 43, 0.34);
+}
+#managerPage .mgrHeroStats .heroStat b { color: #ffffff !important; }
+#managerPage .mgrHeroStats .heroStat small { color: rgba(248, 250, 252, 0.85); }
+
+/* Official Jewel-Tone Quick Action Tiles */
+#managerPage .mgrQuickRow .mgrQuickBtn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 20px rgba(9, 23, 43, 0.16);
+}
+#managerPage .mgrQuickRow .mgrQuickBtn:nth-child(1) { background: linear-gradient(135deg, #881337 0%, #b4233c 100%); }
+#managerPage .mgrQuickRow .mgrQuickBtn:nth-child(2) { background: linear-gradient(135deg, #065f46 0%, #059669 100%); }
+#managerPage .mgrQuickRow .mgrQuickBtn:nth-child(3) { background: linear-gradient(135deg, #0f274a 0%, #1e4273 100%); }
+#managerPage .mgrQuickRow .mgrQuickBtn:nth-child(4) { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); }
+#managerPage .mgrQuickRow .mgrQuickBtn:nth-child(5) { background: linear-gradient(135deg, #92400e 0%, #b45309 100%); }
+
+/* Executive Metallic Bank Account Cards (Day & Night balanced!) */
+.acctCard.styleRose { background: linear-gradient(135deg, #7f1d38 0%, #9f294a 100%); color: #fff; border: 1px solid rgba(255,255,255,0.14); }
+.acctCard.styleSky { background: linear-gradient(135deg, #102a52 0%, #1e4884 100%); color: #fff; border: 1px solid rgba(255,255,255,0.14); }
+.acctCard.styleMint { background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: #fff; border: 1px solid rgba(255,255,255,0.14); }
+.acctCard.styleIndigo { background: linear-gradient(135deg, #1f2247 0%, #3730a3 100%); color: #fff; border: 1px solid rgba(255,255,255,0.14); }
+.acctCard.styleFrost,
+[data-theme="dark"] .acctCard.styleFrost {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(224, 180, 90, 0.34);
+}
+.acctCard.styleFrost .acctName,
+.acctCard.styleFrost .acctBalance,
+.acctCard.styleFrost .acctMeta,
+[data-theme="dark"] .acctCard.styleFrost .acctBalance { color: #fde68a; }
+.acctCard.styleFrost .acctName { color: #f8fafc; }
+.acctCard.styleFrost .acctMeta,
+[data-theme="dark"] .acctCard.styleFrost .acctMeta { color: rgba(226, 232, 240, 0.8); }
+.acctCard.styleFrost .acctShareTrack { background: rgba(255, 255, 255, 0.18); }
+.acctCard.styleFrost .acctShareFill { background: #e0b45a !important; }
+.acctCard.styleFrost .miniIconBtn,
+.acctCard.styleFrost .acctVerifyChip {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+}
+.acctCard.selected { box-shadow: 0 0 0 2.5px var(--gold), 0 14px 28px rgba(9, 23, 43, 0.26); }
+
+/* Primary Buttons & Dock Icons */
+.btnPrimary,
+#billsPage .billsQuickRow .btnPrimary,
+#todoPage .quickAddBar .btnPrimary,
+#todoPage .todoFilter.active {
+  background: linear-gradient(135deg, #0f274a 0%, #1a3d6e 100%);
+  color: #ffffff;
+  border: 1px solid rgba(224, 180, 90, 0.28);
+  box-shadow: 0 8px 18px rgba(9, 23, 43, 0.2);
+}
+.btnPrimary:hover,
+#billsPage .billsQuickRow .btnPrimary:hover,
+#todoPage .quickAddBar .btnPrimary:hover {
+  background: linear-gradient(135deg, #0b1c36 0%, #143059 100%);
+}
+[data-theme="dark"] .btnPrimary,
+[data-theme="dark"] #billsPage .billsQuickRow .btnPrimary,
+[data-theme="dark"] #todoPage .quickAddBar .btnPrimary,
+[data-theme="dark"] #todoPage .todoFilter.active {
+  background: linear-gradient(135deg, #b3832e 0%, #d4a64a 100%);
+  color: #0b1220;
+  border-color: rgba(253, 230, 138, 0.45);
+  font-weight: 850;
+}
+[data-theme="dark"] .btnPrimary:hover { filter: brightness(1.06); }
+
+.dockBtn.primary { background: linear-gradient(135deg, #0f274a 0%, #1d4478 100%); border: 1px solid rgba(224, 180, 90, 0.35); }
+.dockBtn.lend .dockIcon { background: linear-gradient(135deg, #881337, #be123c); color: #fff; }
+.dockBtn.return .dockIcon { background: linear-gradient(135deg, #0f274a, #2563eb); color: #fff; }
+.dockBtn.borrow .dockIcon { background: linear-gradient(135deg, #065f46, #059669); color: #fff; }
+.dockBtn.settle .dockIcon { background: linear-gradient(135deg, #92400e, #b45309); color: #fff; }
+
+/* Bottom Navigation Bar */
+.bottomNav {
+  background: var(--nav-bg);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+}
+.navBtn[data-tab="manager"].active,
+.navBtn[data-tab="money"].active,
+.navBtn[data-tab="utilities"].active,
+.navBtn[data-tab="todo"].active {
+  background: linear-gradient(135deg, #0f274a 0%, #1a3d6e 100%);
+  color: #fde68a;
+  box-shadow: 0 6px 16px rgba(9, 23, 43, 0.28);
+}
+[data-theme="dark"] .navBtn[data-tab="manager"].active,
+[data-theme="dark"] .navBtn[data-tab="money"].active,
+[data-theme="dark"] .navBtn[data-tab="utilities"].active,
+[data-theme="dark"] .navBtn[data-tab="todo"].active {
+  background: linear-gradient(135deg, rgba(224, 180, 90, 0.22), rgba(179, 131, 46, 0.3));
+  color: #fde68a;
+  border: 1px solid rgba(224, 180, 90, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+}
+
+/* Theme-Safe Inputs, Native Selects, Highlights & Amounts */
+.txAmt.pos { color: var(--green); }
+.txAmt.neg { color: var(--red); }
+[data-theme="dark"] select option,
+[data-theme="dark"] select optgroup { background: #0e1522; color: #f1f5f9; }
+[data-theme="dark"] .emailHl { background: rgba(224, 180, 90, 0.28); color: #fde68a; }
+[data-theme="dark"] .toast { background: #111a2b; border-color: rgba(224, 180, 90, 0.32); }
+.toast.ok { border-color: var(--green-border); }
+.toast.err { border-color: var(--red-border); }
+[data-theme="dark"] .reviewQueueCard {
+  background: rgba(224, 180, 90, 0.11);
+  border-color: rgba(224, 180, 90, 0.3);
+}
+.modalBox { border-color: var(--line-strong); }
+.field { background: var(--card-subtle); border-color: var(--line-strong); color: var(--ink); }
+.field:focus { border-color: var(--gold); }
+
+/* Visual Audit Polish (v18.0.1 — Day & Night Mode Contrast & Layout) */
+:root { --bottom-clearance: 120px; }
+.acctCard:not(.styleFrost) .miniIconBtn,
+.acctCard:not(.styleFrost) .acctVerifyChip,
+.acctCard.styleFrost .miniIconBtn,
+.acctCard.styleFrost .acctVerifyChip {
+  background: rgba(248, 250, 252, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.acctCard .miniIconBtn:hover,
+.acctCard .acctVerifyChip:hover {
+  background: rgba(248, 250, 252, 0.42);
+}
+/* Make dark segmented tabs & Hub tabs pop clearly in Night Mode */
+[data-theme="dark"] .segControl {
+  background: #0a101b;
+  border: 1px solid var(--line);
+}
+[data-theme="dark"] .segBtn { color: var(--muted); }
+[data-theme="dark"] .segBtn.active {
+  background: rgba(224, 180, 90, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(224, 180, 90, 0.42);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] #intelHubTabs button.active,
+[data-theme="dark"] .intelTabBtn.active {
+  background: rgba(224, 180, 90, 0.18);
+  color: #fde68a;
+  border-color: rgba(224, 180, 90, 0.46);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+/* High-contrast active filter pills in BOTH Day & Night mode */
+.filterPill.active,
+.monthPill.active,
+.catSegChip.active {
+  background: #0f274a;
+  border-color: #0f274a;
+  color: #fde68a;
+}
+[data-theme="dark"] .filterPill.active,
+[data-theme="dark"] .monthPill.active,
+[data-theme="dark"] .catSegChip.active {
+  background: rgba(224, 180, 90, 0.2);
+  border-color: rgba(224, 180, 90, 0.5);
+  color: #fde68a;
+}
+/* Prevent Review filter pills from clipping on the right edge */
+#reviewFilterPills {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  row-gap: 0.35rem;
+}
+/* Keep Bills matrix header readable on wide screens */
+.matrixCard th.billNameCol,
+.matrixCard th {
+  max-width: none;
+}
 </style>
 </head>
 <body data-active-tab="manager">
@@ -5065,6 +5575,10 @@ input[type="file"].field::file-selector-button:hover {
         </div>
       </div>
       <div class="topbarActions">
+        <button class="liveSyncPill idle" id="liveSyncPill" type="button" aria-live="polite" title="Live sync status">
+          <span class="liveSyncIcon" id="liveSyncIcon" aria-hidden="true"></span>
+          <span class="liveSyncText" id="liveSyncText">Synced</span>
+        </button>
         <button class="iconBtn" id="themeToggleBtn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
           <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -5263,7 +5777,7 @@ input[type="file"].field::file-selector-button:hover {
           <div class="mgrBalanceVal" id="mgrTotalBalance">₹0</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.35rem">
-          <button class="reconcilePillBtn" id="reconcileTotalBtn" type="button" title="Verify total balance against your bank & wallet apps">⚖️ Check Balance</button>
+          <button class="reconcilePillBtn" id="reconcileTotalBtn" type="button" title="Verify total balance against your bank & wallet apps"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2.5 2.5 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2.5 2.5 0 0 1-4 0z"/><path d="M8 21h8"/></svg> Check Balance</button>
           <span style="font-size:0.65rem;color:rgba(214,226,245,0.8)" id="mgrAccountsCount">0 accounts</span>
         </div>
       </div>
@@ -6007,7 +6521,7 @@ input[type="file"].field::file-selector-button:hover {
             </label>
             <button class="btn btnSecondary btnSm" id="openAiSettingsBtn" type="button" style="flex:0 0 auto">⚙️ AI Key</button>
           </div>
-          <div class="modalActions" style="margin-top:0.4rem">
+          <div class="modalActions three" style="margin-top:0.4rem">
             <button class="btn btnSecondary btnSm" id="gmailConnectBtn" type="button">🔐 Connect Gmail</button>
             <button class="btn btnPrimary btnSm" id="gmailFetchNowBtn" type="button">📥 Fetch Alerts</button>
             <button class="btn btnSecondary btnSm" id="gmailCheckLatestBtn" type="button">⚡ Check Latest (7d)</button>
@@ -6708,7 +7222,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '17.2.0';
+const APP_VERSION = '18.0.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -6840,32 +7354,19 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => (
 
 const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
 
-const ru = n => {
-  const v = round2(n);
-  const hasDec = Math.abs(v % 1) > 0.001;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    minimumFractionDigits: hasDec ? 2 : 0,
-    maximumFractionDigits: 2
-  }).format(v);
-};
-
-const ruExact = n => new Intl.NumberFormat('en-IN', {
+const ru = n => new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-}).format(round2(n));
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0
+}).format(Math.round(Number(n) || 0));
 
-const formatMoney = n => {
-  const v = round2(n);
-  const hasDec = Math.abs(v % 1) > 0.001;
-  return new Intl.NumberFormat('en-IN', {
-    minimumFractionDigits: hasDec ? 2 : 0,
-    maximumFractionDigits: 2
-  }).format(v);
-};
+const ruExact = ru;
+
+const formatMoney = n => new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0
+}).format(Math.round(Number(n) || 0));
 
 const nowIso = () => new Date().toISOString();
 
@@ -7418,6 +7919,22 @@ function renderDriveLog() {
     : '<div class="sectionSub" style="padding:0.4rem 0">No sync activity yet.</div>';
 }
 
+let liveSyncCollapseTimer = null;
+function setLiveSyncPill(label, kind = 'idle', autoCollapseMs = 0) {
+  const pill = $('liveSyncPill');
+  const txt = $('liveSyncText');
+  if (!pill) return;
+  clearTimeout(liveSyncCollapseTimer);
+  pill.className = 'liveSyncPill ' + (kind || 'idle');
+  if (txt) txt.textContent = label || (kind === 'ok' ? 'Synced' : kind === 'syncing' ? 'Syncing…' : '');
+  pill.title = label || 'Live sync status';
+  if (autoCollapseMs > 0 && kind === 'ok') {
+    liveSyncCollapseTimer = setTimeout(() => {
+      if (pill.classList.contains('ok')) pill.className = 'liveSyncPill idle';
+    }, autoCollapseMs);
+  }
+}
+
 function setDriveStatus(text, kind = '') {
   const el = $('driveSyncStatus');
   if (el) {
@@ -7432,6 +7949,10 @@ function setDriveStatus(text, kind = '') {
       dot.className = 'syncDot show ' + (driveSyncBusy ? 'syncing' : (kind || 'ok'));
     }
   }
+  if (kind === 'syncing') setLiveSyncPill(text.replace(/[…]+$/, '…'), 'syncing');
+  else if (kind === 'ok') setLiveSyncPill('Synced', 'ok', 3200);
+  else if (kind === 'warn') setLiveSyncPill('Sign in', 'warn');
+  else if (kind === 'err') setLiveSyncPill('Sync issue', 'err');
 }
 
 function updateDriveUi() {
@@ -7828,6 +8349,7 @@ async function syncWithDrive(reason = 'manual') {
     setDriveStatus('Add your Google Client ID first.', 'warn');
     return false;
   }
+  let mergedChanged = false;
   driveSyncBusy = true;
   setDriveStatus(reason === 'close' ? 'Saving before closing…' : 'Checking Google Drive…', 'syncing');
   try {
@@ -7845,7 +8367,7 @@ async function syncWithDrive(reason = 'manual') {
       const remoteIds = new Set((remote.transactions || []).map(x => String(x.id)));
       const localNewTx = state.transactions.filter(x => !remoteIds.has(String(x.id))).length;
       mergeDriveData(remote);
-      const mergedChanged = JSON.stringify(getStatePayload()) !== before;
+      mergedChanged = JSON.stringify(getStatePayload()) !== before;
       // Crash-recovery guard: NEVER overwrite Drive master when launching from an empty local state
       const shouldUpload = !wasEmpty && (mergedChanged || driveLastLocalMutation > 0);
       if (shouldUpload) {
@@ -7874,8 +8396,11 @@ async function syncWithDrive(reason = 'manual') {
     localStorage.setItem(LAST_BACKUP_KEY, stamp);
     localStorage.setItem(LAST_BACKUP_FILE_KEY, DRIVE_FILE_NAME);
     driveLastLocalMutation = 0;
-    renderAll();
     driveSyncBusy = false;
+    // ZERO-BLINK: only re-render DOM & charts when cloud data actually changed!
+    if (typeof mergedChanged !== 'undefined' && mergedChanged) {
+      requestAnimationFrame(() => renderAll());
+    }
     setDriveStatus('✓ Synced • ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }), 'ok');
     updateDriveUi();
     if (reason === 'manual') toast('Google Drive synced', 'ok');
@@ -10310,6 +10835,11 @@ function wireEvents() {
   });
   document.querySelectorAll('[data-theme-choice]').forEach(btn => {
     btn.addEventListener('click', () => applyTheme(btn.dataset.themeChoice));
+  });
+  $('liveSyncPill')?.addEventListener('click', () => {
+    const t = $('liveSyncText')?.textContent || '';
+    if (/gmail/i.test(t)) openMailAccountsMenu('senders', 'gmail');
+    else { updateDriveUi(); openModal('settingsModal'); }
   });
   $('settingsBtn').addEventListener('click', () => {
     renderPersonalization();
@@ -13535,6 +14065,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
 
   const summary = $('gmailFetchSummary');
   if (summary) summary.textContent = `🔄 Fetching ALL emails (${mode} • ${range.label})…`;
+  setLiveSyncPill('Checking Gmail…', 'syncing');
   try {
     repairBadRefIds(false);
     repairFalseSelfTransfers(false);
@@ -13660,6 +14191,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
 
     let aiSummaryNote = '';
     if (newlyQueued.length > 0 && isGeminiAutoEnabled()) {
+      setLiveSyncPill('AI reading…', 'syncing');
       const aiRes = await analyzeItemsWithGemini(newlyQueued, { statusEl: summary });
       if (aiRes.analyzed > 0) {
         aiSummaryNote = ` • ✨ ${aiRes.analyzed} read by AI${aiRes.rescued ? ` (${aiRes.rescued} rescued)` : ''}`;
@@ -13677,9 +14209,13 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
         : `✓ Checked ${range.label}: ${queue.length} mails scanned, no new TX`,
       'ok'
     );
-    save();
-    if (!opts.silent) ui.hubTab = 'review';
-    renderManager();
+    const hasChanges = addedParsed > 0 || addedUnparsed > 0 || totalAutoIgnored > 0;
+    if (hasChanges || !opts.silent) {
+      save();
+      if (!opts.silent) ui.hubTab = 'review';
+      requestAnimationFrame(() => renderManager());
+    }
+    setLiveSyncPill(addedParsed > 0 ? `${addedParsed} new TX` : 'Up to date', 'ok', 3500);
 
     const totalNew = addedParsed + addedUnparsed;
     if (summary) {
@@ -13693,6 +14229,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
   } catch (e) {
     console.error(e);
     setAutoFetchStatus(`⚠ Fetch failed: ${e.message}`, 'warn');
+    setLiveSyncPill('Gmail issue', 'err');
     if (summary) summary.innerHTML = `⚠️ Could not fetch Gmail: ${esc(e.message)}. Make sure <b>Gmail API</b> is enabled in Google Cloud Console.`;
     if (!opts.silent) toast('Gmail fetch error: ' + e.message, 'err');
   }
@@ -15669,7 +16206,7 @@ function saveReconcile() {
   save();
   closeModal('reconcileModal');
   renderManager();
-  toast(Math.abs(diff) < 0.005 ? '✅ Balance verified — every penny matches!' : `⚖️ Adjusted by ${diff > 0 ? '+' : '−'}${ruExact(Math.abs(diff))} & matched!`, 'ok');
+  toast(Math.abs(Math.round(diff)) === 0 ? '✅ Balance verified — matched!' : `⚖️ Adjusted by ${diff > 0 ? '+' : '−'}${ru(Math.abs(diff))} & matched!`, 'ok');
 }
 
 function setAutoFetchStatus(text, tone = '') {
@@ -15689,13 +16226,21 @@ function setAutoFetchStatus(text, tone = '') {
 /* Auto-fetch Gmail silently on open if already authorized & enabled (ALWAYS checks latest 7 days in hybrid mode!) */
 function tryAutoFetchGmailOnOpen() {
   if (!getGoogleClientId() || localStorage.getItem(GMAIL_AUTO_FETCH_KEY) === '0') return;
+  const lastFail = Number(sessionStorage.getItem('vittam_gmail_silent_fail_at') || 0);
+  if (lastFail && Date.now() - lastFail < 5 * 60 * 1000) return;
   let tries = 0;
   const attempt = () => {
     tries++;
+    // Wait until Drive sync finishes so Google OAuth never flashes overlapping silent iframes!
+    if (driveSyncBusy && tries < 20) {
+      setTimeout(attempt, 800);
+      return;
+    }
     if (window.google?.accounts?.oauth2) {
       if (!initGmailAuth()) return;
       gmailTokenClient.callback = resp => {
         if (!resp.error && resp.access_token) {
+          sessionStorage.removeItem('vittam_gmail_silent_fail_at');
           gmailAccessToken = resp.access_token;
           gmailTokenExpiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000) - 60000;
           updateGmailUi();
@@ -15705,19 +16250,21 @@ function tryAutoFetchGmailOnOpen() {
             silent: true
           });
         } else {
+          sessionStorage.setItem('vittam_gmail_silent_fail_at', String(Date.now()));
           setAutoFetchStatus('⚠ Gmail sign-in expired — tap "Connect Gmail" or "Check Latest (7d)" to fetch your latest UPI alerts.', 'warn');
         }
       };
       try {
         gmailTokenClient.requestAccessToken({ prompt: 'none' });
       } catch {
+        sessionStorage.setItem('vittam_gmail_silent_fail_at', String(Date.now()));
         setAutoFetchStatus('⚠ Auto-fetch needs a quick Gmail reconnect — tap "Connect Gmail".', 'warn');
       }
       return;
     }
-    if (tries < 10) setTimeout(attempt, 600);
+    if (tries < 12) setTimeout(attempt, 700);
   };
-  setTimeout(attempt, 1800);
+  setTimeout(attempt, 2600);
 }
 
 /* =========================================================

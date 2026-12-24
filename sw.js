@@ -1,5 +1,5 @@
 /* VITTAM Service Worker — Offline-ready + Auto-updates on every revision */
-const CACHE_NAME = 'vittam-pwa-v31';
+const CACHE_NAME = 'vittam-pwa-v32';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
