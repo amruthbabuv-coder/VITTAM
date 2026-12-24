@@ -6607,7 +6607,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.4.0';
+const APP_VERSION = '16.5.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -11706,9 +11706,9 @@ function extractReasonSmart(text, subject = '', channel = '', merchant = '', typ
 
 function extractMerchantSmart(clean, type, channel, vpa) {
   const merchPatterns = [
-    /(?:to\s+vpa|from\s+vpa|payee|beneficiary|merchant(?:\s+name)?|info|paid\s+to|sent\s+to|transferred\s+to|towards)\s*[:\-]?\s*([A-Za-z0-9@._\- &*\/]{2,72}?)(?=\s+(?:on|via|ref|utr|upi|rrn|avl|bal|date|time|amount|status|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not)\b|\s*\(|\r?\n|$|\.\s)/i,
-    /\b(?:to|at)\s+([A-Za-z0-9@._\- &*]{2,56}?)(?=\s+(?:on|via|ref|utr|upi|rrn|avl|bal|date|time|amount|status|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not)\b|\s*\(|\r?\n|$|\.\s)/i,
-    /\bfrom\s+([A-Za-z0-9@._\- &]{2,48}?)(?=\s+(?:on|via|ref|utr|upi|rrn|date|time|into|to|remarks?|note|avl|bal)\b|\s*\(|\r?\n|$|\.\s)/i
+    /(?:to\s+vpa|from\s+vpa|payee|beneficiary|merchant(?:\s+name)?|info|paid\s+to|sent\s+to|transferred\s+to|towards)\s*[:\-]?\s*([A-Za-z0-9@._\- &*\/]{2,72}?)(?=\s+(?:on|via|under|bearing|vide|through|against|having|ref|reference|utr|upi|rrn|avl|bal|date|time|amount|status|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not)\b|\s*\(|\r?\n|$|\.\s)/i,
+    /\b(?:to|at)\s+([A-Za-z0-9@._\- &*]{2,56}?)(?=\s+(?:on|via|under|bearing|vide|through|against|having|ref|reference|utr|upi|rrn|avl|bal|date|time|amount|status|using|from|for|remarks?|note|message|purpose|description|narration|if\s+not)\b|\s*\(|\r?\n|$|\.\s)/i,
+    /\bfrom\s+([A-Za-z0-9@._\- &]{2,48}?)(?=\s+(?:on|via|under|bearing|vide|through|ref|reference|utr|upi|rrn|date|time|into|to|remarks?|note|avl|bal)\b|\s*\(|\r?\n|$|\.\s)/i
   ];
   for (const rx of merchPatterns) {
     const mm = clean.match(rx);
@@ -11901,6 +11901,53 @@ function classifyDirectionEnglish(clean, subject = '') {
   return { dir: '', reason: '', strong: false };
 }
 
+function isRealRefId(val) {
+  const s = String(val || '').trim();
+  if (s.length < 6 || s.length > 32) return false;
+  if (!/^[A-Za-z0-9]+$/.test(s)) return false;
+  return (s.match(/\d/g) || []).length >= 4;
+}
+
+function extractRefId(flat) {
+  const s = String(flat || '');
+  const patterns = [
+    // Explicit "UPI Reference Number (RRN) 586174369848", "Reference No.: 123456789012", "Ref. No: IMPS12345"
+    /\b(?:upi\s*)?(?:reference|ref\.?|txn\s*(?:id|no\.?|number|ref)|transaction\s*(?:id|no\.?|number|ref(?:erence)?))\s*(?:number|no\.?|id)?\s*(?:\((?:rrn|utr|ref(?:\s*no\.?)?)\))?\s*[:#\-]?\s*([A-Za-z0-9]{6,28})\b/gi,
+    /\b(?:utr|rrn)\s*(?:number|no\.?|id)?\s*[:#\-]?\s*([A-Za-z0-9]{6,28})\b/gi,
+    // Slash-delimited UPI narration: UPI/586174369848/...
+    /\bUPI\/(\d{8,18})(?:\/|\b)/gi,
+    // IMPS / NEFT / RTGS reference code: IMPS-123456789012 or NEFT/AXIN123456789
+    /\b(?:IMPS|NEFT|RTGS)[-\/\s]+([A-Za-z0-9]{8,24})\b/gi
+  ];
+  for (const rx of patterns) {
+    for (const m of s.matchAll(rx)) {
+      if (m && m[1] && isRealRefId(m[1])) return m[1];
+    }
+  }
+  return '';
+}
+
+function repairBadRefIds(autoSave = false) {
+  let fixed = 0;
+  (state.pendingImports || []).forEach(p => {
+    if (!p || !p.refId) return;
+    if (isRealRefId(p.refId)) return;
+    const flat = decodeHtmlEntities(String(p.rawText || '')).replace(/\s+/g, ' ').trim();
+    const extracted = extractRefId(flat);
+    p.refId = extracted || p.emailId || '';
+    fixed++;
+  });
+  (state.cashflows || []).forEach(c => {
+    if (!c || !c.refId) return;
+    if (isRealRefId(c.refId)) return;
+    const linked = (state.pendingImports || []).find(p => p.linkedCfId && String(p.linkedCfId) === String(c.id));
+    c.refId = (linked && isRealRefId(linked.refId)) ? linked.refId : '';
+    fixed++;
+  });
+  if (fixed && autoSave) save();
+  return fixed;
+}
+
 function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sms', emailId = '', senderEmail = '', subject = '', opts = {}) {
   const clean = decodeHtmlEntities(String(rawText || '')).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   const flat = clean.replace(/\s+/g, ' ').trim();
@@ -11912,10 +11959,10 @@ function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sm
   const vpa = extractVpa(flat);
   const availableBalance = extractAvailableBalance(clean);
   const { amount, notes: amtNotes } = extractAmountSmart(clean, subject);
-  const acctMatch = flat.match(/(?:a\/c|acct|account|credit\s*card|debit\s*card|card|ending(?:\s+with)?|xx+|x|\*)\s*(?:no\.?)?\s*[xX*•\-]*(\d{4})\b/i);
+  const acctMatch = flat.match(/(?:\b(?:a\/c|acct|account|credit\s*card|debit\s*card|card)(?:\s+(?:no\.?|number))?(?:\s+ending(?:\s+(?:with|in))?)?|\bending(?:\s+(?:with|in))?|\b[xX]{2,}|\*+)\s*[:#\-]*\s*[xX*•\-]*(\d{4})\b/i);
   const last4 = acctMatch ? acctMatch[1] : '';
-  const refMatch = flat.match(/(?:ref(?:\s*no\.?)?|utr|txn\s*id|upi\s*ref|rrn|reference\s*(?:no\.?|id)?)[:\s#\-]*([A-Za-z0-9]{6,24})/i);
-  const refId = refMatch ? refMatch[1] : (emailId || '');
+  const extractedRef = extractRefId(flat);
+  const refId = extractedRef || (emailId || '');
   const parsedDate = parseAlertDate(`${subject} ${flat}`, fallbackDate);
 
   // Match account: exact last4 first, then approved sender email!
@@ -11992,24 +12039,32 @@ function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sm
     notes.push(`Self-Transfer: ${selfCheck.note}`);
   }
 
-  // Strict dedup: exact UTR/refId first (only if real UTR, not fallback emailId)
-  if (!opts.skipDedup && refMatch && refId && (
-    state.pendingImports.some(p => p.refId && p.refId === refId) ||
-    state.cashflows.some(c => c.refId && c.refId === refId)
+  // Strict dedup: exact REAL UTR/RRN only (never English words like "erence" or fallback emailId!)
+  if (!opts.skipDedup && extractedRef && isRealRefId(extractedRef) && (
+    state.pendingImports.some(p => p.refId && isRealRefId(p.refId) && p.refId === extractedRef) ||
+    state.cashflows.some(c => c.refId && isRealRefId(c.refId) && c.refId === extractedRef)
   )) return null;
 
-  // Composite fingerprint ONLY when NO distinct UTR exists (avoids dropping real same-day same-amount TXs!)
-  if (!opts.skipDedup && !refMatch) {
+  // Composite fingerprint ONLY across different sources/senders (never drop 2 real same-day same-amount TXs from the same bank email!)
+  if (!opts.skipDedup && !extractedRef) {
+    const senderAddr = extractEmailAddress(senderEmail);
     const fp = `${parsedDate}|${type}|${amount}|${last4}|${merchant.toLowerCase()}`;
-    const isDupFp = state.pendingImports.some(p => p.parseStatus === 'parsed' && `${p.date}|${p.type}|${p.amount}|${p.last4}|${(p.merchant || '').toLowerCase()}` === fp)
-      || state.cashflows.some(c => `${c.date}|${c.type}|${c.amount}|${accountById(c.accountId)?.last4 || ''}|${(c.merchant || '').toLowerCase()}` === fp);
+    const isDupFp = state.pendingImports.some(p => {
+      if (p.parseStatus !== 'parsed') return false;
+      if (`${p.date}|${p.type}|${p.amount}|${p.last4}|${(p.merchant || '').toLowerCase()}` !== fp) return false;
+      if (emailId && p.emailId && p.emailId !== emailId && p.source === source && extractEmailAddress(p.senderEmail) === senderAddr) return false;
+      return true;
+    }) || state.cashflows.some(c => {
+      if (`${c.date}|${c.type}|${c.amount}|${accountById(c.accountId)?.last4 || ''}|${(c.merchant || '').toLowerCase()}` !== fp) return false;
+      return c.source !== source;
+    });
     if (isDupFp) return null;
   }
 
   const reasonRes = extractReasonSmart(clean, subject, channel, merchant, type, vpa);
   const category = inferCategoryFromText(`${subject} ${flat} ${merchant} ${reasonRes.reason}`, type);
-  const confidence = (matchedAcct && (refMatch || availableBalance != null || dirRes.strong)) ? 'high'
-    : ((matchedAcct || refMatch || dirRes.strong) ? 'medium' : 'low');
+  const confidence = (matchedAcct && (extractedRef || availableBalance != null || dirRes.strong)) ? 'high'
+    : ((matchedAcct || extractedRef || dirRes.strong) ? 'medium' : 'low');
 
   const pending = normalizePending({
     id: makeId('pend'),
@@ -12029,10 +12084,11 @@ function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sm
   return pending;
 }
 
-/* ---- 1-Tap Simple-English Auto-Sort on Already-Fetched Emails (also rescues false-ignored alerts!) ---- */
+/* ---- 1-Tap Simple-English Auto-Sort on Already-Fetched Emails (also rescues false-ignored alerts & repairs bad refIds!) ---- */
 function smartAutoSortPending() {
+  const repairedRefs = repairBadRefIds(false);
   const autoIgnoreNoise = localStorage.getItem(GMAIL_AUTO_IGNORE_KEY) !== '0';
-  let sortedTx = 0, autoIgnored = 0, rescued = 0, unparsed = 0, changed = 0;
+  let sortedTx = 0, autoIgnored = 0, rescued = 0, unparsed = 0, changed = repairedRefs;
   state.pendingImports.forEach(p => {
     const canRescue = p.status === 'ignored' && p.parseStatus === 'ignored_suggested' && p.ignoreReason !== 'Manually ignored';
     if (p.status !== 'pending' && !canRescue) return;
@@ -12040,18 +12096,20 @@ function smartAutoSortPending() {
       keepUnparsed: true, skipDedup: true, autoIgnoreNoise
     });
     if (!re) return;
-    const beforeSig = `${p.status}|${p.parseStatus}|${p.type}|${p.dest}|${p.accountId}|${p.amount}|${p.category}`;
+    const beforeSig = `${p.status}|${p.parseStatus}|${p.type}|${p.dest}|${p.accountId}|${p.amount}|${p.category}|${p.refId}|${p.merchant}`;
     p.type = re.type;
     p.dest = re.dest;
     p.parseStatus = re.parseStatus;
     p.confidence = re.confidence;
     if (re.date) p.date = re.date;
     if (re.amount > 0) p.amount = re.amount;
+    if (re.last4 && !p.last4) p.last4 = re.last4;
     if (re.accountId) p.accountId = re.accountId;
     if (re.toAccountId) p.toAccountId = re.toAccountId;
-    if (re.merchant && (!p.merchant || /^(review email|bank alert|bank debit|bank credit)$/i.test(p.merchant) || p.merchant === p.vpa)) p.merchant = re.merchant;
+    if (re.refId && (!p.refId || !isRealRefId(p.refId) || (p.refId === p.emailId && isRealRefId(re.refId)))) p.refId = re.refId;
+    if (re.merchant && (!p.merchant || /^(review email|bank alert|bank debit|bank credit)$/i.test(p.merchant) || p.merchant === p.vpa || /\s+(?:under|with|via|ref|reference)$/i.test(p.merchant))) p.merchant = re.merchant;
     if (re.category && (p.category === 'Other' || !p.category)) p.category = re.category;
-    if (re.reason && !p.reason) { p.reason = re.reason; p.reasonSource = re.reasonSource; }
+    if (re.reason && (!p.reason || /\s+(?:under|with|via|ref|reference)$/i.test(p.reason))) { p.reason = re.reason; p.reasonSource = re.reasonSource; }
     if (re.channel) p.channel = re.channel;
     if (re.vpa) p.vpa = re.vpa;
     if (re.availableBalance != null) p.availableBalance = re.availableBalance;
@@ -12067,12 +12125,12 @@ function smartAutoSortPending() {
     if (re.matchedRuleId) { p.matchedRuleId = re.matchedRuleId; p.matchedRuleName = re.matchedRuleName; }
     p.analysisNotes = re.analysisNotes;
     p.updatedAt = nowIso();
-    const afterSig = `${p.status}|${p.parseStatus}|${p.type}|${p.dest}|${p.accountId}|${p.amount}|${p.category}`;
+    const afterSig = `${p.status}|${p.parseStatus}|${p.type}|${p.dest}|${p.accountId}|${p.amount}|${p.category}|${p.refId}|${p.merchant}`;
     if (beforeSig !== afterSig) changed++;
   });
   save();
   renderAll();
-  toast(`🪄 Auto-Sorted: ${sortedTx} TX${rescued ? ` (${rescued} rescued!)` : ''} • ${autoIgnored} non-TX ignored • ${unparsed} unparsed`, 'ok');
+  toast(`🪄 Auto-Sorted: ${sortedTx} TX${rescued ? ` (${rescued} rescued!)` : ''}${repairedRefs ? ` • ${repairedRefs} ref fixed` : ''} • ${autoIgnored} non-TX ignored • ${unparsed} unparsed`, 'ok');
 }
 
 function importPastedSms() {
@@ -12160,8 +12218,9 @@ async function gmailFetch(url) {
 
 function decodeBase64UrlUtf8(b64u) {
   try {
-    const b64 = String(b64u || '').replace(/-/g, '+').replace(/_/g, '/');
-    const bin = atob(b64);
+    const raw = String(b64u || '').replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+    const pad = raw.length % 4 ? '='.repeat(4 - (raw.length % 4)) : '';
+    const bin = atob(raw + pad);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder('utf-8').decode(bytes);
@@ -12173,8 +12232,9 @@ function extractEmailBodyText(payload) {
   let plain = '', html = '';
   const walk = part => {
     if (!part) return;
-    if (part.mimeType === 'text/plain' && part.body?.data) plain += '\n' + decodeBase64UrlUtf8(part.body.data);
-    else if (part.mimeType === 'text/html' && part.body?.data) html += '\n' + decodeBase64UrlUtf8(part.body.data);
+    const mt = String(part.mimeType || '').toLowerCase();
+    if (mt === 'text/plain' && part.body?.data) plain += '\n' + decodeBase64UrlUtf8(part.body.data);
+    else if (mt === 'text/html' && part.body?.data) html += '\n' + decodeBase64UrlUtf8(part.body.data);
     if (Array.isArray(part.parts)) part.parts.forEach(walk);
   };
   walk(payload);
@@ -12349,8 +12409,9 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
   const summary = $('gmailFetchSummary');
   if (summary) summary.textContent = `🔄 Fetching ALL emails (${mode} • ${range.label})…`;
   try {
+    repairBadRefIds(false);
     const allMsgs = await listAllGmailMessages(q, summary);
-    let addedParsed = 0, addedUnparsed = 0, alreadyKnown = 0, mutedSkipped = 0, nonApprovedSkipped = 0;
+    let addedParsed = 0, addedUnparsed = 0, alreadyKnown = 0, dupSkipped = 0, mutedSkipped = 0, nonApprovedSkipped = 0;
     const monthStats = {};
 
     for (let i = 0; i < allMsgs.length; i++) {
@@ -12406,7 +12467,8 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
         }
       } else {
         if (approved) {
-          alreadyKnown++;
+          if (state.pendingImports.some(p => p.emailId && p.emailId === m.id)) alreadyKnown++;
+          else dupSkipped++;
         } else {
           nonApprovedSkipped++;
           monthStats[mk].ignored++;
@@ -12444,7 +12506,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
 
     const totalNew = addedParsed + addedUnparsed;
     if (summary) {
-      summary.innerHTML = `✅ Checked <b>${allMsgs.length}</b> email(s) (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> real TX • <b>${totalAutoIgnored}</b> auto-sorted Failed/OTP/Promo • <b>${addedUnparsed}</b> unparsed • ${alreadyKnown} already imported • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted.`;
+      summary.innerHTML = `✅ Checked <b>${allMsgs.length}</b> email(s) (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> real TX • <b>${totalAutoIgnored}</b> auto-sorted Failed/OTP/Promo • <b>${addedUnparsed}</b> unparsed • ${alreadyKnown} already imported${dupSkipped ? ` • ${dupSkipped} duplicate UTR` : ""} • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted.`;
     }
     if (totalNew > 0 || totalAutoIgnored > 0) {
       toast(`Sorted ${addedParsed} TX • ${totalAutoIgnored} Failed/OTP/Promo ignored • ${addedUnparsed} unparsed`, 'ok');
@@ -14376,6 +14438,7 @@ function tryAutoFetchGmailOnOpen() {
    Boot
    ========================================================= */
 load();
+repairBadRefIds(true);
 syncExistingPaidBillsToAccounts();
 checkRevisionAutoFetch();
 initTheme();
