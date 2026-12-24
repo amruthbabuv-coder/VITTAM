@@ -5691,6 +5691,10 @@ input[type="file"].field::file-selector-button:hover {
     </div>
     <div class="reasonSummaryBanner" id="reasonSummaryBanner"></div>
     <div class="analysisChipsRow" id="reasonAnalysisChips"></div>
+    <div id="reasonAiBanner" class="hidden" style="margin:0.35rem 0 0.4rem;padding:0.45rem 0.65rem;border-radius:0.65rem;background:var(--purple-soft, rgba(139,92,246,0.1));border:1px solid var(--purple-border, rgba(139,92,246,0.35));font-size:0.74rem;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
+      <span id="reasonAiSummaryText">✨ Ready to analyze with Gemini AI</span>
+      <button class="btn btnSecondary btnSm" id="reasonAiAnalyzeBtn" type="button" style="padding:0.24rem 0.55rem;font-size:0.7rem">🤖 Re-read with AI</button>
+    </div>
     <details class="emailEvidenceBox hidden" id="reasonEmailEvidence" open>
       <summary><span>📧 Original Email Evidence (verify every detail)</span><span aria-hidden="true">⌄</span></summary>
       <div class="emailEvidenceBody" id="reasonEmailEvidenceBody"></div>
@@ -5974,6 +5978,13 @@ input[type="file"].field::file-selector-button:hover {
             <input type="checkbox" id="gmailAutoIgnoreNoiseToggle" checked/>
             <span><b>Auto-sort Failed, OTP, Statement &amp; Promo mails to Ignored</b><small>Keeps them safely in Audit → Ignored so only real transactions appear in Needs Review.</small></span>
           </label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.15rem 0 0.25rem">
+            <label class="driveAutoRow" style="padding:0;flex:1">
+              <input type="checkbox" id="gmailAutoAiToggle" checked/>
+              <span><b>✨ Auto-read new emails with Gemini AI</b><small id="gmailAiQuickHint">Add your free Gemini API key in Settings to enable automatic AI reading.</small></span>
+            </label>
+            <button class="btn btnSecondary btnSm" id="openAiSettingsBtn" type="button" style="flex:0 0 auto">⚙️ AI Key</button>
+          </div>
           <div class="modalActions" style="margin-top:0.4rem">
             <button class="btn btnSecondary btnSm" id="gmailConnectBtn" type="button">🔐 Connect Gmail</button>
             <button class="btn btnPrimary btnSm" id="gmailFetchNowBtn" type="button">📥 Fetch Alerts</button>
@@ -6534,6 +6545,39 @@ input[type="file"].field::file-selector-button:hover {
       </details>
     </div>
 
+    <!-- Gemini AI Transaction Reader -->
+    <div class="settingsCard" id="geminiAiCard">
+      <div class="settingsCardHead">
+        <div class="settingsCardIcon">✨</div>
+        <div><div class="settingsCardTitle">Gemini AI Transaction Reader</div><div class="settingsCardDesc">Automatically reads bank emails in plain English (handles threads, footers, transfers &amp; categories).</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem;flex-wrap:wrap">
+        <span class="gmailStatusPill warn" id="geminiKeyStatus">Key not set</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem;font-weight:750;color:var(--blue)">Get free Gemini API key ↗</a>
+      </div>
+      <label class="fieldLabel" for="geminiApiKeyInput" style="margin-top:0.2rem">Gemini API Key <small>stored only on this device</small></label>
+      <input class="field" id="geminiApiKeyInput" type="password" placeholder="Paste your Google AI Studio API key" autocomplete="off" spellcheck="false"/>
+      <label class="fieldLabel" for="geminiModelSelect">Model</label>
+      <select class="field" id="geminiModelSelect" style="font-size:0.8rem">
+        <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Recommended — Fastest &amp; Free-Tier)</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Strongest Flash Reasoning)</option>
+        <option value="gemini-3.6-flash">gemini-3.6-flash (Stable Previous Flash)</option>
+        <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Lightweight Alternative)</option>
+      </select>
+      <label class="driveAutoRow" style="padding:0.4rem 0 0.25rem">
+        <input type="checkbox" id="geminiAutoToggle" checked/>
+        <span><b>Auto-analyze new bank emails on fetch</b><small>Falls back cleanly to built-in rules if offline or rate-limited — zero emails missed.</small></span>
+      </label>
+      <div class="modalActions three" style="margin-top:0.35rem">
+        <button class="btn btnSecondary btnSm" id="geminiClearKeyBtn" type="button">Clear</button>
+        <button class="btn btnSecondary btnSm" id="geminiTestKeyBtn" type="button">🔌 Test Key</button>
+        <button class="btn btnPrimary btnSm" id="geminiSaveKeyBtn" type="button">Save Key</button>
+      </div>
+      <div class="formHint" style="margin-top:0.45rem">
+        🔒 Your API key stays strictly in this browser's <code>localStorage</code> (never uploaded to GitHub or Drive backups). When enabled, alert email text is sent to Google's Gemini API to classify transactions.
+      </div>
+    </div>
+
     <!-- Backup & Restore -->
     <div class="settingsCard">
       <div class="settingsCardHead">
@@ -6642,7 +6686,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.8.0';
+const APP_VERSION = '17.0.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -6662,6 +6706,10 @@ const DRIVE_AUTO_SYNC_KEY = 'vittam_drive_auto_sync_v1';
 const DRIVE_CLOSE_SYNC_KEY = 'vittam_drive_close_sync_v1';
 const GMAIL_AUTO_FETCH_KEY = 'vittam_gmail_auto_fetch_v1';
 const GMAIL_AUTO_IGNORE_KEY = 'vittam_gmail_auto_ignore_noise_v1';
+const GEMINI_KEY_STORAGE = 'vittam_gemini_api_key_v1';
+const GEMINI_MODEL_STORAGE = 'vittam_gemini_model_v1';
+const GEMINI_AUTO_STORAGE = 'vittam_gemini_auto_v1';
+const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const DRIVE_DELETED_TX_KEY = 'vittam_deleted_transactions_v1';
 
 const DEVICE_ID = localStorage.getItem(DRIVE_DEVICE_KEY) ||
@@ -10498,6 +10546,9 @@ function normalizePending(p) {
     linkedBillKey: p.linkedBillKey ? String(p.linkedBillKey) : '',
     matchedRuleId: p.matchedRuleId ? String(p.matchedRuleId) : '',
     matchedRuleName: String(p.matchedRuleName || '').trim(),
+    aiAnalyzed: !!p.aiAnalyzed,
+    aiSummary: String(p.aiSummary || '').trim(),
+    aiModel: String(p.aiModel || '').trim(),
     analysisNotes: Array.isArray(p.analysisNotes) ? p.analysisNotes.map(String).slice(0, 12) : [],
     rawText: String(p.rawText || '').slice(0, 2400),
     createdAt: p.createdAt || stamp,
@@ -11131,6 +11182,16 @@ function openReasonModal(kind, id) {
     item.analysisNotes.slice(0, 4).forEach(n => chips.push(`<span class="chipTag">${esc(n)}</span>`));
   }
   if ($('reasonAnalysisChips')) $('reasonAnalysisChips').innerHTML = chips.join('');
+  const aiBanner = $('reasonAiBanner');
+  if (aiBanner) {
+    const canAi = kind === 'pending' && !!item.rawText;
+    aiBanner.classList.toggle('hidden', !canAi);
+    if ($('reasonAiSummaryText')) {
+      $('reasonAiSummaryText').textContent = item.aiAnalyzed && item.aiSummary
+        ? `✨ AI: ${item.aiSummary}`
+        : (getGeminiApiKey() ? '✨ Tap to let Gemini AI read & verify this email.' : '✨ Set your free Gemini API key in Settings to verify with AI.');
+    }
+  }
 
   // Populate Full Original Email Evidence Viewer with highlighted tokens
   const evBox = $('reasonEmailEvidence');
@@ -12417,8 +12478,334 @@ function importPastedSms() {
   if (state.pendingImports.length) openReasonModal('pending', state.pendingImports[0].id);
 }
 
+/* ---- Gemini AI Automatic Transaction Reader (Structured JSON, Batched, Device-Local Key) ---- */
+function getGeminiApiKey() {
+  return String(localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+}
+function getGeminiModel() {
+  return String(localStorage.getItem(GEMINI_MODEL_STORAGE) || GEMINI_DEFAULT_MODEL).trim() || GEMINI_DEFAULT_MODEL;
+}
+function isGeminiAutoEnabled() {
+  return !!getGeminiApiKey() && localStorage.getItem(GEMINI_AUTO_STORAGE) !== '0';
+}
+
+function updateGeminiUi() {
+  const key = getGeminiApiKey();
+  const model = getGeminiModel();
+  const auto = localStorage.getItem(GEMINI_AUTO_STORAGE) !== '0';
+  const pill = $('geminiKeyStatus');
+  if (pill) {
+    if (key) {
+      pill.textContent = auto ? `✓ Active (${model})` : `Saved — Auto paused`;
+      pill.className = 'gmailStatusPill ' + (auto ? 'ok' : 'warn');
+    } else {
+      pill.textContent = 'Key not set';
+      pill.className = 'gmailStatusPill warn';
+    }
+  }
+  const keyIn = $('geminiApiKeyInput');
+  if (keyIn && key && !keyIn.value) keyIn.value = key;
+  const modSel = $('geminiModelSelect');
+  if (modSel) modSel.value = model;
+  const autoTg = $('geminiAutoToggle');
+  if (autoTg) autoTg.checked = auto;
+  const gAutoTg = $('gmailAutoAiToggle');
+  if (gAutoTg) gAutoTg.checked = auto;
+  const gHint = $('gmailAiQuickHint');
+  if (gHint) {
+    gHint.textContent = key
+      ? (auto ? `Active (${model}) — new bank emails are automatically read & categorized.` : 'API key saved — turn toggle ON to analyze automatically.')
+      : 'Add your free Gemini API key in Settings to enable automatic AI reading.';
+  }
+}
+
+function buildGeminiSystemPrompt() {
+  const acctList = (state.accounts || []).map(a =>
+    `- id="${a.id}" | name="${a.name}" | type="${a.type}" | last4="${a.last4 || ''}" | upiIds="${a.upiIds || ''}" | holder="${a.holderName || ''}" | isSelf=${a.isSelfAccount !== false}`
+  ).join('\n') || '(no accounts added yet)';
+  const catNames = MGR_CATEGORIES.map(c => c.name).join(', ');
+  return `You are VITTAM's expert Indian bank & UPI alert analyzer. Read each bank email/SMS carefully and return strict JSON.
+
+USER'S OWN ACCOUNTS:
+${acctList}
+
+ALLOWED CATEGORIES (choose exact string):
+${catNames}
+
+STRICT RULES (follow every single one):
+1. REAL TX vs NOISE:
+   - Set isTransaction=true for completed debits, credits, UPI payments, card spends, ATM withdrawals, auto-debits, salary, refunds, reversals, cashback, interest, dividends.
+   - Set isTransaction=false for OTPs, login alerts, monthly statements/summaries, upcoming bill reminders/pre-debit notices, FAILED/DECLINED/unsuccessful transactions (where money was NOT debited), promos/offers, KYC notices.
+   - Put a short ignoreReason like "Failed / Declined", "OTP / Verification", "Promo / Offer", "Statement / Summary", "Reminder / Upcoming Due", or "Account / Info Notice" when isTransaction=false.
+2. NEVER GET FOOLED BY FOOTERS:
+   - Disclaimer text like "If this transaction failed or was declined, money will be refunded" or "Terms & Conditions" or "Privacy Policy" or "Download monthly statement" at the bottom of a SUCCESSFUL payment alert MUST be ignored.
+3. GREETINGS ARE NOT SELF-TRANSFERS:
+   - Emails often start with "Hey, Amruth", "Dear Amruth", "Hi Amruth". NEVER mark isSelfTransfer=true because of the greeting or the user's own email header.
+   - Mark isSelfTransfer=true ONLY when money genuinely moves between TWO DIFFERENT accounts owned by the user (explicit destination last4, counterparty own UPI ID, credit card bill payment, or counterparty is explicitly the user themself).
+   - If isSelfTransfer=false, selfTransferToAccountId MUST be "".
+   - If isSelfTransfer=true and multiple own accounts could be the target (ambiguous), leave selfTransferToAccountId="".
+4. THREADED / QUOTED EMAILS:
+   - If an email quotes an older email at the bottom, analyze ONLY the newest transaction alert at the top.
+5. EXACT AMOUNT & DATE:
+   - Extract the exact TRANSACTION amount (never Available Balance, Credit Limit, Reward Points, or "cashback up to").
+   - Date format: YYYY-MM-DD (prefer transaction date inside body, else emailDate).
+6. CLEAN MERCHANT & VPA:
+   - Extract the clean human merchant/counterparty name (e.g. "TRINITY SERVICE STATION", "Pavitra store" — strip trailing UPI VPA and words like "under", "via", "ref").
+   - Put UPI handle separately in "vpa".
+7. REF ID / UTR:
+   - Extract the real alphanumeric UTR/RRN/Transaction ID (must contain >= 4 digits, never words like "erence", dates like "20261213", or 1800 toll-free numbers). Otherwise "".
+8. DESTINATION ("dest"):
+   - Choose one of: "expense", "income", "transfer", "ledger", "bill", "renewal", "ignore".
+   - Use "transfer" when isSelfTransfer=true or moving into user's own investment/card/wallet account.
+   - Use "ignore" when isTransaction=false.
+   - Use "expense" for money paid/spent/debited to others; "income" for money received/credited/refunded/cashback.
+9. SUMMARY:
+   - Write 1 short plain-English sentence explaining your conclusion (e.g. "Paid ₹310 via UPI from Jupiter to TRINITY SERVICE STATION (fuel).").`;
+}
+
+async function callGeminiBatch(items, attempt = 0) {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) throw new Error('No Gemini API key configured');
+  const model = getGeminiModel();
+  const payloadItems = items.map(it => ({
+    id: String(it.id),
+    emailDate: it.emailDate || it.date || localDateStr(),
+    from: it.senderEmail || '',
+    subject: it.subject || '',
+    body: String(it.rawText || it.subject || '').slice(0, 3200)
+  }));
+
+  const schema = {
+    type: 'OBJECT',
+    properties: {
+      items: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            id: { type: 'STRING' },
+            isTransaction: { type: 'BOOLEAN' },
+            ignoreReason: { type: 'STRING' },
+            direction: { type: 'STRING', enum: ['expense', 'income', 'transfer'] },
+            dest: { type: 'STRING', enum: ['expense', 'income', 'transfer', 'ledger', 'bill', 'renewal', 'ignore'] },
+            amount: { type: 'NUMBER' },
+            date: { type: 'STRING' },
+            merchant: { type: 'STRING' },
+            vpa: { type: 'STRING' },
+            fromAccountId: { type: 'STRING' },
+            isSelfTransfer: { type: 'BOOLEAN' },
+            selfTransferToAccountId: { type: 'STRING' },
+            fromLast4: { type: 'STRING' },
+            refId: { type: 'STRING' },
+            availableBalance: { type: 'NUMBER', nullable: true },
+            channel: { type: 'STRING' },
+            category: { type: 'STRING' },
+            reason: { type: 'STRING' },
+            confidence: { type: 'STRING', enum: ['high', 'medium', 'low'] },
+            summary: { type: 'STRING' }
+          },
+          required: ['id', 'isTransaction', 'direction', 'dest', 'amount', 'date', 'merchant', 'isSelfTransfer', 'category', 'confidence', 'summary']
+        }
+      }
+    },
+    required: ['items']
+  };
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
+    },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: buildGeminiSystemPrompt() }] },
+      contents: [{
+        role: 'user',
+        parts: [{ text: 'Analyze these bank alerts and return one JSON entry per item (preserving the exact "id"):\n' + JSON.stringify(payloadItems) }]
+      }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+        maxOutputTokens: 4096
+      }
+    })
+  });
+
+  if (res.status === 429 && attempt < 1) {
+    await new Promise(r => setTimeout(r, 2500));
+    return callGeminiBatch(items, attempt + 1);
+  }
+  if (!res.ok) {
+    let msg = 'HTTP ' + res.status;
+    try { const j = await res.json(); msg = j.error?.message || msg; } catch {}
+    throw new Error(msg);
+  }
+  const data = await res.json();
+  const rawTxt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  const cleaned = rawTxt.replace(/^```json\s*/i, '').replace(/\s*```$/, '').trim();
+  const parsed = JSON.parse(cleaned);
+  const map = new Map();
+  (Array.isArray(parsed?.items) ? parsed.items : []).forEach(r => {
+    if (r && r.id) map.set(String(r.id), r);
+  });
+  return { map, model };
+}
+
+function applyGeminiResultToPending(p, ai, autoIgnoreNoise = true, modelName = '') {
+  if (!p || !ai) return false;
+  if (p.status === 'added' || p.matchedRuleId) return false;
+  if (p.status === 'ignored' && p.ignoreReason === 'Manually ignored') return false;
+
+  const validAcctIds = new Set((state.accounts || []).map(a => String(a.id)));
+  const normCat = MGR_CATEGORIES.find(c => c.name.toLowerCase() === String(ai.category || '').trim().toLowerCase())?.name || '';
+
+  if (ai.isTransaction === false) {
+    p.parseStatus = 'ignored_suggested';
+    p.dest = 'ignore';
+    p.ignoreReason = String(ai.ignoreReason || 'Non-transaction').trim();
+    p.status = autoIgnoreNoise ? 'ignored' : 'pending';
+    p.toAccountId = '';
+  } else {
+    p.parseStatus = (Number(ai.amount) > 0) ? 'parsed' : 'unparsed';
+    p.ignoreReason = '';
+    if (p.status === 'ignored') p.status = 'pending';
+    const isSelf = !!ai.isSelfTransfer || ai.direction === 'transfer' || ai.dest === 'transfer';
+    const dir = isSelf ? 'transfer' : (ai.direction === 'income' ? 'income' : 'expense');
+    p.type = dir;
+    p.dest = ['expense', 'income', 'transfer', 'ledger', 'bill', 'renewal'].includes(ai.dest) ? ai.dest : dir;
+    if (isSelf) {
+      p.toAccountId = (ai.selfTransferToAccountId && validAcctIds.has(String(ai.selfTransferToAccountId)) && !sameId(ai.selfTransferToAccountId, p.accountId))
+        ? String(ai.selfTransferToAccountId)
+        : '';
+    } else {
+      p.toAccountId = '';
+    }
+    if (Number.isFinite(Number(ai.amount)) && Number(ai.amount) > 0) p.amount = round2(ai.amount);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(ai.date || ''))) p.date = String(ai.date);
+    if (ai.merchant && String(ai.merchant).trim().length >= 2) p.merchant = String(ai.merchant).trim();
+    if (ai.vpa && String(ai.vpa).includes('@')) p.vpa = String(ai.vpa).trim().toLowerCase();
+    if (ai.fromLast4 && /^\d{4}$/.test(String(ai.fromLast4).trim())) p.last4 = String(ai.fromLast4).trim();
+    if (ai.fromAccountId && validAcctIds.has(String(ai.fromAccountId))) p.accountId = String(ai.fromAccountId);
+    if (p.toAccountId && sameId(p.toAccountId, p.accountId)) p.toAccountId = '';
+    if (ai.refId && isRealRefId(ai.refId)) p.refId = String(ai.refId).trim();
+    if (ai.availableBalance !== null && ai.availableBalance !== undefined && Number.isFinite(Number(ai.availableBalance)) && Number(ai.availableBalance) >= 0) {
+      p.availableBalance = round2(ai.availableBalance);
+    }
+    if (ai.channel && String(ai.channel).trim()) p.channel = String(ai.channel).trim();
+    p.category = normCat || inferCategoryFromText(`${p.subject || ''} ${p.merchant || ''} ${ai.reason || ''}`, dir);
+    if (ai.reason && String(ai.reason).trim()) { p.reason = String(ai.reason).trim(); p.reasonSource = 'Gemini AI'; }
+  }
+
+  p.confidence = ['high', 'medium', 'low'].includes(ai.confidence) ? ai.confidence : 'medium';
+  p.aiAnalyzed = true;
+  p.aiSummary = String(ai.summary || '').trim();
+  p.aiModel = modelName || getGeminiModel();
+  const baseNotes = (Array.isArray(p.analysisNotes) ? p.analysisNotes : []).filter(n => !/^✨ AI:/i.test(String(n || '')) && !/^Self-Transfer:/i.test(String(n || '')));
+  if (p.aiSummary) baseNotes.unshift(`✨ AI: ${p.aiSummary.slice(0, 120)}`);
+  p.analysisNotes = baseNotes.slice(0, 8);
+  p.updatedAt = nowIso();
+  return true;
+}
+
+async function analyzeItemsWithGemini(items, opts = {}) {
+  const targets = (items || []).filter(p => p && p.status !== 'added' && !p.matchedRuleId && !(p.status === 'ignored' && p.ignoreReason === 'Manually ignored'));
+  if (!targets.length) return { analyzed: 0, rescued: 0, ignored: 0, failed: 0, error: '' };
+  if (!getGeminiApiKey()) return { analyzed: 0, rescued: 0, ignored: 0, failed: 0, error: 'no_key' };
+
+  const autoIgnoreNoise = localStorage.getItem(GMAIL_AUTO_IGNORE_KEY) !== '0';
+  const statusEl = opts.statusEl || $('gmailFetchSummary');
+  const BATCH_SIZE = 6;
+  let analyzed = 0, rescued = 0, ignored = 0, failed = 0, lastErr = '';
+
+  for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+    const chunk = targets.slice(i, i + BATCH_SIZE);
+    if (statusEl) statusEl.textContent = `✨ Gemini AI reading email ${i + 1}–${Math.min(i + chunk.length, targets.length)} of ${targets.length}…`;
+    try {
+      const { map, model } = await callGeminiBatch(chunk);
+      chunk.forEach(p => {
+        const ai = map.get(String(p.id));
+        if (!ai) { failed++; return; }
+        const wasIgnored = p.status === 'ignored';
+        if (applyGeminiResultToPending(p, ai, autoIgnoreNoise, model)) {
+          analyzed++;
+          if (wasIgnored && p.status === 'pending') rescued++;
+          if (!wasIgnored && p.status === 'ignored') ignored++;
+        }
+      });
+    } catch (e) {
+      console.warn('Gemini batch error:', e);
+      lastErr = e.message || String(e);
+      failed += chunk.length;
+      if (/API_KEY_INVALID|401|403|not valid|permission/i.test(lastErr)) break;
+    }
+  }
+  return { analyzed, rescued, ignored, failed, error: lastErr };
+}
+
+async function runGeminiOnPendingQueue(forceAll = false) {
+  if (!getGeminiApiKey()) {
+    toast('Add your free Gemini API key in Settings first!', 'warn');
+    closeModal('importModal');
+    openModal('settingsModal');
+    setTimeout(() => $('geminiApiKeyInput')?.focus(), 80);
+    return;
+  }
+  const candidates = state.pendingImports.filter(p => {
+    if (p.status === 'added' || p.matchedRuleId) return false;
+    if (p.status === 'ignored' && p.ignoreReason === 'Manually ignored') return false;
+    if (!forceAll && p.aiAnalyzed) return false;
+    return p.status === 'pending' || (p.status === 'ignored' && p.parseStatus === 'ignored_suggested');
+  });
+  if (!candidates.length) {
+    toast('All pending emails are already analyzed by Gemini AI!', 'info');
+    return;
+  }
+  const btn = $('aiAnalyzeQueueBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '✨ Reading…'; }
+  toast(`✨ Gemini AI reading ${candidates.length} email(s)…`, 'info');
+  const res = await analyzeItemsWithGemini(candidates, { statusEl: $('gmailFetchSummary') });
+  if (btn) { btn.disabled = false; btn.textContent = '✨ AI Analyze'; }
+  save();
+  renderAll();
+  if (res.analyzed > 0) {
+    toast(`✨ AI read ${res.analyzed} mail(s)${res.rescued ? ` (${res.rescued} rescued!)` : ''}${res.ignored ? ` • ${res.ignored} non-TX ignored` : ''}`, 'ok');
+  } else if (res.error) {
+    toast('AI error: ' + res.error + ' (regex fallback kept safely)', 'err');
+  }
+}
+
+async function testGeminiApiKey() {
+  const keyIn = $('geminiApiKeyInput')?.value.trim() || getGeminiApiKey();
+  const model = $('geminiModelSelect')?.value || getGeminiModel();
+  if (!keyIn) { toast('Paste your Gemini API key first.', 'warn'); return; }
+  localStorage.setItem(GEMINI_KEY_STORAGE, keyIn);
+  localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+  const pill = $('geminiKeyStatus');
+  if (pill) { pill.textContent = 'Testing…'; pill.className = 'gmailStatusPill warn'; }
+  try {
+    const { map } = await callGeminiBatch([{
+      id: 'test1', emailDate: localDateStr(),
+      senderEmail: 'alerts@example.com',
+      subject: 'Payment alert',
+      rawText: 'Hey, User. You paid Rs. 100 to Tea Stall via UPI on ' + localDateStr() + '. Ref 123456789012.'
+    }]);
+    const r = map.get('test1');
+    if (r && r.isTransaction && r.amount === 100) {
+      updateGeminiUi();
+      toast(`✅ Gemini AI connected (${model})! Ready to read emails automatically.`, 'ok');
+    } else {
+      throw new Error('Unexpected JSON response');
+    }
+  } catch (e) {
+    if (pill) { pill.textContent = '✕ Test failed'; pill.className = 'gmailStatusPill warn'; }
+    toast('Gemini test failed: ' + e.message, 'err');
+  }
+}
+
 /* ---- Direct Gmail API (Read-only, Zero-Miss Engine) ---- */
 function updateGmailUi() {
+  if (typeof updateGeminiUi === 'function') updateGeminiUi();
   const pill = $('gmailConnStatus');
   if (!pill) return;
   if (!getGoogleClientId()) {
@@ -12717,6 +13104,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
     };
 
     let addedParsed = 0, addedUnparsed = 0, alreadyKnown = 0, dupSkipped = 0, mutedSkipped = 0, nonApprovedSkipped = 0;
+    const newlyQueued = [];
     const monthStats = {};
 
     for (let i = 0; i < queue.length; i++) {
@@ -12772,6 +13160,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
       if (parsed) {
         if (!state.importedEmailIds.includes(m.id)) state.importedEmailIds.push(m.id);
         state.pendingImports.unshift(parsed);
+        newlyQueued.push(parsed);
         if (parsed.parseStatus === 'parsed') {
           addedParsed++;
           monthStats[mk].parsed++;
@@ -12811,9 +13200,22 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
       };
     });
 
+    let aiSummaryNote = '';
+    if (newlyQueued.length > 0 && isGeminiAutoEnabled()) {
+      const aiRes = await analyzeItemsWithGemini(newlyQueued, { statusEl: summary });
+      if (aiRes.analyzed > 0) {
+        aiSummaryNote = ` • ✨ ${aiRes.analyzed} read by AI${aiRes.rescued ? ` (${aiRes.rescued} rescued)` : ''}`;
+        addedParsed = newlyQueued.filter(x => x.status === 'pending' && x.parseStatus === 'parsed').length;
+        addedUnparsed = newlyQueued.filter(x => x.status === 'pending' && x.parseStatus === 'unparsed').length;
+        totalAutoIgnored = newlyQueued.filter(x => x.parseStatus === 'ignored_suggested').length;
+      } else if (aiRes.error) {
+        aiSummaryNote = ` • ⚠ AI skipped (${esc(aiRes.error.slice(0, 48))})`;
+      }
+    }
+
     setAutoFetchStatus(
       addedParsed > 0
-        ? `✓ Checked ${range.label}: ${addedParsed} new TX, ${totalAutoIgnored} Failed/OTP/Promo ignored`
+        ? `✓ Checked ${range.label}: ${addedParsed} new TX, ${totalAutoIgnored} Failed/OTP/Promo ignored${aiSummaryNote ? ' • ✨ AI verified' : ''}`
         : `✓ Checked ${range.label}: ${queue.length} mails scanned, no new TX`,
       'ok'
     );
@@ -12823,7 +13225,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
 
     const totalNew = addedParsed + addedUnparsed;
     if (summary) {
-      summary.innerHTML = `✅ Checked <b>${queue.length}</b> email(s)${threadExpandedAdded ? ` (incl. <b>${threadExpandedAdded}</b> from threads)` : ''} (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> real TX • <b>${totalAutoIgnored}</b> auto-sorted Failed/OTP/Promo • <b>${addedUnparsed}</b> unparsed • ${alreadyKnown} already imported${dupSkipped ? ` • ${dupSkipped} duplicate UTR` : ""} • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted.`;
+      summary.innerHTML = `✅ Checked <b>${queue.length}</b> email(s)${threadExpandedAdded ? ` (incl. <b>${threadExpandedAdded}</b> from threads)` : ''} (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> real TX • <b>${totalAutoIgnored}</b> auto-sorted Failed/OTP/Promo • <b>${addedUnparsed}</b> unparsed • ${alreadyKnown} already imported${dupSkipped ? ` • ${dupSkipped} duplicate UTR` : ""} • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted${aiSummaryNote}.`;
     }
     if (totalNew > 0 || totalAutoIgnored > 0) {
       toast(`Sorted ${addedParsed} TX • ${totalAutoIgnored} Failed/OTP/Promo ignored • ${addedUnparsed} unparsed`, 'ok');
@@ -13116,6 +13518,7 @@ function renderHubReview(needReasonCf) {
       $('reviewBulkBar').innerHTML = `<div class="bulkBar">
         <span style="font-weight:700">⚡ Quick Actions: <b>${pillCounts.income}</b> received • <b>${pillCounts.expense}</b> sent • <b>${pillCounts.transfer}</b> transfer${noisePendingCnt ? ` • <b>${noisePendingCnt}</b> failed/non-TX` : ''}${autoIgnoredCnt && !totalPendingAny ? ` • <b>${autoIgnoredCnt}</b> ignored` : ''}</span>
         <div class="sectionActions" style="gap:0.32rem">
+          <button class="btn btnSecondary btnSm" type="button" id="aiAnalyzeQueueBtn">✨ AI Analyze</button>
           <button class="btn btnSecondary btnSm" type="button" id="smartAutoSortBtn">🪄 Auto-Sort &amp; Rescue</button>
           ${noisePendingCnt ? `<button class="btn btnDanger btnSm" type="button" id="bulkIgnoreNoiseBtn">🚫 Ignore Non-TX (${noisePendingCnt})</button>` : ''}
           ${readyPendingCnt ? `<button class="btn btnPrimary btnSm" type="button" id="bulkApproveReadyBtn">✅ Approve Ready (${readyPendingCnt})</button>` : ''}
@@ -13176,7 +13579,7 @@ function renderHubReview(needReasonCf) {
         <td><b>${esc(accountLabel(item.accountId))}</b>${isTr && item.toAccountId ? `<span class="reviewSender">→ ${esc(accountLabel(item.toAccountId))}</span>` : ''}${senderLine}</td>
         <td><b>${esc(item.merchant || item.subject || '—')}</b>${item.vpa ? `<span class="reviewSender">${esc(item.vpa)}</span>` : (item.refId ? `<span class="reviewSender">Ref: ${esc(item.refId)}</span>` : '')}</td>
         <td style="text-align:right;font-weight:900;white-space:nowrap" class="tabular ${amtCls}">${amtText}${item.availableBalance != null ? `<span class="reviewSender" style="max-width:none">Bal ${ruExact(item.availableBalance)}</span>` : ''}</td>
-        <td><span class="chipTag">${catMeta(item.category).icon} ${esc(item.category || 'Other')}</span>${item.matchedRuleName ? ` <span class="chipTag purple">🧠</span>` : ''}<span class="reviewSender" style="max-width:13rem;color:var(--ink-2)">${item.reason ? esc(item.reason) : 'No reason yet'}</span></td>
+        <td><span class="chipTag">${catMeta(item.category).icon} ${esc(item.category || 'Other')}</span>${item.aiAnalyzed ? ` <span class="chipTag purple" title="${esc(item.aiSummary || 'Read by Gemini AI')}">✨ AI</span>` : ''}${item.matchedRuleName ? ` <span class="chipTag purple">🧠</span>` : ''}<span class="reviewSender" style="max-width:13rem;color:var(--ink-2)">${item.reason ? esc(item.reason) : 'No reason yet'}</span></td>
         <td>${statusBadge}</td>
         <td style="text-align:right;white-space:nowrap">
           <div style="display:inline-flex;gap:0.25rem;align-items:center">
@@ -14179,6 +14582,10 @@ function wireManagerEvents() {
   $('reviewDirFilter')?.addEventListener('change', e => { ui.reviewDir = e.target.value; renderIntelHub(); });
   $('reviewDestFilter')?.addEventListener('change', e => { ui.reviewDest = e.target.value; renderIntelHub(); });
   $('reviewBulkBar')?.addEventListener('click', e => {
+    if (e.target.closest('#aiAnalyzeQueueBtn')) {
+      runGeminiOnPendingQueue(false);
+      return;
+    }
     if (e.target.closest('#smartAutoSortBtn')) {
       smartAutoSortPending();
       return;
@@ -14370,6 +14777,60 @@ function wireManagerEvents() {
   });
   $('reasonRuleField')?.addEventListener('change', refreshReasonRuleMatchCount);
   $('reasonRulePattern')?.addEventListener('input', refreshReasonRuleMatchCount);
+  $('reasonAiAnalyzeBtn')?.addEventListener('click', async () => {
+    if (!ui.reasonTarget || ui.reasonTarget.kind !== 'pending') return;
+    const item = state.pendingImports.find(x => sameId(x.id, ui.reasonTarget.id));
+    if (!item) return;
+    if (!getGeminiApiKey()) {
+      toast('Add your free Gemini API key in Settings first!', 'warn');
+      openModal('settingsModal');
+      setTimeout(() => $('geminiApiKeyInput')?.focus(), 80);
+      return;
+    }
+    const btn = $('reasonAiAnalyzeBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '✨ Reading…'; }
+    const res = await analyzeItemsWithGemini([item], { statusEl: null });
+    if (btn) { btn.disabled = false; btn.textContent = '🤖 Re-read with AI'; }
+    if (res.analyzed > 0) {
+      save();
+      openReasonModal('pending', item.id);
+      toast('✨ Gemini AI updated this transaction!', 'ok');
+    } else {
+      toast('AI error: ' + (res.error || 'no result'), 'err');
+    }
+  });
+  $('geminiSaveKeyBtn')?.addEventListener('click', () => {
+    const k = $('geminiApiKeyInput')?.value.trim() || '';
+    const m = $('geminiModelSelect')?.value || GEMINI_DEFAULT_MODEL;
+    if (!k) { toast('Paste a valid Gemini API key first.', 'err'); return; }
+    localStorage.setItem(GEMINI_KEY_STORAGE, k);
+    localStorage.setItem(GEMINI_MODEL_STORAGE, m);
+    localStorage.setItem(GEMINI_AUTO_STORAGE, $('geminiAutoToggle')?.checked ? '1' : '0');
+    updateGeminiUi();
+    toast(`✨ Gemini AI saved (${m})`, 'ok');
+  });
+  $('geminiClearKeyBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(GEMINI_KEY_STORAGE);
+    if ($('geminiApiKeyInput')) $('geminiApiKeyInput').value = '';
+    updateGeminiUi();
+    toast('Gemini API key removed from this device.', 'info');
+  });
+  $('geminiTestKeyBtn')?.addEventListener('click', testGeminiApiKey);
+  $('geminiAutoToggle')?.addEventListener('change', e => {
+    localStorage.setItem(GEMINI_AUTO_STORAGE, e.target.checked ? '1' : '0');
+    updateGeminiUi();
+    toast(e.target.checked ? 'Auto AI reading ON' : 'Auto AI reading paused', 'info');
+  });
+  $('gmailAutoAiToggle')?.addEventListener('change', e => {
+    localStorage.setItem(GEMINI_AUTO_STORAGE, e.target.checked ? '1' : '0');
+    updateGeminiUi();
+    toast(e.target.checked ? 'Auto AI reading ON' : 'Auto AI reading paused', 'info');
+  });
+  $('openAiSettingsBtn')?.addEventListener('click', () => {
+    openModal('settingsModal');
+    setTimeout(() => $('geminiAiCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  });
+  updateGeminiUi();
   $('reasonSaveBtn').addEventListener('click', saveReasonModal);
   $('reasonSkipBtn').addEventListener('click', () => { closeModal('reasonModal'); toast('Saved in Mail Review queue', 'info'); });
   $('reasonDiscardBtn').addEventListener('click', discardReasonTarget);
