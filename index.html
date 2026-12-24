@@ -4105,12 +4105,47 @@ input[type="file"].field::file-selector-button:hover {
 .catBreakRow b { font-variant-numeric: tabular-nums; font-weight: 800; }
 .catBreakRow small { color: var(--muted); margin-left: 0.3rem; font-weight: 600; }
 
-/* Reason Prompt Category Chips */
+/* Reason Prompt & Cashflow Grouped Category Chips */
 .catChipGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr));
-  gap: 0.38rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
   margin-top: 0.35rem;
+}
+.catGroupBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.catGroupTitle {
+  font-size: 0.65rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.catGroupItems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  gap: 0.34rem;
+}
+.catMoreToggle {
+  align-self: flex-start;
+  border: 1px dashed var(--line);
+  background: var(--surface-2);
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 0.24rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.catMoreToggle:hover {
+  border-color: var(--blue-border);
+  background: var(--blue-soft);
 }
 
 .catChip {
@@ -4948,7 +4983,7 @@ input[type="file"].field::file-selector-button:hover {
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(5.2rem + env(safe-area-inset-bottom));
-  z-index: 400;
+  z-index: 950;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -6607,7 +6642,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.5.0';
+const APP_VERSION = '16.6.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -6921,16 +6956,26 @@ function resolveConfirm(val) {
 /* =========================================================
    Modal Manager (Backdrop + Escape support for ALL modals)
    ========================================================= */
+let openModalStack = [];
+let modalZCounter = 210;
+
 function openModal(id) {
   const el = $(id);
   if (!el) return;
+  openModalStack = openModalStack.filter(x => x !== id);
+  openModalStack.push(id);
+  el.style.zIndex = String(id === 'confirmModal' ? Math.max(900, ++modalZCounter) : ++modalZCounter);
   el.classList.add('open');
+  el.scrollTop = 0;
 }
 
 function closeModal(id) {
   const el = $(id);
   if (!el) return;
   el.classList.remove('open');
+  el.style.zIndex = '';
+  openModalStack = openModalStack.filter(x => x !== id);
+  if (!openModalStack.length) modalZCounter = 210;
   if (id === 'txModal') ui.editingTxId = null;
   if (id === 'utilityModal') ui.editingUtilityId = null;
   if (id === 'renewalModal') ui.editingRenewalId = null;
@@ -6940,13 +6985,24 @@ function closeModal(id) {
   if (id === 'renewDateModal') ui.renewDateTargetId = null;
   if (id === 'accountModal') ui.editingAcctId = null;
   if (id === 'cashflowModal') ui.editingCfId = null;
-  if (id === 'reasonModal') ui.reasonTarget = null;
+  if (id === 'reasonModal') {
+    ui.reasonTarget = null;
+    if (ui.returnToHubAfterReason) {
+      const targetTab = ui.returnToHubTab || 'review';
+      ui.returnToHubAfterReason = false;
+      ui.returnToHubTab = '';
+      setTimeout(() => {
+        if ($('confirmModal')?.classList.contains('open')) return;
+        if (typeof openMailAccountsMenu === 'function') openMailAccountsMenu(targetTab);
+      }, 0);
+    }
+  }
 }
 
 function closeTopModal() {
   const open = [...document.querySelectorAll('.modal.open')];
   if (!open.length) return false;
-  const top = open[open.length - 1];
+  const top = open.sort((a, b) => (Number(a.style.zIndex) || 200) - (Number(b.style.zIndex) || 200))[open.length - 1];
   if (top.id === 'confirmModal') {
     resolveConfirm(false);
     return true;
@@ -10273,28 +10329,63 @@ function wireEvents() {
 /* =========================================================
    MONEY MANAGER: Accounts, Cashflows, Graphs, Gmail & SMS
    ========================================================= */
+const MGR_CAT_GROUPS = [
+  { key: 'expense', label: 'Expenses', icon: '💸' },
+  { key: 'income', label: 'Income', icon: '💰' },
+  { key: 'invest', label: 'Investments & Savings', icon: '📈' },
+  { key: 'transfer', label: 'Transfers', icon: '⇄' },
+  { key: 'lending', label: 'Lending & Borrowing', icon: '🤝' },
+  { key: 'other', label: 'Adjustments & Other', icon: '⚖️' }
+];
+
 const MGR_CATEGORIES = [
-  { name: 'Food', icon: '🍔', color: '#f97316' },
-  { name: 'Groceries', icon: '🛒', color: '#22c55e' },
-  { name: 'Fuel', icon: '⛽', color: '#eab308' },
-  { name: 'Travel', icon: '🚗', color: '#06b6d4' },
-  { name: 'Rent', icon: '🏠', color: '#6366f1' },
-  { name: 'Shopping', icon: '🛍️', color: '#ec4899' },
-  { name: 'Bills', icon: '💡', color: '#3b82f6' },
-  { name: 'Health', icon: '💊', color: '#ef4444' },
-  { name: 'Fun', icon: '🎬', color: '#a855f7' },
-  { name: 'Education', icon: '📚', color: '#0ea5e9' },
-  { name: 'Family', icon: '💸', color: '#f43f5e' },
-  { name: 'Salary', icon: '💼', color: '#10b981' },
-  { name: 'Bonus', icon: '🎁', color: '#14b8a6' },
-  { name: 'Invest', icon: '📈', color: '#8b5cf6' },
-  { name: 'Transfer', icon: '🔄', color: '#64748b' },
-  { name: 'Lent', icon: '🤝', color: '#e11d48' },
-  { name: 'Borrowed', icon: '🤲', color: '#059669' },
-  { name: 'Returned', icon: '↩️', color: '#0284c7' },
-  { name: 'Repaid', icon: '💸', color: '#7c3aed' },
-  { name: 'Adjustment', icon: '⚖️', color: '#f59e0b' },
-  { name: 'Other', icon: '📦', color: '#94a3b8' }
+  // Expenses
+  { name: 'Food', icon: '🍔', color: '#f97316', group: 'expense' },
+  { name: 'Groceries', icon: '🛒', color: '#22c55e', group: 'expense' },
+  { name: 'Fuel', icon: '⛽', color: '#eab308', group: 'expense' },
+  { name: 'Travel', icon: '🚗', color: '#06b6d4', group: 'expense' },
+  { name: 'Bills', icon: '💡', color: '#3b82f6', group: 'expense' },
+  { name: 'Rent', icon: '🏠', color: '#6366f1', group: 'expense' },
+  { name: 'Shopping', icon: '🛍️', color: '#ec4899', group: 'expense' },
+  { name: 'Health', icon: '💊', color: '#ef4444', group: 'expense' },
+  { name: 'Personal Care', icon: '💈', color: '#f472b6', group: 'expense' },
+  { name: 'Subscriptions', icon: '📱', color: '#818cf8', group: 'expense' },
+  { name: 'EMI & Loan', icon: '🏦', color: '#dc2626', group: 'expense' },
+  { name: 'Insurance', icon: '🛡️', color: '#0284c7', group: 'expense' },
+  { name: 'Taxes & Fees', icon: '🧾', color: '#475569', group: 'expense' },
+  { name: 'Family', icon: '👨‍👩‍👧', color: '#f43f5e', group: 'expense' },
+  { name: 'Education', icon: '📚', color: '#0ea5e9', group: 'expense' },
+  { name: 'Fun', icon: '🎬', color: '#a855f7', group: 'expense' },
+  { name: 'Charity', icon: '🙏', color: '#d97706', group: 'expense' },
+  { name: 'Home & Repair', icon: '🔧', color: '#64748b', group: 'expense' },
+  // Income
+  { name: 'Salary', icon: '💼', color: '#10b981', group: 'income' },
+  { name: 'Freelance', icon: '💻', color: '#059669', group: 'income' },
+  { name: 'Bonus', icon: '🎁', color: '#14b8a6', group: 'income' },
+  { name: 'Refund', icon: '🔙', color: '#0ea5e9', group: 'income' },
+  { name: 'Cashback', icon: '✨', color: '#84cc16', group: 'income' },
+  { name: 'Interest', icon: '🪙', color: '#eab308', group: 'income' },
+  { name: 'Dividend', icon: '📊', color: '#10b981', group: 'income' },
+  { name: 'Rental Income', icon: '🔑', color: '#0d9488', group: 'income' },
+  // Investments & Savings
+  { name: 'Invest', icon: '📈', color: '#8b5cf6', group: 'invest' },
+  { name: 'Mutual Fund', icon: '🌱', color: '#7c3aed', group: 'invest' },
+  { name: 'FD / RD', icon: '🔒', color: '#6d28d9', group: 'invest' },
+  { name: 'Gold', icon: '🥇', color: '#d97706', group: 'invest' },
+  { name: 'PPF / NPS', icon: '🏛️', color: '#4f46e5', group: 'invest' },
+  // Transfers
+  { name: 'Transfer', icon: '🔄', color: '#64748b', group: 'transfer' },
+  { name: 'Card Bill', icon: '💳', color: '#334155', group: 'transfer' },
+  { name: 'ATM Cash', icon: '🏧', color: '#475569', group: 'transfer' },
+  { name: 'Wallet Top-up', icon: '📲', color: '#0891b2', group: 'transfer' },
+  // Lending & Borrowing
+  { name: 'Lent', icon: '🤝', color: '#e11d48', group: 'lending' },
+  { name: 'Borrowed', icon: '🤲', color: '#059669', group: 'lending' },
+  { name: 'Returned', icon: '↩️', color: '#0284c7', group: 'lending' },
+  { name: 'Repaid', icon: '💵', color: '#7c3aed', group: 'lending' },
+  // Adjustments & Other
+  { name: 'Adjustment', icon: '⚖️', color: '#f59e0b', group: 'other' },
+  { name: 'Other', icon: '📦', color: '#94a3b8', group: 'other' }
 ];
 
 const ACCT_TYPE_META = {
@@ -10623,18 +10714,59 @@ function populateAccountSelect(el, includeEmpty = true, selectedId = '') {
   }
 }
 
-function renderCatChips(containerId, selectedName, onPick) {
+const catGroupExpandState = {};
+
+function getCategoryGroupOrder(mode = 'all') {
+  if (mode === 'income') return ['income', 'lending', 'invest', 'other'];
+  if (mode === 'transfer') return ['transfer', 'invest', 'other'];
+  if (mode === 'ledger') return ['lending', 'other'];
+  if (mode === 'bill' || mode === 'renewal') return ['expense', 'other'];
+  if (mode === 'expense') return ['expense', 'invest', 'lending', 'other'];
+  return MGR_CAT_GROUPS.map(g => g.key);
+}
+
+function renderCatChips(containerId, selectedName, onPick, mode = 'all') {
   const box = $(containerId);
   if (!box) return;
-  box.innerHTML = MGR_CATEGORIES.map(c =>
-    `<button type="button" class="catChip${c.name === selectedName ? ' selected' : ''}" data-cat="${esc(c.name)}"><span>${c.icon}</span>${esc(c.name)}</button>`
-  ).join('');
+  const expandKey = `${containerId}|${mode}`;
+  const showAll = !!catGroupExpandState[expandKey];
+  const selMeta = catMeta(selectedName);
+  const primaryKeys = getCategoryGroupOrder(mode);
+  const groupKeys = showAll
+    ? [...new Set([...primaryKeys, ...MGR_CAT_GROUPS.map(g => g.key)])]
+    : [...new Set([...primaryKeys, selMeta?.group || 'other'])];
+
+  const blocks = groupKeys.map(gk => {
+    const gInfo = MGR_CAT_GROUPS.find(g => g.key === gk);
+    const items = MGR_CATEGORIES.filter(c => c.group === gk);
+    if (!gInfo || !items.length) return '';
+    return `<div class="catGroupBlock">
+      <div class="catGroupTitle"><span>${gInfo.icon}</span>${esc(gInfo.label)}</div>
+      <div class="catGroupItems">${items.map(c =>
+        `<button type="button" class="catChip${c.name === selectedName ? ' selected' : ''}" data-cat="${esc(c.name)}"><span>${c.icon}</span>${esc(c.name)}</button>`
+      ).join('')}</div>
+    </div>`;
+  }).filter(Boolean);
+
+  const hasHidden = groupKeys.length < MGR_CAT_GROUPS.length;
+  const toggleBtn = (mode !== 'all' && (hasHidden || showAll))
+    ? `<button type="button" class="catMoreToggle" data-cat-toggle="1">${showAll ? '▴ Show relevant only' : '▾ Show all categories (41)'}</button>`
+    : '';
+
+  box.innerHTML = blocks.join('') + toggleBtn;
   box.querySelectorAll('[data-cat]').forEach(btn => {
     btn.onclick = () => {
       box.querySelectorAll('.catChip').forEach(b => b.classList.toggle('selected', b === btn));
       onPick(btn.dataset.cat);
     };
   });
+  const tBtn = box.querySelector('[data-cat-toggle]');
+  if (tBtn) {
+    tBtn.onclick = () => {
+      catGroupExpandState[expandKey] = !showAll;
+      renderCatChips(containerId, selectedName, onPick, mode);
+    };
+  }
 }
 
 /* ---- Accounts CRUD ---- */
@@ -10727,12 +10859,14 @@ function setCfType(type) {
   $('cfToAccountWrap').classList.toggle('hidden', type !== 'transfer');
   $('cfMerchantWrap').classList.toggle('hidden', type === 'transfer');
   $('cfAccountLabel').textContent = type === 'transfer' ? 'From Account / Wallet' : 'Account / Wallet';
-  if (type === 'income' && !['Salary', 'Bonus', 'Invest', 'Other'].includes(ui.cfCategory)) ui.cfCategory = 'Salary';
-  if (type === 'transfer') ui.cfCategory = 'Transfer';
+  const curGroup = catMeta(ui.cfCategory).group;
+  if (type === 'income' && !['income', 'invest', 'lending', 'other'].includes(curGroup)) ui.cfCategory = 'Salary';
+  if (type === 'expense' && ['income', 'transfer'].includes(curGroup)) ui.cfCategory = 'Food';
+  if (type === 'transfer' && !['transfer', 'invest'].includes(curGroup)) ui.cfCategory = 'Transfer';
   renderCatChips('cfCategoryChips', ui.cfCategory, cat => {
     ui.cfCategory = cat;
     updateCfInvestTip();
-  });
+  }, type);
   updateCfInvestTip();
 }
 
@@ -10920,14 +11054,17 @@ function setReasonDest(dest) {
   $('reasonCatAndNoteWrap')?.classList.toggle('hidden', isIgnore);
   $('reasonAccountsWrap')?.classList.toggle('hidden', isIgnore);
 
-  if (isTransfer && reasonSelectedCat !== 'Invest') reasonSelectedCat = 'Transfer';
-  else if (ui.reasonDest === 'income' && ['Food', 'Groceries', 'Fuel', 'Bills', 'Shopping', 'Transfer'].includes(reasonSelectedCat)) reasonSelectedCat = 'Other';
-  else if (isBill) reasonSelectedCat = 'Bills';
-  else if (isLedger && !['Lent', 'Borrowed', 'Returned', 'Repaid'].includes(reasonSelectedCat)) {
+  const rGroup = catMeta(reasonSelectedCat).group;
+  if (isTransfer && !['transfer', 'invest'].includes(rGroup)) reasonSelectedCat = 'Transfer';
+  else if (ui.reasonDest === 'income' && ['expense', 'transfer'].includes(rGroup)) reasonSelectedCat = 'Other';
+  else if (ui.reasonDest === 'expense' && ['income', 'transfer'].includes(rGroup)) reasonSelectedCat = 'Other';
+  else if (isBill && !['Bills', 'Rent', 'Subscriptions', 'Insurance', 'EMI & Loan'].includes(reasonSelectedCat)) reasonSelectedCat = 'Bills';
+  else if (isRenewal && !['Insurance', 'Subscriptions', 'Bills', 'Taxes & Fees'].includes(reasonSelectedCat)) reasonSelectedCat = 'Subscriptions';
+  else if (isLedger && rGroup !== 'lending') {
     const lt = $('reasonLedgerType')?.value || 'out';
     reasonSelectedCat = lt === 'in' ? 'Borrowed' : lt === 'returnin' ? 'Returned' : lt === 'returnout' ? 'Repaid' : 'Lent';
   }
-  renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; });
+  renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; }, ui.reasonDest);
   $('reasonSaveBtn').textContent = isIgnore ? 'Mark Ignored' : 'Save & Route';
   refreshReasonRuleMatchCount();
 }
@@ -11069,8 +11206,13 @@ function openReasonModal(kind, id) {
   }
   setReasonDest(initDest);
   $('reasonDiscardBtn').textContent = kind === 'pending' ? 'Ignore' : 'Delete';
+  if ($('importModal')?.classList.contains('open')) {
+    ui.returnToHubAfterReason = true;
+    ui.returnToHubTab = ui.hubTab || 'review';
+    closeModal('importModal');
+  }
   openModal('reasonModal');
-  setTimeout(() => (item.amount > 0 ? $('reasonText') : $('reasonAmount')).focus(), 60);
+  setTimeout(() => (item.amount > 0 ? $('reasonText') : $('reasonAmount')).focus(), 80);
 }
 
 function unlinkPendingSideEffects(p) {
@@ -11533,22 +11675,51 @@ function decodeHtmlEntities(str) {
 
 function inferCategoryFromText(text, type) {
   const s = String(text || '').toLowerCase();
-  if (type === 'transfer') return /zerodha|groww|sip|mutual fund|mf|ppf|nps|upstox|kuvera|coin|angel/.test(s) ? 'Invest' : 'Transfer';
+  if (type === 'transfer') {
+    if (/credit\s*card\s*(?:bill|payment)|cc\s*bill|cred\b/.test(s)) return 'Card Bill';
+    if (/\batm\b|cash\s+withdrawal/.test(s)) return 'ATM Cash';
+    if (/fastag|paytm\s+wallet|amazon\s+pay\s+(?:add|load)|wallet\s+top/.test(s)) return 'Wallet Top-up';
+    if (/sip|mutual\s*fund|\bmf\b|elss|kuvera|coin/.test(s)) return 'Mutual Fund';
+    if (/\bppf\b|\bnps\b|\bepf\b|provident/.test(s)) return 'PPF / NPS';
+    if (/fixed\s*deposit|recurring\s*deposit|\bfd\b|\brd\b/.test(s)) return 'FD / RD';
+    if (/\bgold\b|\bsgb\b|sovereign\s*gold/.test(s)) return 'Gold';
+    if (/zerodha|groww|upstox|angel|equity|stock/.test(s)) return 'Invest';
+    return 'Transfer';
+  }
   if (type === 'income') {
     if (/salary|payroll|stipend|wages/.test(s)) return 'Salary';
-    if (/bonus|cashback|reward|dividend|interest|refund|reversal/.test(s)) return 'Bonus';
+    if (/freelance|consulting|invoice|client/.test(s)) return 'Freelance';
+    if (/refund|reversal|reimburse|chargeback/.test(s)) return 'Refund';
+    if (/cashback|reward/.test(s)) return 'Cashback';
+    if (/dividend|payout/.test(s)) return 'Dividend';
+    if (/interest\s*(?:credited|paid|pd)|\bint\.?\s*pd\b/.test(s)) return 'Interest';
+    if (/rent(?:al)?\s*(?:received|income)|tenant/.test(s)) return 'Rental Income';
+    if (/bonus|incentive|gift/.test(s)) return 'Bonus';
     return 'Other';
   }
+  if (/sip|mutual\s*fund|\bmf\b|elss|kuvera|coin/.test(s)) return 'Mutual Fund';
+  if (/\bppf\b|\bnps\b|\bepf\b|provident/.test(s)) return 'PPF / NPS';
+  if (/fixed\s*deposit|recurring\s*deposit|\bfd\b|\brd\b/.test(s)) return 'FD / RD';
+  if (/\bgold\b|\bsgb\b|sovereign\s*gold/.test(s)) return 'Gold';
+  if (/zerodha|groww|upstox|angel|stock|equity/.test(s)) return 'Invest';
+  if (/\batm\b|cash\s+withdrawal/.test(s)) return 'ATM Cash';
+  if (/insurance|\blic\b|policy|mediclaim|premium/.test(s)) return 'Insurance';
+  if (/\bemi\b|loan|bajaj\s*finserv|installment/.test(s)) return 'EMI & Loan';
+  if (/income\s*tax|\bgst\b|challan|service\s*charge|bank\s*charge|annual\s*fee|penalty|late\s*fee/.test(s)) return 'Taxes & Fees';
+  if (/netflix|spotify|prime\s*video|hotstar|youtube\s*premium|apple\.com|google\s*one|icloud|chatgpt|subscription/.test(s)) return 'Subscriptions';
   if (/swiggy|zomato|mcdonald|dominos|kfc|cafe|restaurant|food|blinkit|instamart|tea|coffee|bakery|biryani|dine/.test(s)) return 'Food';
   if (/zepto|bigbasket|dmart|grocer|supermarket|reliance fresh|milk|dairy|nature.?s basket|more retail/.test(s)) return 'Groceries';
-  if (/petrol|diesel|fuel|hpcl|iocl|bpcl|shell|pump|indian oil|bharat petroleum|cng/.test(s)) return 'Fuel';
+  if (/petrol|diesel|fuel|hpcl|iocl|bpcl|shell|pump|indian oil|bharat petroleum|cng|service station/.test(s)) return 'Fuel';
   if (/uber|ola|rapido|metro|irctc|redbus|indigo|air india|flight|toll|fastag|makemytrip|goibibo|train|bus|cab/.test(s)) return 'Travel';
-  if (/amazon|flipkart|myntra|ajio|nykaa|meesho|mall|store|croma|reliance digital|decathlon|ikea/.test(s)) return 'Shopping';
-  if (/bescom|kseb|tneb|msedcl|electric|water|gas|jio|airtel|vodafone|bsnl|broadband|wifi|recharge|bill|dth|netflix|spotify|prime|hotstar|youtube|apple|google one|iclou/.test(s)) return 'Bills';
-  if (/hospital|clinic|pharmacy|apollo|medplus|1mg|pharmeasy|doctor|medicine|lab|diagnost|health|insurance/.test(s)) return 'Health';
+  if (/salon|haircut|spa|\bgym\b|cult\.?fit|fitness|grooming|barber/.test(s)) return 'Personal Care';
+  if (/hospital|clinic|pharmacy|apollo|medplus|1mg|pharmeasy|doctor|medicine|lab|diagnost|health/.test(s)) return 'Health';
+  if (/plumber|electrician|urban\s*company|repair|carpenter|furniture|ikea|hardware|appliance/.test(s)) return 'Home & Repair';
   if (/rent|landlord|society|maintenance|nobroker|broker/.test(s)) return 'Rent';
+  if (/bescom|kseb|tneb|msedcl|electric|water|gas|jio|airtel|vodafone|bsnl|broadband|wifi|recharge|bill|dth/.test(s)) return 'Bills';
+  if (/amazon|flipkart|myntra|ajio|nykaa|meesho|mall|store|croma|reliance digital|decathlon/.test(s)) return 'Shopping';
+  if (/donat|temple|church|mosque|charity|\bngo\b|ketto/.test(s)) return 'Charity';
+  if (/mom|dad|mother|father|wife|husband|brother|sister|parents|family/.test(s)) return 'Family';
   if (/movie|bookmyshow|pvr|inox|game|playstation|steam|concert/.test(s)) return 'Fun';
-  if (/zerodha|groww|sip|mutual fund|ppf|nps|stock|equity|coin|kuvera|upstox|angel/.test(s)) return 'Invest';
   if (/school|college|tuition|course|udemy|coursera|fees|exam|book/.test(s)) return 'Education';
   return 'Other';
 }
@@ -12758,7 +12929,11 @@ function renderHubReview(needReasonCf) {
   if ($('mailCatSegStrip')) {
     $('mailCatSegStrip').innerHTML = catCounts.size > 1
       ? `<button class="catSegChip${ui.reviewCategory === 'all' ? ' active' : ''}" type="button" data-rev-cat="all">All Categories (${statusMonthFiltered.length})</button>` +
-        [...catCounts.entries()].sort((a, b) => b[1] - a[1]).map(([cat, cnt]) =>
+        [...catCounts.entries()].sort((a, b) => {
+          const ia = MGR_CATEGORIES.findIndex(c => c.name.toLowerCase() === a[0].toLowerCase());
+          const ib = MGR_CATEGORIES.findIndex(c => c.name.toLowerCase() === b[0].toLowerCase());
+          return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        }).map(([cat, cnt]) =>
           `<button class="catSegChip${ui.reviewCategory === cat ? ' active' : ''}" type="button" data-rev-cat="${esc(cat)}">${catMeta(cat).icon} ${esc(cat)} (${cnt})</button>`
         ).join('')
       : '';
@@ -13796,7 +13971,7 @@ function wireManagerEvents() {
   $('switchToInvestTransferBtn').addEventListener('click', () => {
     setCfType('transfer');
     ui.cfCategory = 'Invest';
-    renderCatChips('cfCategoryChips', 'Invest', cat => { ui.cfCategory = cat; updateCfInvestTip(); });
+    renderCatChips('cfCategoryChips', 'Invest', cat => { ui.cfCategory = cat; updateCfInvestTip(); }, 'transfer');
     const invAcct = state.accounts.find(a => a.type === 'invest' || a.type === 'savings');
     if (invAcct) $('cfToAccount').value = invAcct.id;
     else toast('Tip: Add an "Investment / MF" account to track your Mutual Fund value!', 'info');
@@ -14037,7 +14212,7 @@ function wireManagerEvents() {
     if (ui.reasonDest === 'ledger') {
       const lt = e.target.value;
       reasonSelectedCat = lt === 'in' ? 'Borrowed' : lt === 'returnin' ? 'Returned' : lt === 'returnout' ? 'Repaid' : 'Lent';
-      renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; });
+      renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; }, 'ledger');
     }
   });
   $('reasonIgnorePreset')?.addEventListener('change', e => {
