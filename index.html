@@ -6227,6 +6227,7 @@ input[type="file"].field::file-selector-button:hover {
     </div>
     <div class="reasonSummaryBanner" id="reasonSummaryBanner"></div>
     <div class="analysisChipsRow" id="reasonAnalysisChips"></div>
+    <div id="reasonBalCheckBanner" class="hidden" style="margin:0.35rem 0 0.45rem;padding:0.5rem 0.68rem;border-radius:0.68rem;font-size:0.75rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap"></div>
     <div id="reasonAiBanner" class="hidden" style="margin:0.35rem 0 0.4rem;padding:0.45rem 0.65rem;border-radius:0.65rem;background:var(--purple-soft, rgba(139,92,246,0.1));border:1px solid var(--purple-border, rgba(139,92,246,0.35));font-size:0.74rem;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
       <span id="reasonAiSummaryText">✨ Ready to analyze with Gemini AI</span>
       <button class="btn btnSecondary btnSm" id="reasonAiAnalyzeBtn" type="button" style="padding:0.24rem 0.55rem;font-size:0.7rem">🤖 Re-read with AI</button>
@@ -6676,30 +6677,41 @@ input[type="file"].field::file-selector-button:hover {
     <div class="reconcileDiffBanner" id="reconcileDiffBanner">Enter your real bank/wallet balance above to verify every penny.</div>
 
     <div id="reconcileAdjustPanel" class="hidden">
-      <div class="formGrid2">
-        <div>
-          <label class="fieldLabel" for="reconcileTargetAcct">Post Difference To Account</label>
-          <select class="field" id="reconcileTargetAcct"></select>
+      <label class="fieldLabel" for="reconcileActionMode" style="margin-top:0.35rem">Take Next Action</label>
+      <select class="field" id="reconcileActionMode">
+        <option value="log_adjustment">➕ Add Missing / Adjustment Entry (Recommended if TX missed)</option>
+        <option value="adjust_opening">🏦 Update Opening Balance (Best if older history wasn't tracked)</option>
+        <option value="verify_only">👁 Mark Seen Only (Keep current balance as-is)</option>
+      </select>
+      <div id="reconcileEntryFields">
+        <div class="formGrid2">
+          <div>
+            <label class="fieldLabel" for="reconcileTargetAcct">Post Difference To Account</label>
+            <select class="field" id="reconcileTargetAcct"></select>
+          </div>
+          <div>
+            <label class="fieldLabel" for="reconcileCategory">Reason Category</label>
+            <select class="field" id="reconcileCategory">
+              <option value="Adjustment">⚖️ Balance Adjustment</option>
+              <option value="Bills">🏦 Bank Fee / Charge</option>
+              <option value="Bonus">💰 Interest / Cashback</option>
+              <option value="Food">🍔 Small Cash / Food</option>
+              <option value="Travel">🚗 Auto / Travel</option>
+              <option value="Other">📦 Other Unrecorded</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label class="fieldLabel" for="reconcileCategory">Reason Category</label>
-          <select class="field" id="reconcileCategory">
-            <option value="Adjustment">⚖️ Balance Adjustment</option>
-            <option value="Bills">🏦 Bank Fee / Charge</option>
-            <option value="Bonus">💰 Interest / Cashback</option>
-            <option value="Food">🍔 Small Cash / Food</option>
-            <option value="Travel">🚗 Auto / Travel</option>
-            <option value="Other">📦 Other Unrecorded</option>
-          </select>
-        </div>
+        <label class="fieldLabel" for="reconcileReason">Reason / Note</label>
+        <input class="field" id="reconcileReason" type="text" placeholder="e.g. Missed cash expense, bank SMS fee, interest…"/>
       </div>
-      <label class="fieldLabel" for="reconcileReason">Reason / Note</label>
-      <input class="field" id="reconcileReason" type="text" placeholder="e.g. Missed cash expense, bank SMS fee, interest…"/>
     </div>
 
-    <div class="modalActions">
-      <button class="btn btnSecondary" type="button" data-close="reconcileModal">Cancel</button>
-      <button class="btn btnPrimary" id="reconcileSaveBtn" type="button" disabled>✓ Verify &amp; Save</button>
+    <div class="modalActions" style="flex-wrap:wrap">
+      <button class="btn btnSecondary btnSm" id="reconcileScanMailsBtn" type="button">📧 Scan Mails / SMS</button>
+      <div style="display:flex;gap:0.45rem;margin-left:auto">
+        <button class="btn btnSecondary" type="button" data-close="reconcileModal">Cancel</button>
+        <button class="btn btnPrimary" id="reconcileSaveBtn" type="button" disabled>✓ Verify &amp; Save</button>
+      </div>
     </div>
   </div>
 </div>
@@ -7238,7 +7250,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '18.2.0';
+const APP_VERSION = '18.3.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -11811,9 +11823,16 @@ async function saveCashflow() {
   const type = ui.cfType;
   const accountId = $('cfAccount').value;
   const toAccountId = type === 'transfer' ? $('cfToAccount').value : '';
-  if (type === 'transfer' && accountId && toAccountId && sameId(accountId, toAccountId)) {
-    toast('Choose two different accounts for a transfer.', 'err');
-    return;
+  if (type === 'transfer') {
+    if (!accountId || !toAccountId) {
+      toast('Select both From and To accounts so both balances update accurately.', 'err');
+      (!accountId ? $('cfAccount') : $('cfToAccount'))?.focus();
+      return;
+    }
+    if (sameId(accountId, toAccountId)) {
+      toast('Choose two different accounts for a transfer.', 'err');
+      return;
+    }
   }
   const reason = $('cfReason').value.trim();
   const rawMerchant = type === 'transfer' ? '' : $('cfMerchant').value.trim();
@@ -11948,13 +11967,17 @@ async function saveCashflow() {
   if (!old && finalType === 'transfer' && !reason) {
     openReasonModal('cashflow', obj.id);
   } else {
+    const fromName = accountById(obj.accountId)?.name || 'From';
+    const toName = accountById(obj.toAccountId)?.name || 'To';
     const msg = ledgerAction === 'created'
       ? `🤝 Saved & added to People Ledger (${ledgerPerson})!`
       : ledgerAction === 'linked'
         ? `🔗 Saved & linked to Ledger (${matchedLedgerTx.person}) — no double entry!`
         : ledgerAction === 'updated'
           ? `✏️ Updated Account & People Ledger (${ledgerPerson})`
-          : (old ? 'Entry updated' : `${finalType === 'income' ? 'Income' : finalType === 'transfer' ? 'Transfer' : 'Expense'} ${ru(amount)} saved`);
+          : finalType === 'transfer'
+            ? `⇄ Transferred ${ru(amount)}: ${fromName} → ${toName}`
+            : (old ? 'Entry updated' : `${finalType === 'income' ? 'Income' : 'Expense'} ${ru(amount)} saved`);
     toast(msg, 'ok');
   }
 }
@@ -12062,6 +12085,7 @@ function setReasonDest(dest) {
 
   $('reasonType').value = ui.reasonDest === 'income' ? 'income' : isTransfer ? 'transfer' : 'expense';
   $('reasonAccountLabel').textContent = isTransfer ? 'From Account (In My Name)' : (ui.reasonDest === 'income' ? 'Received Into Account' : 'From / My Account');
+  if (typeof updateReasonBalanceCheck === 'function') updateReasonBalanceCheck();
   $('reasonToAccountWrap')?.classList.toggle('hidden', !isTransfer);
   $('reasonMerchantCol')?.classList.toggle('hidden', isTransfer);
   $('reasonTransferMerchantWrap')?.classList.toggle('hidden', !isTransfer);
@@ -12243,6 +12267,7 @@ function openReasonModal(kind, id) {
     else initDest = 'expense';
   }
   setReasonDest(initDest);
+  updateReasonBalanceCheck();
   $('reasonDiscardBtn').textContent = kind === 'pending' ? 'Ignore' : 'Delete';
   if ($('importModal')?.classList.contains('open')) {
     ui.returnToHubAfterReason = true;
@@ -12512,7 +12537,11 @@ function saveReasonModal() {
   save();
   closeModal('reasonModal');
   renderAll();
-  toast(`✅ Routed → ${getDestLabel(dest, { ledgerPerson })}`, 'ok');
+  if (dest === 'transfer') {
+    toast(`⇄ Transferred ${ru(edAmount)}: ${accountById(accountId)?.name || 'From'} → ${accountById(toAccountId)?.name || 'To'}`, 'ok');
+  } else {
+    toast(`✅ Routed → ${getDestLabel(dest, { ledgerPerson })}`, 'ok');
+  }
 }
 
 function maybeLearnRuleFromModal(item, dest, type, category, accountId, toAccountId, reason, ledgerType, ledgerPerson, billId, renewalId) {
@@ -12560,6 +12589,10 @@ function applyPendingItemDirectly(p) {
   if (!p || p.status !== 'pending' || p.parseStatus === 'unparsed' || p.amount <= 0) return false;
   const stamp = nowIso();
   const dest = p.dest || (p.type === 'transfer' ? 'transfer' : p.type === 'income' ? 'income' : 'expense');
+  if (dest === 'transfer' && (!p.accountId || !p.toAccountId || sameId(p.accountId, p.toAccountId))) {
+    // Keep incomplete self-transfer in Review so the missing From/To account is never silently dropped!
+    return false;
+  }
   if (dest === 'ignore') {
     p.status = 'ignored';
     p.ignoreReason = p.ignoreReason || (p.matchedRuleName ? `Rule: ${p.matchedRuleName}` : 'Ignored by rule');
@@ -12856,13 +12889,15 @@ function extractChannel(text, subject = '') {
 function extractAvailableBalance(text) {
   const s = String(text || '');
   const rxList = [
-    /(?:avl\.?\s*bal(?:ance)?|available\s+bal(?:ance)?|clr\.?\s*bal(?:ance)?|clear\s+bal(?:ance)?|remaining\s+bal(?:ance)?|current\s+bal(?:ance)?|updated\s+bal(?:ance)?|net\s+bal(?:ance)?|bal(?:ance)?\s*(?:in\s+your\s+a\/c)?(?:\s+is)?)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i
+    /(?:(?:eff\.?\s*|effective\s+|total\s+|tot\.?\s*|avl\.?\s*|avbl\.?\s*|available\s+|clr\.?\s*|clear\s+|closing\s+|ledger\s+|book\s+|remaining\s+|current\s+|updated\s+|new\s+|net\s+|account\s+|a\/c\s+)bal(?:ance)?|bal(?:ance)?\s*(?:in\s+your\s+(?:a\/c|account)|as\s+(?:on|of)|after\s+(?:tx|txn|transaction))?(?:\s+is)?)\s*[:\-]?\s*(?:INR|Rs\.?|₹)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)(?:\s*(CR|DR)\b)?/i
   ];
   for (const rx of rxList) {
     const m = s.match(rx);
     if (m && m[1]) {
-      const val = round2(m[1].replace(/,/g, ''));
-      if (Number.isFinite(val) && val >= 0) return val;
+      let val = round2(m[1].replace(/,/g, ''));
+      if (!Number.isFinite(val) || val < 0) continue;
+      if (m[2] && /^dr$/i.test(m[2])) val = -val;
+      return val;
     }
   }
   return null;
@@ -13603,6 +13638,108 @@ function reconcilePendingTransfersAndChannels(autoSave = false) {
   return merged;
 }
 
+function repairOneSidedTransfers(autoSave = false) {
+  let fixed = 0;
+  const stamp = nowIso();
+  const toDeleteCf = new Set();
+
+  // A) Fix routed transfer cashflows whose linked pending mail was actually a CREDIT wrongly placed in accountId (From)
+  (state.cashflows || []).forEach(c => {
+    if (!c || c.type !== 'transfer' || !c.accountId || c.toAccountId) return;
+    const lp = (state.pendingImports || []).find(p => p && sameId(p.linkedCfId, c.id));
+    if (!lp) return;
+    const flat = decodeHtmlEntities(String(lp.rawText || '')).replace(/\s+/g, ' ').trim();
+    if (classifyDirectionEnglish(flat, lp.subject || '').dir === 'income') {
+      c.toAccountId = c.accountId;
+      c.accountId = '';
+      c.updatedAt = stamp;
+      fixed++;
+    }
+  });
+
+  // B) Merge opposite-leg transfer cashflows (e.g. Jup → "" and "" → Kotak) OR transfer leg + matching-RRN income cashflow!
+  const cfs = (state.cashflows || []).filter(Boolean);
+  for (let i = 0; i < cfs.length; i++) {
+    const a = cfs[i];
+    if (!a || toDeleteCf.has(a.id) || a.type !== 'transfer') continue;
+    const aFrom = a.accountId || '', aTo = a.toAccountId || '';
+    if (aFrom && aTo) continue;
+    if (!aFrom && !aTo) continue;
+    const aRealRef = isRealRefId(a.refId);
+    for (let j = i + 1; j < cfs.length; j++) {
+      const b = cfs[j];
+      if (!b || toDeleteCf.has(b.id)) continue;
+      if (Math.abs(round2(a.amount) - round2(b.amount)) >= 0.01) continue;
+      const bRealRef = isRealRefId(b.refId);
+      const sameRef = aRealRef && bRealRef && a.refId === b.refId;
+      const diffRefs = aRealRef && bRealRef && a.refId !== b.refId;
+      if (diffRefs) continue;
+      const diff = dateDiffDays(a.date, b.date);
+
+      if (b.type === 'transfer') {
+        const bFrom = b.accountId || '', bTo = b.toAccountId || '';
+        const opp = (aFrom && !aTo && !bFrom && bTo && !sameId(aFrom, bTo))
+          || (!aFrom && aTo && bFrom && !bTo && !sameId(bFrom, aTo));
+        if (opp && (sameRef || diff <= 1)) {
+          a.accountId = aFrom || bFrom;
+          a.toAccountId = aTo || bTo;
+          if (!aRealRef && bRealRef) a.refId = b.refId;
+          if (a.availableBalance == null && b.availableBalance != null) a.availableBalance = b.availableBalance;
+          a.updatedAt = stamp;
+          toDeleteCf.add(b.id);
+          // Repoint any pending link from b to a
+          (state.pendingImports || []).forEach(p => { if (p && sameId(p.linkedCfId, b.id)) p.linkedCfId = a.id; });
+          fixed++;
+          break;
+        }
+      } else if (b.type === 'income' && aFrom && !aTo && b.accountId && !sameId(aFrom, b.accountId) && sameRef) {
+        a.toAccountId = b.accountId;
+        a.updatedAt = stamp;
+        toDeleteCf.add(b.id);
+        (state.pendingImports || []).forEach(p => { if (p && sameId(p.linkedCfId, b.id)) { p.linkedCfId = a.id; p.type = 'transfer'; p.dest = 'transfer'; } });
+        fixed++;
+        break;
+      }
+    }
+  }
+  if (toDeleteCf.size) {
+    state.cashflows = state.cashflows.filter(c => !toDeleteCf.has(c.id));
+    toDeleteCf.forEach(cid => markRecordDeleted('cashflow', cid));
+  }
+
+  // C) Merge pending opposite transfer leg directly into an existing one-sided transfer cashflow
+  (state.pendingImports || []).forEach(p => {
+    if (!p || p.status !== 'pending' || p.type !== 'transfer' || !(p.amount > 0)) return;
+    const pFrom = p.accountId || '', pTo = p.toAccountId || '';
+    if ((pFrom && pTo) || (!pFrom && !pTo)) return;
+    const pRealRef = isRealRefId(p.refId);
+    const cf = (state.cashflows || []).find(c => {
+      if (!c || c.type !== 'transfer' || Math.abs(round2(c.amount) - round2(p.amount)) >= 0.01) return false;
+      const cFrom = c.accountId || '', cTo = c.toAccountId || '';
+      const opp = (cFrom && !cTo && !pFrom && pTo && !sameId(cFrom, pTo))
+        || (!cFrom && cTo && pFrom && !pTo && !sameId(pFrom, cTo));
+      if (!opp) return false;
+      const cRealRef = isRealRefId(c.refId);
+      if (pRealRef && cRealRef) return p.refId === c.refId;
+      return dateDiffDays(c.date, p.date) <= 1;
+    });
+    if (cf) {
+      if (!cf.accountId && pFrom) cf.accountId = pFrom;
+      if (!cf.toAccountId && pTo) cf.toAccountId = pTo;
+      if (!isRealRefId(cf.refId) && pRealRef) cf.refId = p.refId;
+      cf.updatedAt = stamp;
+      p.status = 'added';
+      p.linkedCfId = cf.id;
+      p.dest = 'transfer';
+      p.updatedAt = stamp;
+      fixed++;
+    }
+  });
+
+  if (fixed && autoSave) save();
+  return fixed;
+}
+
 async function importIncomingAlertTexts(blocks, source = 'sms') {
   let added = 0, merged = 0, skipped = 0;
   const newlyAdded = [];
@@ -13628,7 +13765,9 @@ async function importIncomingAlertTexts(blocks, source = 'sms') {
     }
     setLiveSyncPill('Up to date', 'ok', 2800);
   }
-  return { added, merged, skipped, newlyAdded: survivingAdded };
+  repairOneSidedTransfers(false);
+  const balMismatches = crossCheckAccountBalances();
+  return { added, merged, skipped, newlyAdded: survivingAdded, balMismatches };
 }
 
 function checkIncomingSmsUrlParams() {
@@ -13673,6 +13812,10 @@ async function importPastedSms() {
   save();
   ui.hubTab = 'review';
   renderAll();
+  if (res.balMismatches && res.balMismatches.length > 0) {
+    const m0 = res.balMismatches[0];
+    toast(`⚠ ${m0.accountName}: SMS says ${ru(m0.bankBal)} vs VITTAM ${ru(m0.calcBal)} — tap Reconcile!`, 'err');
+  }
   if (res.added > 0) {
     toast(`Queued ${res.added} SMS alert${res.added === 1 ? '' : 's'}${res.merged ? ` • ${res.merged} merged w/ Gmail!` : ''}`, 'ok');
     openReasonModal('pending', res.newlyAdded[0].id);
@@ -14447,6 +14590,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
     );
     const hasChanges = addedParsed > 0 || addedUnparsed > 0 || totalAutoIgnored > 0;
     reconcilePendingTransfersAndChannels(false);
+    repairOneSidedTransfers(false);
     if (hasChanges || !opts.silent) {
       save();
       if (!opts.silent) ui.hubTab = 'review';
@@ -14458,7 +14602,11 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
     if (summary) {
       summary.innerHTML = `✅ Checked <b>${queue.length}</b> email(s)${threadExpandedAdded ? ` (incl. <b>${threadExpandedAdded}</b> from threads)` : ''} (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> real TX • <b>${totalAutoIgnored}</b> auto-sorted Failed/OTP/Promo • <b>${addedUnparsed}</b> unparsed • ${alreadyKnown} already imported${dupSkipped ? ` • ${dupSkipped} duplicate UTR` : ""} • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted${aiSummaryNote}.`;
     }
-    if (totalNew > 0 || totalAutoIgnored > 0) {
+    const balMismatchesAfter = crossCheckAccountBalances();
+    if (balMismatchesAfter.length > 0 && !opts.silent) {
+      const m0 = balMismatchesAfter[0];
+      toast(`⚠ ${m0.accountName}: Bank says ${ru(m0.bankBal)} vs VITTAM ${ru(m0.calcBal)} — tap Reconcile!`, 'err');
+    } else if (totalNew > 0 || totalAutoIgnored > 0) {
       toast(`Sorted ${addedParsed} TX • ${totalAutoIgnored} Failed/OTP/Promo ignored • ${addedUnparsed} unparsed`, 'ok');
     } else if (!opts.silent) {
       toast('Gmail fully checked — no new transactions found.', 'info');
@@ -14473,6 +14621,118 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
 }
 
 /* ---- Running Balance Gap Detector ("Even 1 missed TX gets caught!") ---- */
+function getAlertBalanceAccountAndSign(item) {
+  // Credit self-transfers often have empty accountId and receiver in toAccountId!
+  if (item.type === 'transfer' && !item.accountId && item.toAccountId) {
+    return { acctId: item.toAccountId, sign: 1 };
+  }
+  return { acctId: item.accountId || '', sign: item.type === 'income' ? 1 : -1 };
+}
+
+function getLatestBankBalanceForAccount(acctId) {
+  if (!acctId) return null;
+  let best = null;
+  const consider = (item, origin) => {
+    if (!item || item.availableBalance === null || item.availableBalance === undefined) return;
+    const bal = Number(item.availableBalance);
+    if (!Number.isFinite(bal)) return;
+    const { acctId: ownerId } = getAlertBalanceAccountAndSign(item);
+    if (!sameId(ownerId, acctId)) return;
+    const dStr = String(item.date || '');
+    const ts = String(item.updatedAt || item.createdAt || '');
+    if (!best || dStr > best.date || (dStr === best.date && ts > best.ts)) {
+      best = {
+        bankBal: round2(bal),
+        date: dStr,
+        ts,
+        source: item.source || origin,
+        refId: item.refId || '',
+        merchant: item.merchant || item.subject || ''
+      };
+    }
+  };
+  (state.cashflows || []).forEach(c => consider(c, 'cashflow'));
+  (state.pendingImports || []).filter(p => p && p.status === 'pending' && p.parseStatus === 'parsed').forEach(p => consider(p, 'pending'));
+  return best;
+}
+
+function crossCheckAccountBalances() {
+  const mismatches = [];
+  (state.accounts || []).forEach(acct => {
+    const latest = getLatestBankBalanceForAccount(acct.id);
+    if (!latest) return;
+    // If user explicitly verified/dismissed AFTER this alert arrived, don't nag until a newer alert arrives
+    if (acct.lastVerifiedAt && latest.ts && Date.parse(acct.lastVerifiedAt) >= Date.parse(latest.ts)) return;
+    const calcBal = accountBalance(acct);
+    const diff = round2(latest.bankBal - calcBal); // + = bank has more than VITTAM; - = bank has less than VITTAM
+    if (Math.abs(Math.round(latest.bankBal) - Math.round(calcBal)) >= 1) {
+      mismatches.push({
+        accountId: acct.id,
+        accountName: acct.name + (acct.last4 ? ` ••${acct.last4}` : ''),
+        calcBal,
+        bankBal: latest.bankBal,
+        diff,
+        date: latest.date,
+        source: latest.source,
+        refId: latest.refId,
+        merchant: latest.merchant
+      });
+    }
+  });
+  return mismatches;
+}
+
+function updateReasonBalanceCheck() {
+  const box = $('reasonBalCheckBanner');
+  if (!box) return;
+  const ctx = ui.reasonTarget;
+  if (!ctx) { box.classList.add('hidden'); return; }
+  const item = ctx.kind === 'pending'
+    ? state.pendingImports.find(x => sameId(x.id, ctx.id))
+    : state.cashflows.find(x => sameId(x.id, ctx.id));
+  if (!item || item.availableBalance === null || item.availableBalance === undefined || !Number.isFinite(Number(item.availableBalance))) {
+    box.classList.add('hidden');
+    return;
+  }
+  const dest = ui.reasonDest || item.dest || item.type;
+  const fromId = $('reasonAccount')?.value || '';
+  const toId = dest === 'transfer' ? ($('reasonToAccount')?.value || '') : '';
+  const checkAcctId = (dest === 'transfer' && !fromId && toId) ? toId : (fromId || toId);
+  const acct = checkAcctId ? accountById(checkAcctId) : null;
+  if (!acct) {
+    box.classList.add('hidden');
+    return;
+  }
+  const bankBal = round2(item.availableBalance);
+  const amt = round2($('reasonAmount')?.value || item.amount || 0);
+  // Estimate VITTAM balance AFTER this entry is saved (if not already reflected as a cashflow)
+  let calcBal = accountBalance(acct);
+  const alreadyInCf = ctx.kind === 'cashflow' || !!item.linkedCfId;
+  if (!alreadyInCf && amt > 0 && dest !== 'ignore') {
+    if (dest === 'income' && sameId(fromId, acct.id)) calcBal = round2(calcBal + amt);
+    else if (dest === 'transfer') {
+      if (sameId(fromId, acct.id)) calcBal = round2(calcBal - amt);
+      if (sameId(toId, acct.id)) calcBal = round2(calcBal + amt);
+    } else if (sameId(fromId, acct.id)) {
+      calcBal = round2(calcBal - amt);
+    }
+  }
+  const diff = round2(bankBal - calcBal);
+  const matched = Math.abs(Math.round(bankBal) - Math.round(calcBal)) < 1;
+  box.classList.remove('hidden');
+  if (matched) {
+    box.style.background = 'var(--green-soft)';
+    box.style.border = '1px solid var(--green-border)';
+    box.style.color = 'var(--green)';
+    box.innerHTML = `<span>✅ <b>${esc(acct.name)}</b> matches bank alert balance (<b>${ru(bankBal)}</b>)</span>`;
+  } else {
+    box.style.background = 'var(--amber-soft)';
+    box.style.border = '1px solid var(--amber-border)';
+    box.style.color = 'var(--amber)';
+    box.innerHTML = `<span>⚠ <b>${esc(acct.name)}</b>: Bank says <b>${ru(bankBal)}</b>, VITTAM shows <b>${ru(calcBal)}</b> (Diff <b>${diff > 0 ? '+' : '−'}${ru(Math.abs(diff))}</b>)</span><button class="btn btnSecondary btnSm" type="button" data-open-reconcile="${esc(acct.id)}" data-reconcile-bal="${bankBal}" style="padding:0.2rem 0.5rem;font-size:0.7rem">⚖️ Reconcile</button>`;
+  }
+}
+
 function detectBalanceGaps() {
   const gaps = [];
   // Collect all parsed items & cashflows that have an extracted availableBalance
@@ -14483,8 +14743,14 @@ function detectBalanceGaps() {
     if (!byAcct.has(acctId)) byAcct.set(acctId, []);
     byAcct.get(acctId).push(item);
   };
-  state.cashflows.forEach(c => pushPoint(c.accountId, { date: c.date, createdAt: c.createdAt, type: c.type, amount: c.amount, availableBalance: c.availableBalance, merchant: c.merchant, source: 'cashflow', refId: c.refId }));
-  state.pendingImports.filter(p => p.status === 'pending' && p.parseStatus === 'parsed' && p.amount > 0).forEach(p => pushPoint(p.accountId, { date: p.date, createdAt: p.createdAt, type: p.type, amount: p.amount, availableBalance: p.availableBalance, merchant: p.merchant, source: 'pending', refId: p.refId }));
+  state.cashflows.forEach(c => {
+    const { acctId, sign } = getAlertBalanceAccountAndSign(c);
+    pushPoint(acctId, { date: c.date, createdAt: c.createdAt, type: sign > 0 ? 'income' : 'expense', amount: c.amount, availableBalance: c.availableBalance, merchant: c.merchant, source: 'cashflow', refId: c.refId });
+  });
+  state.pendingImports.filter(p => p.status === 'pending' && p.parseStatus === 'parsed' && p.amount > 0).forEach(p => {
+    const { acctId, sign } = getAlertBalanceAccountAndSign(p);
+    pushPoint(acctId, { date: p.date, createdAt: p.createdAt, type: sign > 0 ? 'income' : 'expense', amount: p.amount, availableBalance: p.availableBalance, merchant: p.merchant, source: 'pending', refId: p.refId });
+  });
 
   for (const [acctId, list] of byAcct.entries()) {
     const acct = accountById(acctId);
@@ -14530,9 +14796,11 @@ function renderIntelHub() {
   const discoveredSendersCnt = state.mailSenders.filter(s => s.status === 'discovered').length;
   const activeRulesCnt = state.smartRules.filter(r => r.enabled).length;
   const gaps = detectBalanceGaps();
+  const balMismatches = crossCheckAccountBalances();
+  const totalBalAlerts = gaps.length + balMismatches.length;
 
   // Live attention badge on the single "Mail & Accounts" quick menu button + compact home bar!
-  const totalAttention = pendingItems.length + needReasonCf.length + gaps.length;
+  const totalAttention = pendingItems.length + needReasonCf.length + totalBalAlerts;
   const qBadge = $('quickMenuBadge');
   if (qBadge) {
     qBadge.textContent = totalAttention > 99 ? '99+' : String(totalAttention);
@@ -14590,20 +14858,37 @@ function renderIntelHub() {
       <div class="auditStat ${unparsedCnt ? 'danger' : 'ok'}"><small>Unparsed / Verify</small><b>${unparsedCnt}</b></div>
       <div class="auditStat ok"><small>Reflected</small><b>${addedCnt}</b></div>
       <div class="auditStat"><small>Audit Ignored</small><b>${ignoredCnt}</b></div>
-      <div class="auditStat ${gaps.length ? 'danger' : 'ok'}"><small>Balance Gaps</small><b>${gaps.length}</b></div>
+      <div class="auditStat ${totalBalAlerts ? 'danger' : 'ok'}"><small>Balance Checks</small><b>${totalBalAlerts}</b></div>
     </div>` : '';
   }
 
-  // Running Balance Gap Alerts
+  // Live Bank Balance Cross-Check & Running Balance Gap Alerts
   if ($('intelGapAlertBox')) {
-    if (showAudit && gaps.length) {
-      $('intelGapAlertBox').innerHTML = `<div class="gapAlertBox">
-        <div class="gapAlertHead"><span>🚨 Possible Missed Transaction(s) Detected (${gaps.length})</span><small>Based on Avl Bal in alert emails</small></div>
-        ${gaps.slice(0, 6).map(g => `<div class="gapAlertItem">
-          <span><b>${esc(g.accountName)}</b> (${esc(formatDateShort(g.fromDate))} → ${esc(formatDateShort(g.toDate))}): Avl Bal went ${ruExact(g.prevBal)} → ${ruExact(g.currBal)}, unexplained <b style="color:var(--red)">${g.diff > 0 ? '+' : '−'}${ruExact(Math.abs(g.diff))}</b></span>
-          <button class="btn btnSecondary btnSm" type="button" data-gap-add="${esc(g.accountId)}" data-gap-amt="${Math.abs(g.diff)}" data-gap-dir="${g.diff > 0 ? 'income' : 'expense'}" data-gap-date="${esc(g.toDate)}">＋ Log Gap</button>
-        </div>`).join('')}
-      </div>`;
+    if (showAudit && (balMismatches.length || gaps.length)) {
+      const blocks = [];
+      if (balMismatches.length) {
+        blocks.push(`<div class="gapAlertBox">
+          <div class="gapAlertHead"><span>⚖️ Bank vs VITTAM Balance Difference (${balMismatches.length})</span><small>From latest mail/SMS balance</small></div>
+          ${balMismatches.map(m => `<div class="gapAlertItem" style="flex-wrap:wrap;gap:0.4rem">
+            <span><b>${esc(m.accountName)}</b> (${esc(formatDateShort(m.date))}, ${esc(m.source.toUpperCase())}): Bank says <b>${ru(m.bankBal)}</b> vs VITTAM <b>${ru(m.calcBal)}</b> • Diff <b style="color:var(--red)">${m.diff > 0 ? '+' : '−'}${ru(Math.abs(m.diff))}</b></span>
+            <div style="display:inline-flex;gap:0.3rem;flex-wrap:wrap">
+              <button class="btn btnPrimary btnSm" type="button" data-open-reconcile="${esc(m.accountId)}" data-reconcile-bal="${m.bankBal}">⚖️ Reconcile</button>
+              <button class="btn btnSecondary btnSm" type="button" data-gap-add="${esc(m.accountId)}" data-gap-amt="${Math.abs(m.diff)}" data-gap-dir="${m.diff > 0 ? 'income' : 'expense'}" data-gap-date="${esc(m.date)}">＋ Log Missing</button>
+              <button class="btn btnSecondary btnSm" type="button" data-gap-scan="1">📧 Scan Mails</button>
+            </div>
+          </div>`).join('')}
+        </div>`);
+      }
+      if (gaps.length) {
+        blocks.push(`<div class="gapAlertBox" style="margin-top:${balMismatches.length ? '0.45rem' : '0'}">
+          <div class="gapAlertHead"><span>🚨 Possible Missed Transaction(s) Detected (${gaps.length})</span><small>Alert-to-alert balance jump</small></div>
+          ${gaps.slice(0, 6).map(g => `<div class="gapAlertItem" style="flex-wrap:wrap;gap:0.4rem">
+            <span><b>${esc(g.accountName)}</b> (${esc(formatDateShort(g.fromDate))} → ${esc(formatDateShort(g.toDate))}): Bal went ${ru(g.prevBal)} → ${ru(g.currBal)}, unexplained <b style="color:var(--red)">${g.diff > 0 ? '+' : '−'}${ru(Math.abs(g.diff))}</b></span>
+            <button class="btn btnSecondary btnSm" type="button" data-gap-add="${esc(g.accountId)}" data-gap-amt="${Math.abs(g.diff)}" data-gap-dir="${g.diff > 0 ? 'income' : 'expense'}" data-gap-date="${esc(g.toDate)}">＋ Log Gap</button>
+          </div>`).join('')}
+        </div>`);
+      }
+      $('intelGapAlertBox').innerHTML = blocks.join('');
     } else {
       $('intelGapAlertBox').innerHTML = '';
     }
@@ -15736,7 +16021,20 @@ function wireManagerEvents() {
   $('reconcileTotalBtn').addEventListener('click', () => openReconcileModal('all'));
   $('reconcileScope').addEventListener('change', updateReconcilePreview);
   $('reconcileActualInput').addEventListener('input', updateReconcilePreview);
+  $('reconcileActionMode')?.addEventListener('change', updateReconcilePreview);
+  $('reconcileScanMailsBtn')?.addEventListener('click', () => {
+    closeModal('reconcileModal');
+    openMailAccountsMenu('senders');
+  });
   $('reconcileSaveBtn').addEventListener('click', saveReconcile);
+  $('reasonBalCheckBanner')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-open-reconcile]');
+    if (!btn) return;
+    openReconcileModal(btn.dataset.openReconcile, btn.dataset.reconcileBal);
+  });
+  $('reasonAmount')?.addEventListener('input', updateReasonBalanceCheck);
+  $('reasonAccount')?.addEventListener('change', updateReasonBalanceCheck);
+  $('reasonToAccount')?.addEventListener('change', updateReasonBalanceCheck);
   $('gmailAutoFetchToggle').addEventListener('change', e => {
     localStorage.setItem(GMAIL_AUTO_FETCH_KEY, e.target.checked ? '1' : '0');
     toast(e.target.checked ? 'Gmail auto-fetch enabled' : 'Gmail auto-fetch paused', 'info');
@@ -15894,6 +16192,16 @@ function wireManagerEvents() {
     }
   });
   $('intelGapAlertBox')?.addEventListener('click', e => {
+    const recBtn = e.target.closest('[data-open-reconcile]');
+    if (recBtn) {
+      openReconcileModal(recBtn.dataset.openReconcile, recBtn.dataset.reconcileBal);
+      return;
+    }
+    if (e.target.closest('[data-gap-scan]')) {
+      ui.hubTab = 'senders';
+      renderIntelHub();
+      return;
+    }
     const btn = e.target.closest('[data-gap-add]');
     if (!btn) return;
     const type = btn.dataset.gapDir === 'income' ? 'income' : 'expense';
@@ -16308,14 +16616,25 @@ function checkRevisionAutoFetch() {
    Balance Check & Reconciliation ("Match Every Penny")
    ========================================================= */
 function acctVerifyClass(acct, bal) {
+  const latest = getLatestBankBalanceForAccount(acct.id);
+  const unverifiedAlert = latest && !(acct.lastVerifiedAt && latest.ts && Date.parse(acct.lastVerifiedAt) >= Date.parse(latest.ts));
+  if (unverifiedAlert) {
+    return Math.abs(Math.round(bal) - Math.round(latest.bankBal)) < 1 ? ' ok' : ' warn';
+  }
   if (acct.lastActualBalance === null || acct.lastActualBalance === undefined) return '';
-  return Math.abs(round2(bal - acct.lastActualBalance)) < 0.005 ? ' ok' : ' warn';
+  return Math.abs(Math.round(bal) - Math.round(acct.lastActualBalance)) < 1 ? ' ok' : ' warn';
 }
 
 function acctVerifyLabel(acct, bal) {
+  const latest = getLatestBankBalanceForAccount(acct.id);
+  const unverifiedAlert = latest && !(acct.lastVerifiedAt && latest.ts && Date.parse(acct.lastVerifiedAt) >= Date.parse(latest.ts));
+  if (unverifiedAlert) {
+    return Math.abs(Math.round(bal) - Math.round(latest.bankBal)) < 1
+      ? '✓ Matched'
+      : `⚠ Bank ${ru(latest.bankBal)}`;
+  }
   if (acct.lastActualBalance === null || acct.lastActualBalance === undefined) return '⚖️';
-  const diff = round2(bal - acct.lastActualBalance);
-  return Math.abs(diff) < 0.005 ? '✓ Matched' : '⚠ Diff';
+  return Math.abs(Math.round(bal) - Math.round(acct.lastActualBalance)) < 1 ? '✓ Matched' : '⚠ Diff';
 }
 
 function updateReconcilePill(totalBal) {
@@ -16358,7 +16677,7 @@ function getReconcileCalcBalance(scope) {
   return a ? accountBalance(a) : 0;
 }
 
-function openReconcileModal(scope = 'all') {
+function openReconcileModal(scope = 'all', presetBal = null) {
   if (!state.accounts.length) {
     toast('Add at least one bank account or wallet first!', 'info');
     openAccountModal();
@@ -16370,10 +16689,15 @@ function openReconcileModal(scope = 'all') {
   scopeSel.value = (scope !== 'all' && accountById(scope)) ? scope : 'all';
   populateAccountSelect($('reconcileTargetAcct'), false, scope !== 'all' ? scope : state.accounts[0].id);
   const acct = scope !== 'all' ? accountById(scope) : null;
-  const preset = acct && acct.lastActualBalance !== null ? acct.lastActualBalance
-    : (scope === 'all' && state.lastReconcile?.actualBalance != null ? state.lastReconcile.actualBalance : '');
+  const latestAlert = acct ? getLatestBankBalanceForAccount(acct.id) : null;
+  const preset = (presetBal !== null && presetBal !== undefined && presetBal !== '' && Number.isFinite(Number(presetBal)))
+    ? Number(presetBal)
+    : (latestAlert ? latestAlert.bankBal
+      : (acct && acct.lastActualBalance !== null ? acct.lastActualBalance
+        : (scope === 'all' && state.lastReconcile?.actualBalance != null ? state.lastReconcile.actualBalance : '')));
   $('reconcileActualInput').value = preset !== '' ? String(preset) : '';
   $('reconcileReason').value = '';
+  if ($('reconcileActionMode')) $('reconcileActionMode').value = 'log_adjustment';
   updateReconcilePreview();
   openModal('reconcileModal');
   setTimeout(() => $('reconcileActualInput').focus(), 60);
@@ -16400,22 +16724,24 @@ function updateReconcilePreview() {
   }
   const actual = round2(Number(raw));
   const diff = round2(actual - calc); // positive = extra unrecorded money; negative = missing unrecorded expense
+  const mode = $('reconcileActionMode')?.value || 'log_adjustment';
+  $('reconcileEntryFields')?.classList.toggle('hidden', mode !== 'log_adjustment');
   saveBtn.disabled = false;
-  if (Math.abs(diff) < 0.005) {
+  if (Math.abs(Math.round(actual) - Math.round(calc)) < 1) {
     banner.className = 'reconcileDiffBanner ok';
-    banner.textContent = '✅ Perfect Match! Every single penny matches.';
+    banner.textContent = '✅ Perfect Match! VITTAM matches your bank balance.';
     panel.classList.add('hidden');
     saveBtn.textContent = '✓ Mark as Matched';
   } else if (diff < 0) {
     banner.className = 'reconcileDiffBanner warn';
-    banner.textContent = `⚠️ Missing ${ruExact(Math.abs(diff))} (VITTAM is higher than actual — likely unrecorded expense/fee)`;
+    banner.textContent = `⚠️ Bank is lower by ${ru(Math.abs(diff))} (likely unrecorded expense, transfer out, or bank fee)`;
     panel.classList.remove('hidden');
-    saveBtn.textContent = `Match −${ruExact(Math.abs(diff))}`;
+    saveBtn.textContent = mode === 'adjust_opening' ? 'Update Opening Bal' : mode === 'verify_only' ? 'Mark Seen' : `Add −${ru(Math.abs(diff))}`;
   } else {
     banner.className = 'reconcileDiffBanner plus';
-    banner.textContent = `⚠️ Extra ${ruExact(diff)} (Actual is higher — likely unrecorded income/interest/cashback)`;
+    banner.textContent = `⚠️ Bank is higher by ${ru(diff)} (likely unrecorded income, transfer in, or cashback)`;
     panel.classList.remove('hidden');
-    saveBtn.textContent = `Match +${ruExact(diff)}`;
+    saveBtn.textContent = mode === 'adjust_opening' ? 'Update Opening Bal' : mode === 'verify_only' ? 'Mark Seen' : `Add +${ru(diff)}`;
   }
 }
 
@@ -16426,13 +16752,15 @@ function saveReconcile() {
   const actual = round2(Number(raw));
   const calc = getReconcileCalcBalance(scope);
   const diff = round2(actual - calc);
+  const mode = $('reconcileActionMode')?.value || 'log_adjustment';
   const stamp = nowIso();
+  const hasDiff = Math.abs(Math.round(actual) - Math.round(calc)) >= 1;
 
-  if (Math.abs(diff) >= 0.005) {
+  if (hasDiff && mode === 'log_adjustment') {
     const targetId = $('reconcileTargetAcct').value || state.accounts[0]?.id || '';
     const cat = $('reconcileCategory').value || 'Adjustment';
     const reason = $('reconcileReason').value.trim() ||
-      `Balance adjustment (matched actual ${ruExact(actual)})`;
+      `Balance adjustment (matched bank ${ru(actual)})`;
     const cf = normalizeCashflow({
       id: makeId('cf'),
       type: diff > 0 ? 'income' : 'expense',
@@ -16448,14 +16776,20 @@ function saveReconcile() {
       updatedAt: stamp
     });
     state.cashflows.unshift(cf);
+  } else if (hasDiff && mode === 'adjust_opening') {
+    const targetId = scope !== 'all' ? scope : ($('reconcileTargetAcct').value || state.accounts[0]?.id || '');
+    const tAcct = accountById(targetId);
+    if (tAcct) {
+      tAcct.openingBalance = round2(tAcct.openingBalance + diff);
+      tAcct.updatedAt = stamp;
+    }
   }
 
   if (scope === 'all') {
-    state.lastReconcile = { scope: 'all', actualBalance: actual, diff, verifiedAt: stamp };
+    state.lastReconcile = { scope: 'all', actualBalance: actual, diff: mode === 'verify_only' ? diff : 0, verifiedAt: stamp };
   } else {
     const a = accountById(scope);
     if (a) { a.lastActualBalance = actual; a.lastVerifiedAt = stamp; a.updatedAt = stamp; }
-    // Keep total matched snapshot aligned if single account was adjusted
     const newTotal = round2(state.accounts.reduce((s, x) => s + accountBalance(x), 0));
     state.lastReconcile = { scope: 'all', actualBalance: newTotal, diff: 0, verifiedAt: stamp };
   }
@@ -16463,7 +16797,10 @@ function saveReconcile() {
   save();
   closeModal('reconcileModal');
   renderManager();
-  toast(Math.abs(Math.round(diff)) === 0 ? '✅ Balance verified — matched!' : `⚖️ Adjusted by ${diff > 0 ? '+' : '−'}${ru(Math.abs(diff))} & matched!`, 'ok');
+  if (!hasDiff) toast('✅ Balance verified — matched!', 'ok');
+  else if (mode === 'adjust_opening') toast(`🏦 Opening balance updated by ${diff > 0 ? '+' : '−'}${ru(Math.abs(diff))}!`, 'ok');
+  else if (mode === 'verify_only') toast('👁 Alert marked seen — balance kept unchanged.', 'info');
+  else toast(`⚖️ Added adjustment ${diff > 0 ? '+' : '−'}${ru(Math.abs(diff))} & matched!`, 'ok');
 }
 
 function setAutoFetchStatus(text, tone = '') {
@@ -16533,6 +16870,7 @@ repairBadRefIds(true);
 repairFalseSelfTransfers(true);
 autoDedupeExactAccountLedgerPairs(true);
 reconcilePendingTransfersAndChannels(true);
+repairOneSidedTransfers(true);
 syncExistingPaidBillsToAccounts();
 checkRevisionAutoFetch();
 initTheme();
