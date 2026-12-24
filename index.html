@@ -6642,7 +6642,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.6.0';
+const APP_VERSION = '16.7.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -11167,9 +11167,8 @@ function openReasonModal(kind, id) {
 
   $('reasonAmount').value = item.amount > 0 ? String(item.amount) : '';
   $('reasonDate').value = item.date || localDateStr();
-  populateAccountSelect($('reasonAccount'), true, item.accountId || (state.accounts[0]?.id || ''));
-  const defaultTo = item.toAccountId || (state.accounts.find(a => !sameId(a.id, item.accountId))?.id || '');
-  populateAccountSelect($('reasonToAccount'), true, defaultTo);
+  populateAccountSelect($('reasonAccount'), true, item.accountId || '');
+  populateAccountSelect($('reasonToAccount'), true, item.toAccountId || '');
   $('reasonMerchant').value = item.merchant || '';
   if ($('reasonMerchantTransfer')) $('reasonMerchantTransfer').value = item.merchant || '';
   $('reasonText').value = item.reason || '';
@@ -11760,13 +11759,26 @@ function parseAlertDate(text, fallbackDate = localDateStr()) {
 }
 
 function extractVpa(text) {
-  const matches = String(text || '').match(/\b([a-zA-Z0-9._\-]{2,48}@[a-zA-Z][a-zA-Z0-9]{1,20})\b/g) || [];
-  // Filter out normal email domains (.com, .net, .in, .co.in, .org)
-  const vpa = matches.find(m => !/\.(com|net|in|org|co|io|info|biz|bank|gov)$/i.test(m) && !/@(hdfcbank|icicibank|sbi|axisbank|kotak|gmail|yahoo|outlook)/i.test(m));
-  if (vpa) return vpa.toLowerCase();
-  // Still catch known UPI bank suffixes even if similar to bank names
-  const knownUpi = matches.find(m => /@(okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|apl|upi|upi1|icici|hdfcbank|sbi|kotak|federal|jupiteraxis|slice|fbl|postbank|barodampay|cnrb|pnb|indus|rbl|yesbank|hsbc|sc|citi|dbs|idfcfirst|equitas|aubank|boi|unionbank|mahb|kvb|iob|sib|tmb|csb|bandhan|ujjivan|jio|airtel|freecharge|mobikwik|amazonpay|gpay|phonepe|waicici|wahdfcbank|wasbi|waaxis)$/i.test(m));
-  return knownUpi ? knownUpi.toLowerCase() : '';
+  const s = String(text || '');
+  const matches = (s.match(/\b([a-zA-Z0-9._\-]{2,48}@[a-zA-Z][a-zA-Z0-9]{1,20})\b/g) || []).map(x => x.toLowerCase());
+  const knownRx = /@(okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|apl|upi|upi1|icici|hdfcbank|sbi|kotak|federal|jupiteraxis|slice|fbl|postbank|barodampay|cnrb|pnb|indus|rbl|yesbank|hsbc|sc|citi|dbs|idfcfirst|equitas|aubank|boi|unionbank|mahb|kvb|iob|sib|tmb|csb|bandhan|ujjivan|jio|airtel|freecharge|mobikwik|amazonpay|gpay|phonepe|waicici|wahdfcbank|wasbi|waaxis|pty)$/i;
+  const valid = [...new Set(matches.filter(m =>
+    (!/\.(com|net|in|org|co|io|info|biz|bank|gov)$/i.test(m) && !/@(hdfcbank|icicibank|sbi|axisbank|kotak|gmail|yahoo|outlook)/i.test(m))
+    || knownRx.test(m)
+  ))];
+  if (!valid.length) return '';
+  if (valid.length === 1) return valid[0];
+  // Prefer a counterparty VPA (NOT one of the user's own handles) when multiple VPAs appear!
+  const ownUpis = new Set();
+  (state?.accounts || []).forEach(a => {
+    String(a.upiIds || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean).forEach(u => ownUpis.add(u));
+  });
+  const thirdParty = valid.filter(v => !ownUpis.has(v));
+  const pool = thirdParty.length ? thirdParty : valid;
+  // Prefer VPA explicitly following "to / paid to / sent to / payee / merchant"
+  const toMatch = s.match(/(?:paid\s+to|sent\s+to|transferred\s+to|to\s+vpa|payee|merchant|\bto\b)[^\n]{0,40}?\b([a-zA-Z0-9._\-]{2,48}@[a-zA-Z][a-zA-Z0-9]{1,20})\b/i);
+  if (toMatch && toMatch[1] && pool.includes(toMatch[1].toLowerCase())) return toMatch[1].toLowerCase();
+  return pool[0];
 }
 
 function extractChannel(text, subject = '') {
@@ -11898,30 +11910,67 @@ function extractMerchantSmart(clean, type, channel, vpa) {
   return type === 'income' ? 'Bank Credit' : (/card/i.test(clean) ? 'Card Spend' : 'Bank Debit');
 }
 
+function escRx(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function detectSelfTransfer(clean, merchant, vpa, fromAcct) {
-  const s = `${clean} ${merchant} ${vpa}`.toLowerCase();
-  // Credit card bill payment phrasing
-  const isCardBill = /\b(credit\s*card\s*(?:bill|payment)|cc\s*bill|cred\s*club|card\s*bill\s*payment|self[- ]?transfer|own\s*account)\b/i.test(s);
-  // Check if merchant / VPA / text explicitly references ANOTHER account in my name!
+  const core = stripEmailBoilerplateFooter(clean || '');
+  const coreLow = core.toLowerCase();
+  const merchLow = String(merchant || '').trim().toLowerCase();
+  const vpaLow = String(vpa || '').trim().toLowerCase();
+  const fromUpis = new Set(((fromAcct?.upiIds) || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean));
   const otherAccts = state.accounts.filter(a => a.isSelfAccount !== false && (!fromAcct || !sameId(a.id, fromAcct.id)));
+
+  // 1. Exact own UPI VPA match (counterparty VPA ONLY — never full email body!)
   for (const oa of otherAccts) {
-    if (oa.upiIds) {
-      const upis = oa.upiIds.split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
-      if (vpa && upis.some(u => vpa.toLowerCase() === u || s.includes(u))) {
-        return { isSelf: true, toAccountId: oa.id, note: `Own UPI (${oa.name})` };
-      }
-    }
-    if (oa.last4 && new RegExp(`(?:to|into|toward|card|a\/c|xx+|\\*)\\s*${oa.last4}\\b`, 'i').test(s)) {
-      return { isSelf: true, toAccountId: oa.id, note: `Own A/c ••${oa.last4}` };
-    }
-    if (isCardBill && oa.type === 'card') {
-      return { isSelf: true, toAccountId: oa.id, note: `Card Bill (${oa.name})` };
-    }
-    if (oa.holderName && oa.holderName.length >= 4 && s.includes(oa.holderName.toLowerCase()) && /\b(transfer|neft|imps|upi|self)\b/i.test(s)) {
-      return { isSelf: true, toAccountId: oa.id, note: `Holder match (${oa.name})` };
+    if (!oa.upiIds) continue;
+    const upis = oa.upiIds.split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(u => u && !fromUpis.has(u));
+    if (upis.some(u => (vpaLow && vpaLow === u) || new RegExp(`(?:paid|sent|transferred|credited|deposited)\\s+to\\s+${escRx(u)}\\b`, 'i').test(coreLow))) {
+      return { isSelf: true, toAccountId: oa.id, note: `Own UPI (${oa.name})` };
     }
   }
-  if (isCardBill) return { isSelf: true, toAccountId: otherAccts.find(a => a.type === 'card')?.id || '', note: 'Card Bill / Self-Transfer' };
+
+  // 2. Explicit DESTINATION account last4 match (never match source "debited from A/c XX..."!)
+  const destMatches = [];
+  for (const oa of otherAccts) {
+    if (!oa.last4) continue;
+    const l4 = escRx(oa.last4);
+    const destRx = new RegExp(`(?:transferred|sent|paid|credited|deposited|moved|remitted)\\s+(?:to|into)\\s+(?:your\\s+)?(?:[a-z]+\\s+){0,3}(?:a\/c|acct|account|card|ending(?:\\s+(?:with|in))?)?\\s*(?:no\\.?|number)?\\s*[xX*•\\-]*${l4}\\b|\\b(?:to|into)\\s+(?:a\/c|acct|account|card)\\s*(?:no\\.?|number)?\\s*[xX*•\\-]*${l4}\\b`, 'i');
+    if (destRx.test(coreLow)) destMatches.push(oa);
+  }
+  if (destMatches.length === 1) {
+    return { isSelf: true, toAccountId: destMatches[0].id, note: `Own A/c ••${destMatches[0].last4}` };
+  }
+
+  // 3. Explicit Credit Card bill payment (only auto-pick when exactly 1 card account exists!)
+  const isCardBill = /\b(credit\s*card\s*(?:bill|payment)|cc\s*bill|cred\s*club|card\s*bill\s*payment)\b/i.test(`${merchLow} ${coreLow}`);
+  if (isCardBill) {
+    const cards = otherAccts.filter(a => a.type === 'card');
+    return { isSelf: true, toAccountId: cards.length === 1 ? cards[0].id : '', note: cards.length === 1 ? `Card Bill (${cards[0].name})` : 'Card Bill (pick To Account)' };
+  }
+
+  // 4. Explicit self-transfer / own-account transfer wording (never randomly guess ICICI!)
+  if (/\b(self[- ]?transfer|transfer\s+to\s+own\s+account|own\s+account\s+transfer)\b/i.test(`${merchLow} ${coreLow}`)) {
+    return { isSelf: true, toAccountId: '', note: 'Self-Transfer (pick To Account)' };
+  }
+
+  // 5. Holder name check ONLY on the extracted COUNTERPARTY/MERCHANT — NEVER on greetings like "Hey, Amruth" or "Dear Amruth"!
+  const isGenericMerch = !merchLow || /^(bank debit|bank credit|card spend|review email|bank alert|transfer|dear|hey|hi|customer|self)$/.test(merchLow);
+  if (!isGenericMerch) {
+    const holderMatches = otherAccts.filter(oa => {
+      const h = String(oa.holderName || '').trim().toLowerCase();
+      if (h.length < 4) return false;
+      return merchLow === h || new RegExp(`^\\s*${escRx(h)}(?:\\s+[a-z.]+){0,2}\\s*$`, 'i').test(merchLow);
+    });
+    if (holderMatches.length === 1) {
+      return { isSelf: true, toAccountId: holderMatches[0].id, note: `Holder match (${holderMatches[0].name})` };
+    }
+    if (holderMatches.length > 1) {
+      return { isSelf: true, toAccountId: '', note: 'Own name counterparty (pick To Account)' };
+    }
+  }
+
   return { isSelf: false, toAccountId: '', note: '' };
 }
 
@@ -12098,6 +12147,37 @@ function extractRefId(flat) {
   return '';
 }
 
+function repairFalseSelfTransfers(autoSave = false) {
+  let fixed = 0;
+  (state.pendingImports || []).forEach(p => {
+    if (!p || p.status !== 'pending' || p.type !== 'transfer' || p.matchedRuleId) return;
+    const notes = Array.isArray(p.analysisNotes) ? p.analysisNotes : [];
+    const autoFlagged = notes.some(n => /^Self-Transfer:/i.test(String(n || '')));
+    if (!autoFlagged) return;
+    const fromAcct = p.accountId ? accountById(p.accountId) : null;
+    const flat = decodeHtmlEntities(String(p.rawText || '')).replace(/\s+/g, ' ').trim();
+    const check = detectSelfTransfer(flat, p.merchant, p.vpa, fromAcct);
+    if (!check.isSelf) {
+      const dirRes = classifyDirectionEnglish(flat, p.subject || '');
+      const realType = dirRes.dir || 'expense';
+      p.type = realType;
+      p.dest = realType;
+      p.toAccountId = '';
+      if (p.category === 'Transfer') {
+        p.category = inferCategoryFromText(`${p.subject || ''} ${flat} ${p.merchant || ''} ${p.reason || ''}`, realType);
+      }
+      p.analysisNotes = notes.filter(n => !/^Self-Transfer:/i.test(String(n || '')));
+      if (dirRes.reason && !p.analysisNotes.includes(dirRes.reason)) p.analysisNotes.push(dirRes.reason);
+      fixed++;
+    } else if (!check.toAccountId && p.toAccountId && notes.some(n => /Holder match|Card Bill \/ Self-Transfer/i.test(String(n || '')))) {
+      p.toAccountId = '';
+      fixed++;
+    }
+  });
+  if (fixed && autoSave) save();
+  return fixed;
+}
+
 function repairBadRefIds(autoSave = false) {
   let fixed = 0;
   (state.pendingImports || []).forEach(p => {
@@ -12258,8 +12338,9 @@ function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sm
 /* ---- 1-Tap Simple-English Auto-Sort on Already-Fetched Emails (also rescues false-ignored alerts & repairs bad refIds!) ---- */
 function smartAutoSortPending() {
   const repairedRefs = repairBadRefIds(false);
+  const repairedSelf = repairFalseSelfTransfers(false);
   const autoIgnoreNoise = localStorage.getItem(GMAIL_AUTO_IGNORE_KEY) !== '0';
-  let sortedTx = 0, autoIgnored = 0, rescued = 0, unparsed = 0, changed = repairedRefs;
+  let sortedTx = 0, autoIgnored = 0, rescued = 0, unparsed = 0, changed = repairedRefs + repairedSelf;
   state.pendingImports.forEach(p => {
     const canRescue = p.status === 'ignored' && p.parseStatus === 'ignored_suggested' && p.ignoreReason !== 'Manually ignored';
     if (p.status !== 'pending' && !canRescue) return;
@@ -12276,10 +12357,10 @@ function smartAutoSortPending() {
     if (re.amount > 0) p.amount = re.amount;
     if (re.last4 && !p.last4) p.last4 = re.last4;
     if (re.accountId) p.accountId = re.accountId;
-    if (re.toAccountId) p.toAccountId = re.toAccountId;
+    p.toAccountId = re.type === 'transfer' ? (re.toAccountId || '') : '';
     if (re.refId && (!p.refId || !isRealRefId(p.refId) || (p.refId === p.emailId && isRealRefId(re.refId)))) p.refId = re.refId;
     if (re.merchant && (!p.merchant || /^(review email|bank alert|bank debit|bank credit)$/i.test(p.merchant) || p.merchant === p.vpa || /\s+(?:under|with|via|ref|reference)$/i.test(p.merchant))) p.merchant = re.merchant;
-    if (re.category && (p.category === 'Other' || !p.category)) p.category = re.category;
+    if (re.category && (p.category === 'Other' || !p.category || (p.category === 'Transfer' && re.type !== 'transfer'))) p.category = re.category;
     if (re.reason && (!p.reason || /\s+(?:under|with|via|ref|reference)$/i.test(p.reason))) { p.reason = re.reason; p.reasonSource = re.reasonSource; }
     if (re.channel) p.channel = re.channel;
     if (re.vpa) p.vpa = re.vpa;
@@ -12301,7 +12382,7 @@ function smartAutoSortPending() {
   });
   save();
   renderAll();
-  toast(`🪄 Auto-Sorted: ${sortedTx} TX${rescued ? ` (${rescued} rescued!)` : ''}${repairedRefs ? ` • ${repairedRefs} ref fixed` : ''} • ${autoIgnored} non-TX ignored • ${unparsed} unparsed`, 'ok');
+  toast(`🪄 Auto-Sorted: ${sortedTx} TX${rescued ? ` (${rescued} rescued!)` : ''}${repairedSelf ? ` • ${repairedSelf} transfer fixed` : ''}${repairedRefs ? ` • ${repairedRefs} ref fixed` : ''} • ${autoIgnored} non-TX ignored • ${unparsed} unparsed`, 'ok');
 }
 
 function importPastedSms() {
@@ -12581,6 +12662,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
   if (summary) summary.textContent = `🔄 Fetching ALL emails (${mode} • ${range.label})…`;
   try {
     repairBadRefIds(false);
+    repairFalseSelfTransfers(false);
     const allMsgs = await listAllGmailMessages(q, summary);
     let addedParsed = 0, addedUnparsed = 0, alreadyKnown = 0, dupSkipped = 0, mutedSkipped = 0, nonApprovedSkipped = 0;
     const monthStats = {};
@@ -14614,6 +14696,7 @@ function tryAutoFetchGmailOnOpen() {
    ========================================================= */
 load();
 repairBadRefIds(true);
+repairFalseSelfTransfers(true);
 syncExistingPaidBillsToAccounts();
 checkRevisionAutoFetch();
 initTheme();
