@@ -5674,6 +5674,27 @@ input[type="file"].field::file-selector-button:hover {
       <span>📈 Paying into a <b>Mutual Fund / SIP</b>? Track it as a <b>Transfer</b> into an Investment account so it doesn't count as spending!</span>
       <button class="btn btnSecondary btnSm" id="switchToInvestTransferBtn" type="button">⇄ Make Transfer</button>
     </div>
+    <div id="cfLedgerSyncBox" class="linkLedgerBox hidden" style="margin-top:0.5rem">
+      <label class="driveAutoRow" style="padding:0 0 0.35rem">
+        <input type="checkbox" id="cfSyncToLedger" checked/>
+        <span><b>🤝 Sync with People Ledger automatically</b><small>Creates a linked Ledger entry (or links if one already exists on this date ±3d — no double count!).</small></span>
+      </label>
+      <div class="formGrid2" id="cfLedgerSyncFields">
+        <div>
+          <label class="fieldLabel" for="cfLedgerType" style="margin-top:0">Ledger Type</label>
+          <select class="field" id="cfLedgerType">
+            <option value="out">🤝 Lent (they owe me)</option>
+            <option value="in">🤲 Borrowed (I owe them)</option>
+            <option value="returnin">↩️ Returned (they paid back)</option>
+            <option value="returnout">💵 Repaid / Settled (I paid back)</option>
+          </select>
+        </div>
+        <div>
+          <label class="fieldLabel" for="cfLedgerPerson" style="margin-top:0">Person Name</label>
+          <input class="field" id="cfLedgerPerson" type="text" list="reasonPeopleDatalist" placeholder="e.g. Rohan"/>
+        </div>
+      </div>
+    </div>
     <label class="fieldLabel" for="cfReason">Reason / Note <small>leave blank to prompt later</small></label>
     <input class="field" id="cfReason" type="text" placeholder="Why was this money spent / received / transferred?"/>
     <div class="modalActions">
@@ -6687,7 +6708,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '17.1.0';
+const APP_VERSION = '17.2.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -11145,6 +11166,45 @@ async function deleteAccount(id) {
 }
 
 /* ---- Cashflow (Expense / Income / Transfer) CRUD ---- */
+const LENDING_CAT_TO_TYPE = { Lent: 'out', Borrowed: 'in', Returned: 'returnin', Repaid: 'returnout' };
+const LENDING_TYPE_TO_CAT = { out: 'Lent', in: 'Borrowed', returnin: 'Returned', returnout: 'Repaid' };
+
+function isLendingCategory(cat) {
+  return !!LENDING_CAT_TO_TYPE[String(cat || '')];
+}
+
+function updateCfLedgerSyncBox(syncTypeFromCat = true) {
+  const box = $('cfLedgerSyncBox');
+  if (!box) return;
+  const show = ui.cfType !== 'transfer' && isLendingCategory(ui.cfCategory);
+  box.classList.toggle('hidden', !show);
+  if (!show) return;
+  if (syncTypeFromCat && $('cfLedgerType')) {
+    $('cfLedgerType').value = LENDING_CAT_TO_TYPE[ui.cfCategory] || 'out';
+  }
+  const fields = $('cfLedgerSyncFields');
+  if (fields) fields.classList.toggle('hidden', !$('cfSyncToLedger')?.checked);
+  if ($('cfLedgerPerson') && !$('cfLedgerPerson').value.trim()) {
+    const m = $('cfMerchant')?.value.trim() || '';
+    if (m) $('cfLedgerPerson').value = m;
+  }
+}
+
+function onCfCategoryPick(cat) {
+  ui.cfCategory = cat;
+  if (isLendingCategory(cat)) {
+    const lt = LENDING_CAT_TO_TYPE[cat];
+    const desiredCfType = (lt === 'in' || lt === 'returnin') ? 'income' : 'expense';
+    if ($('cfSyncToLedger')) $('cfSyncToLedger').checked = true;
+    if (ui.cfType !== desiredCfType) {
+      setCfType(desiredCfType);
+      return;
+    }
+  }
+  updateCfInvestTip();
+  updateCfLedgerSyncBox(true);
+}
+
 function setCfType(type) {
   ui.cfType = type;
   document.querySelectorAll('[data-cf-type]').forEach(b => b.classList.toggle('active', b.dataset.cfType === type));
@@ -11155,11 +11215,13 @@ function setCfType(type) {
   if (type === 'income' && !['income', 'invest', 'lending', 'other'].includes(curGroup)) ui.cfCategory = 'Salary';
   if (type === 'expense' && ['income', 'transfer'].includes(curGroup)) ui.cfCategory = 'Food';
   if (type === 'transfer' && !['transfer', 'invest'].includes(curGroup)) ui.cfCategory = 'Transfer';
-  renderCatChips('cfCategoryChips', ui.cfCategory, cat => {
-    ui.cfCategory = cat;
-    updateCfInvestTip();
-  }, type);
+  if (isLendingCategory(ui.cfCategory) && type !== 'transfer') {
+    if (type === 'income' && !['Borrowed', 'Returned'].includes(ui.cfCategory)) ui.cfCategory = 'Returned';
+    if (type === 'expense' && !['Lent', 'Repaid'].includes(ui.cfCategory)) ui.cfCategory = 'Lent';
+  }
+  renderCatChips('cfCategoryChips', ui.cfCategory, onCfCategoryPick, type);
   updateCfInvestTip();
+  updateCfLedgerSyncBox(true);
 }
 
 function updateCfInvestTip() {
@@ -11177,6 +11239,16 @@ function openCashflowModal(type = 'expense', editId = null) {
   $('cfDate').value = c?.date || localDateStr();
   $('cfMerchant').value = c?.merchant || '';
   $('cfReason').value = c?.reason || '';
+  const dl = $('reasonPeopleDatalist');
+  if (dl) {
+    const names = [...new Set([...(state.people || []).map(p => p.name), ...(state.transactions || []).map(t => t.person)].filter(Boolean))].sort();
+    dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+  const linkedTx = c?.linkedTxId ? state.transactions.find(t => sameId(t.id, c.linkedTxId)) : null;
+  if ($('cfSyncToLedger')) $('cfSyncToLedger').checked = linkedTx ? true : isLendingCategory(ui.cfCategory);
+  if ($('cfLedgerType')) $('cfLedgerType').value = linkedTx?.type || LENDING_CAT_TO_TYPE[ui.cfCategory] || 'out';
+  if ($('cfLedgerPerson')) { $('cfLedgerPerson').value = linkedTx?.person || c?.merchant || ''; $('cfLedgerPerson').dataset.touched = c?.linkedTxId ? '1' : ''; }
+  updateCfLedgerSyncBox(!linkedTx);
   populateAccountSelect($('cfAccount'), true, c?.accountId || ui.acctFilterId || (state.accounts[0]?.id || ''));
   populateAccountSelect($('cfToAccount'), true, c?.toAccountId || (state.accounts[1]?.id || ''));
   openModal('cashflowModal');
@@ -11198,28 +11270,42 @@ async function saveCashflow() {
     return;
   }
   const reason = $('cfReason').value.trim();
+  const rawMerchant = type === 'transfer' ? '' : $('cfMerchant').value.trim();
+  const wantsLedgerSync = type !== 'transfer' && isLendingCategory(ui.cfCategory) && ($('cfSyncToLedger') ? $('cfSyncToLedger').checked : true);
+  const ledgerType = wantsLedgerSync ? ($('cfLedgerType')?.value || LENDING_CAT_TO_TYPE[ui.cfCategory] || 'out') : '';
+  const ledgerPerson = wantsLedgerSync ? ($('cfLedgerPerson')?.value.trim() || rawMerchant) : '';
+  if (wantsLedgerSync && !ledgerPerson) {
+    toast('Enter a Person Name to sync this entry with People Ledger.', 'err');
+    $('cfLedgerPerson')?.focus();
+    return;
+  }
+  const finalType = wantsLedgerSync ? ((ledgerType === 'in' || ledgerType === 'returnin') ? 'income' : 'expense') : type;
+  const finalMerchant = rawMerchant || ledgerPerson;
   const needsReason = !reason;
   const old = ui.editingCfId ? state.cashflows.find(x => sameId(x.id, ui.editingCfId)) : null;
   const stamp = nowIso();
   const obj = normalizeCashflow({
     id: old ? old.id : makeId('cf'),
-    type,
+    type: finalType,
     amount,
     date: $('cfDate').value || localDateStr(),
     accountId,
-    toAccountId,
-    merchant: type === 'transfer' ? '' : $('cfMerchant').value.trim(),
+    toAccountId: finalType === 'transfer' ? toAccountId : '',
+    merchant: finalMerchant,
     category: ui.cfCategory || 'Other',
     reason,
     needsReason,
     source: old?.source || 'manual',
     refId: old?.refId || '',
+    dest: wantsLedgerSync ? 'ledger' : (old?.dest || ''),
     linkedTxId: old?.linkedTxId || '',
     linkedBillKey: old?.linkedBillKey || '',
     createdAt: old?.createdAt || stamp,
     updatedAt: stamp
   });
+
   let matchedLedgerTx = null;
+  let ledgerAction = '';
   if (!old && obj.type !== 'transfer') {
     // 1. Check for duplicate cashflow on same date/amount/account/type
     const dupCf = state.cashflows.find(c =>
@@ -11237,7 +11323,7 @@ async function saveCashflow() {
       if (!keepGoing) return;
     }
     // 2. Match against an unlinked Ledger transaction so Account + Ledger never double-count!
-    const lMatch = findBestLedgerTxMatchForCf(obj, '', obj.merchant || obj.reason, { maxDays: 3 });
+    const lMatch = findBestLedgerTxMatchForCf(obj, ledgerType, ledgerPerson || obj.merchant || obj.reason, { maxDays: 3 });
     if (lMatch && lMatch.exactAuto) {
       matchedLedgerTx = lMatch.tx;
     } else if (lMatch) {
@@ -11249,23 +11335,81 @@ async function saveCashflow() {
       if (linkTx) matchedLedgerTx = lMatch.tx;
     }
   }
+
   if (old) state.cashflows = state.cashflows.map(x => sameId(x.id, old.id) ? obj : x);
   else state.cashflows.unshift(obj);
-  if (matchedLedgerTx) linkTxAndCashflow(matchedLedgerTx, obj, obj.accountId);
+
+  // 3. Complete bidirectional Account ↔ People Ledger sync (CREATE new if none exists!)
+  if (wantsLedgerSync) {
+    const existingLinkedTx = obj.linkedTxId ? state.transactions.find(t => sameId(t.id, obj.linkedTxId)) : null;
+    const targetTx = existingLinkedTx || matchedLedgerTx || findBestLedgerTxMatchForCf(obj, ledgerType, ledgerPerson, { maxDays: 3 })?.tx || null;
+    if (targetTx) {
+      Object.assign(targetTx, {
+        type: ledgerType,
+        desc: ledgerPerson,
+        person: ledgerPerson,
+        amount: round2(obj.amount),
+        date: obj.date,
+        note: reason || targetTx.note || '',
+        accountId: obj.accountId || targetTx.accountId || '',
+        linkedCfId: obj.id,
+        updatedAt: stamp
+      });
+      obj.linkedTxId = targetTx.id;
+      obj.dest = 'ledger';
+      matchedLedgerTx = targetTx;
+      ledgerAction = existingLinkedTx ? 'updated' : 'linked';
+    } else {
+      const newTxId = makeId('tx');
+      state.transactions.unshift({
+        id: newTxId,
+        type: ledgerType,
+        desc: ledgerPerson,
+        person: ledgerPerson,
+        amount: round2(obj.amount),
+        date: obj.date,
+        note: reason || obj.category,
+        accountId: obj.accountId || '',
+        linkedCfId: obj.id,
+        createdAt: stamp,
+        updatedAt: stamp
+      });
+      obj.linkedTxId = newTxId;
+      obj.dest = 'ledger';
+      ledgerAction = 'created';
+      addDriveLog('🤝', 'Ledger entry synced', `${ledgerPerson} • ${ru(obj.amount)}`);
+    }
+    ensurePersonExists(ledgerPerson, stamp);
+  } else if (old?.linkedTxId) {
+    // Switched away from Lending or unchecked Sync — unlink cleanly without deleting the Ledger record
+    const prevTx = state.transactions.find(t => sameId(t.id, old.linkedTxId));
+    if (prevTx && sameId(prevTx.linkedCfId, old.id)) {
+      prevTx.linkedCfId = '';
+      prevTx.updatedAt = stamp;
+    }
+    obj.linkedTxId = '';
+    if (obj.dest === 'ledger') obj.dest = obj.type;
+  } else if (matchedLedgerTx) {
+    linkTxAndCashflow(matchedLedgerTx, obj, obj.accountId);
+    ledgerAction = 'linked';
+  }
+
   save();
   closeModal('cashflowModal');
   renderAll();
 
   // If money was transferred without a reason, immediately ask!
-  if (!old && type === 'transfer' && !reason) {
+  if (!old && finalType === 'transfer' && !reason) {
     openReasonModal('cashflow', obj.id);
   } else {
-    toast(
-      matchedLedgerTx
+    const msg = ledgerAction === 'created'
+      ? `🤝 Saved & added to People Ledger (${ledgerPerson})!`
+      : ledgerAction === 'linked'
         ? `🔗 Saved & linked to Ledger (${matchedLedgerTx.person}) — no double entry!`
-        : (old ? 'Entry updated' : `${type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense'} ${ru(amount)} saved`),
-      'ok'
-    );
+        : ledgerAction === 'updated'
+          ? `✏️ Updated Account & People Ledger (${ledgerPerson})`
+          : (old ? 'Entry updated' : `${finalType === 'income' ? 'Income' : finalType === 'transfer' ? 'Transfer' : 'Expense'} ${ru(amount)} saved`);
+    toast(msg, 'ok');
   }
 }
 
@@ -11392,7 +11536,18 @@ function setReasonDest(dest) {
     const lt = $('reasonLedgerType')?.value || 'out';
     reasonSelectedCat = lt === 'in' ? 'Borrowed' : lt === 'returnin' ? 'Returned' : lt === 'returnout' ? 'Repaid' : 'Lent';
   }
-  renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => { reasonSelectedCat = cat; }, ui.reasonDest);
+  renderCatChips('reasonCategoryChips', reasonSelectedCat, cat => {
+    reasonSelectedCat = cat;
+    if (isLendingCategory(cat) && ui.reasonDest !== 'ledger') {
+      if ($('reasonLedgerType')) $('reasonLedgerType').value = LENDING_CAT_TO_TYPE[cat];
+      if ($('reasonLedgerPerson') && !$('reasonLedgerPerson').value.trim()) {
+        $('reasonLedgerPerson').value = $('reasonMerchant')?.value.trim() || '';
+      }
+      setReasonDest('ledger');
+    } else if (isLendingCategory(cat) && ui.reasonDest === 'ledger' && $('reasonLedgerType')) {
+      $('reasonLedgerType').value = LENDING_CAT_TO_TYPE[cat];
+    }
+  }, ui.reasonDest);
   $('reasonSaveBtn').textContent = isIgnore ? 'Mark Ignored' : 'Save & Route';
   refreshReasonRuleMatchCount();
 }
@@ -11587,7 +11742,11 @@ function unlinkPendingSideEffects(p) {
 function saveReasonModal() {
   if (!ui.reasonTarget) return;
   const { kind, id } = ui.reasonTarget;
-  const dest = ui.reasonDest || 'expense';
+  let dest = ui.reasonDest || 'expense';
+  if ((dest === 'expense' || dest === 'income') && isLendingCategory(reasonSelectedCat)) {
+    dest = 'ledger';
+    if ($('reasonLedgerType')) $('reasonLedgerType').value = LENDING_CAT_TO_TYPE[reasonSelectedCat];
+  }
   const stamp = nowIso();
 
   // ---- Route: Ignore (Audit Only) ----
@@ -14822,6 +14981,24 @@ function wireManagerEvents() {
     toast(n ? `🧹 Merged & linked ${n} duplicate pair(s) — balances corrected!` : 'No exact duplicates found.', n ? 'ok' : 'info');
   });
   $('clearAcctFilterBtn').addEventListener('click', () => { ui.acctFilterId = ''; renderManager(); });
+  $('cfSyncToLedger')?.addEventListener('change', () => updateCfLedgerSyncBox(false));
+  $('cfLedgerType')?.addEventListener('change', e => {
+    const lt = e.target.value;
+    const cat = LENDING_TYPE_TO_CAT[lt] || 'Lent';
+    const wantType = (lt === 'in' || lt === 'returnin') ? 'income' : 'expense';
+    ui.cfCategory = cat;
+    if (ui.cfType !== wantType) setCfType(wantType);
+    else {
+      renderCatChips('cfCategoryChips', ui.cfCategory, onCfCategoryPick, ui.cfType);
+      updateCfLedgerSyncBox(false);
+    }
+  });
+  $('cfMerchant')?.addEventListener('input', e => {
+    if ($('cfLedgerPerson') && !ui.editingCfId && isLendingCategory(ui.cfCategory)) {
+      if (!$('cfLedgerPerson').dataset.touched) $('cfLedgerPerson').value = e.target.value;
+    }
+  });
+  $('cfLedgerPerson')?.addEventListener('input', e => { e.target.dataset.touched = e.target.value ? '1' : ''; });
   $('saveCashflowBtn').addEventListener('click', saveCashflow);
   $('exportCfCsvBtn').addEventListener('click', exportCashflowsCsv);
   $('cfYearFilter').addEventListener('change', e => { ui.cfYear = e.target.value; renderManager(); });
