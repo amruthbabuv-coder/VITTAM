@@ -6642,7 +6642,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '16.7.0';
+const APP_VERSION = '16.8.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -12125,7 +12125,12 @@ function isRealRefId(val) {
   const s = String(val || '').trim();
   if (s.length < 6 || s.length > 32) return false;
   if (!/^[A-Za-z0-9]+$/.test(s)) return false;
-  return (s.match(/\d/g) || []).length >= 4;
+  if ((s.match(/\d/g) || []).length < 4) return false;
+  // Reject YYYYMMDD / DDMMYYYY dates, Indian 1800 toll-free numbers & repeated-digit placeholders
+  if (/^(?:20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])|(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])20\d{2})$/.test(s)) return false;
+  if (/^1800\d{4,7}$/.test(s)) return false;
+  if (/^(\d)\1+$/.test(s)) return false;
+  return true;
 }
 
 function extractRefId(flat) {
@@ -12136,8 +12141,8 @@ function extractRefId(flat) {
     /\b(?:utr|rrn)\s*(?:number|no\.?|id)?\s*[:#\-]?\s*([A-Za-z0-9]{6,28})\b/gi,
     // Slash-delimited UPI narration: UPI/586174369848/...
     /\bUPI\/(\d{8,18})(?:\/|\b)/gi,
-    // IMPS / NEFT / RTGS reference code: IMPS-123456789012 or NEFT/AXIN123456789
-    /\b(?:IMPS|NEFT|RTGS)[-\/\s]+([A-Za-z0-9]{8,24})\b/gi
+    // IMPS / NEFT / RTGS reference code (also skips optional date segment like NEFT/20261213/AXISN123456789)
+    /\b(?:IMPS|NEFT|RTGS)[-\/\s]+(?:\d{8}[-\/\s]+)?([A-Za-z0-9]{8,24})\b/gi
   ];
   for (const rx of patterns) {
     for (const m of s.matchAll(rx)) {
@@ -12290,11 +12295,16 @@ function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sm
     notes.push(`Self-Transfer: ${selfCheck.note}`);
   }
 
-  // Strict dedup: exact REAL UTR/RRN only (never English words like "erence" or fallback emailId!)
-  if (!opts.skipDedup && extractedRef && isRealRefId(extractedRef) && (
-    state.pendingImports.some(p => p.refId && isRealRefId(p.refId) && p.refId === extractedRef) ||
-    state.cashflows.some(c => c.refId && isRealRefId(c.refId) && c.refId === extractedRef)
-  )) return null;
+  // Strict dedup: exact REAL UTR/RRN + matching amount & direction (so a 2nd/3rd threaded email with a different TX is NEVER dropped!)
+  if (!opts.skipDedup && extractedRef && isRealRefId(extractedRef)) {
+    const isSameTx = (rec) => {
+      if (!rec.refId || !isRealRefId(rec.refId) || rec.refId !== extractedRef) return false;
+      if (Math.abs((Number(rec.amount) || 0) - amount) >= 0.01) return false;
+      if (rec.type && rec.type !== type) return false;
+      return true;
+    };
+    if (state.pendingImports.some(isSameTx) || state.cashflows.some(isSameTx)) return null;
+  }
 
   // Composite fingerprint ONLY across different sources/senders (never drop 2 real same-day same-amount TXs from the same bank email!)
   if (!opts.skipDedup && !extractedRef) {
@@ -12491,27 +12501,37 @@ function extractEmailBodyText(payload) {
   };
   walk(payload);
   const plainClean = decodeHtmlEntities(plain).trim();
-  const htmlClean = html.trim()
-    ? decodeHtmlEntities(
-        html
-          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-          .replace(/<\/(tr|p|div|li|h[1-6])>/gi, '\n')
-          .replace(/<br\s*\/?>/gi, '\n')
-          .replace(/<\/(td|th)>/gi, ' : ')
-          .replace(/<[^>]+>/g, ' ')
-      ).replace(/[ \t]+/g, ' ').replace(/\s*:\s*\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
-    : '';
+  const htmlToText = raw => decodeHtmlEntities(
+    String(raw || '')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<\/(tr|p|div|li|h[1-6])>/gi, '\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(td|th)>/gi, ' : ')
+      .replace(/<[^>]+>/g, ' ')
+  ).replace(/[ \t]+/g, ' ').replace(/\s*:\s*\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   const txSignalRx = /(?:₹|rs\.?|inr|\bdebited\b|\bcredited\b|\byou paid\b|\bpaid to\b|\breceived\b|\bupi\b|\btransaction\b)/i;
-  const plainIsStub = /html[- ]?enabled|enable html|view (?:this )?(?:email|message) in (?:your )?browser|cannot display html|plain text version/i.test(plainClean);
-  const plainHasTx = txSignalRx.test(plainClean);
+  let htmlUnquoted = html;
+  if (/<div[^>]+class=["'][^"']*gmail_quote|<blockquote/i.test(html)) {
+    const cutIdx = html.search(/<div[^>]+class=["'][^"']*gmail_quote|<blockquote/i);
+    const headTxt = htmlToText(html.slice(0, cutIdx));
+    if (headTxt.length >= 25 && txSignalRx.test(headTxt)) htmlUnquoted = html.slice(0, cutIdx);
+  }
+  const htmlClean = htmlUnquoted.trim() ? htmlToText(htmlUnquoted) : '';
+  let plainCleanTrim = plainClean;
+  const quoteMarkerIdx = plainClean.search(/\n\s*On\s+.{5,120}\bwrote\s*:\s*\n/i);
+  if (quoteMarkerIdx >= 25 && txSignalRx.test(plainClean.slice(0, quoteMarkerIdx))) {
+    plainCleanTrim = plainClean.slice(0, quoteMarkerIdx).trim();
+  }
+  const plainIsStub = /html[- ]?enabled|enable html|view (?:this )?(?:email|message) in (?:your )?browser|cannot display html|plain text version/i.test(plainCleanTrim);
+  const plainHasTx = txSignalRx.test(plainCleanTrim);
   const htmlHasTx = txSignalRx.test(htmlClean);
 
-  if (htmlClean && (plainIsStub || (!plainHasTx && htmlHasTx) || plainClean.length < 40)) {
+  if (htmlClean && (plainIsStub || (!plainHasTx && htmlHasTx) || plainCleanTrim.length < 40)) {
     return htmlClean;
   }
-  if (plainClean && (plainHasTx || !htmlClean)) return plainClean;
-  return htmlClean || plainClean;
+  if (plainCleanTrim && (plainHasTx || !htmlClean)) return plainCleanTrim;
+  return htmlClean || plainCleanTrim;
 }
 
 function buildGmailDateClause() {
@@ -12522,21 +12542,31 @@ function buildGmailDateClause() {
     const after = `${y}/${String(m).padStart(2, '0')}/01`;
     const next = new Date(y, m, 1);
     const before = `${next.getFullYear()}/${String(next.getMonth() + 1).padStart(2, '0')}/01`;
-    return { clause: `after:${after} before:${before}`, from: `${y}-${String(m).padStart(2, '0')}-01`, to: `${y}-${String(m).padStart(2, '0')}-31`, label: ym };
+    const lastDay = new Date(y, m, 0).getDate();
+    return {
+      clause: `after:${after} before:${before}`,
+      from: `${y}-${String(m).padStart(2, '0')}-01`,
+      to: `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`,
+      label: ym,
+      startMs: new Date(y, m - 1, 1).getTime(),
+      endMs: next.getTime()
+    };
   }
   if (mode === 'range') {
     const from = $('gmailRangeFrom')?.value || '';
     const to = $('gmailRangeTo')?.value || localDateStr();
     const parts = [];
+    const fd = from ? parseLocalDate(from) : null;
+    let endMs = Date.now() + 86400000;
     if (from) parts.push(`after:${from.replace(/-/g, '/')}`);
     if (to) {
       const td = parseLocalDate(to);
-      if (td) { td.setDate(td.getDate() + 1); parts.push(`before:${localDateStr(td).replace(/-/g, '/')}`); }
+      if (td) { td.setDate(td.getDate() + 1); endMs = td.getTime(); parts.push(`before:${localDateStr(td).replace(/-/g, '/')}`); }
     }
-    return { clause: parts.join(' ') || 'newer_than:30d', from, to, label: `${from || 'start'} → ${to}` };
+    return { clause: parts.join(' ') || 'newer_than:30d', from, to, label: `${from || 'start'} → ${to}`, startMs: fd ? fd.getTime() : 0, endMs };
   }
   const days = Number(mode) || 30;
-  return { clause: `newer_than:${days}d`, from: '', to: localDateStr(), label: `Last ${days}d` };
+  return { clause: `newer_than:${days}d`, from: '', to: localDateStr(), label: `Last ${days}d`, startMs: Date.now() - (days * 86400000) - 3600000, endMs: Date.now() + 86400000 };
 }
 
 async function listAllGmailMessages(query, statusEl = null) {
@@ -12664,20 +12694,53 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
     repairBadRefIds(false);
     repairFalseSelfTransfers(false);
     const allMsgs = await listAllGmailMessages(q, summary);
+    const queue = [];
+    const seenIds = new Set();
+    const expandedThreads = new Set();
+    let threadExpandedAdded = 0;
+    allMsgs.forEach(m => { if (m && m.id && !seenIds.has(m.id)) { seenIds.add(m.id); queue.push(m); } });
+    const expandApprovedThread = async (threadId) => {
+      if (!threadId || expandedThreads.has(threadId)) return;
+      expandedThreads.add(threadId);
+      try {
+        const th = await gmailFetch('https://gmail.googleapis.com/gmail/v1/users/me/threads/' + encodeURIComponent(threadId) + '?format=minimal');
+        (th.messages || []).forEach(tm => {
+          if (!tm || !tm.id || seenIds.has(tm.id)) return;
+          const ts = Number(tm.internalDate || 0);
+          if (range.startMs && ts && ts < range.startMs) return;
+          if (range.endMs && ts && ts > range.endMs) return;
+          seenIds.add(tm.id);
+          queue.push({ id: tm.id, threadId, fromThreadExpand: true });
+          threadExpandedAdded++;
+        });
+      } catch {}
+    };
+
     let addedParsed = 0, addedUnparsed = 0, alreadyKnown = 0, dupSkipped = 0, mutedSkipped = 0, nonApprovedSkipped = 0;
     const monthStats = {};
 
-    for (let i = 0; i < allMsgs.length; i++) {
-      const m = allMsgs[i];
-      if (!forceRescan && state.importedEmailIds.includes(m.id)) { alreadyKnown++; continue; }
-      if (i % 10 === 0 && summary) summary.textContent = `🔄 Analyzing full email ${i + 1} of ${allMsgs.length}…`;
+    for (let i = 0; i < queue.length; i++) {
+      const m = queue[i];
+      if (!forceRescan && state.importedEmailIds.includes(m.id)) {
+        // Still expand approved bank threads so 2nd/3rd NEW replies inside an existing thread are NEVER missed!
+        if (m.threadId && !expandedThreads.has(m.threadId)) {
+          const prevItem = state.pendingImports.find(p => p.emailId && p.emailId === m.id);
+          if (prevItem && isSenderApproved(prevItem.senderEmail)) await expandApprovedThread(m.threadId);
+        }
+        alreadyKnown++;
+        continue;
+      }
+      if (i % 10 === 0 && summary) summary.textContent = `🔄 Analyzing full email ${i + 1} of ${queue.length}…`;
       const full = await gmailFetch(
         'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent(m.id) + '?format=full'
       );
       const subj = getGmailHeader(full.payload?.headers, 'Subject');
       const fromHdr = getGmailHeader(full.payload?.headers, 'From');
       const dateHdr = getGmailHeader(full.payload?.headers, 'Date');
-      const fallback = dateHdr && !Number.isNaN(Date.parse(dateHdr)) ? localDateStr(new Date(dateHdr)) : localDateStr();
+      const intDate = Number(full.internalDate || 0);
+      const fallback = (dateHdr && !Number.isNaN(Date.parse(dateHdr)))
+        ? localDateStr(new Date(dateHdr))
+        : (intDate ? localDateStr(new Date(intDate)) : localDateStr());
       const mk = fallback.slice(0, 7);
       monthStats[mk] = monthStats[mk] || { fetched: 0, parsed: 0, unparsed: 0, ignored: 0, lastFetchedAt: nowIso() };
       monthStats[mk].fetched++;
@@ -12699,6 +12762,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
         continue;
       }
 
+      if (approved && (full.threadId || m.threadId)) await expandApprovedThread(full.threadId || m.threadId);
       const bodyText = extractEmailBodyText(full.payload);
       const combined = `${subj}\n${bodyText || full.snippet || ''}`;
       // For approved senders, NEVER silently drop ANY email (keepUnparsed = true)!
@@ -12750,7 +12814,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
     setAutoFetchStatus(
       addedParsed > 0
         ? `✓ Checked ${range.label}: ${addedParsed} new TX, ${totalAutoIgnored} Failed/OTP/Promo ignored`
-        : `✓ Checked ${range.label}: ${allMsgs.length} mails scanned, no new TX`,
+        : `✓ Checked ${range.label}: ${queue.length} mails scanned, no new TX`,
       'ok'
     );
     save();
@@ -12759,7 +12823,7 @@ async function fetchGmailAlerts(forceRescan = false, opts = {}) {
 
     const totalNew = addedParsed + addedUnparsed;
     if (summary) {
-      summary.innerHTML = `✅ Checked <b>${allMsgs.length}</b> email(s) (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> real TX • <b>${totalAutoIgnored}</b> auto-sorted Failed/OTP/Promo • <b>${addedUnparsed}</b> unparsed • ${alreadyKnown} already imported${dupSkipped ? ` • ${dupSkipped} duplicate UTR` : ""} • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted.`;
+      summary.innerHTML = `✅ Checked <b>${queue.length}</b> email(s)${threadExpandedAdded ? ` (incl. <b>${threadExpandedAdded}</b> from threads)` : ''} (${mode}, ${esc(range.label)}) • <b>${addedParsed}</b> real TX • <b>${totalAutoIgnored}</b> auto-sorted Failed/OTP/Promo • <b>${addedUnparsed}</b> unparsed • ${alreadyKnown} already imported${dupSkipped ? ` • ${dupSkipped} duplicate UTR` : ""} • ${mutedSkipped} muted • ${nonApprovedSkipped} unlisted.`;
     }
     if (totalNew > 0 || totalAutoIgnored > 0) {
       toast(`Sorted ${addedParsed} TX • ${totalAutoIgnored} Failed/OTP/Promo ignored • ${addedUnparsed} unparsed`, 'ok');
@@ -14386,7 +14450,7 @@ function wireManagerEvents() {
   $('gmailRescanBtn').addEventListener('click', () => fetchGmailAlerts(true));
   $('gmailCheckLatestBtn')?.addEventListener('click', () => {
     fetchGmailAlerts(false, {
-      rangeOverride: { clause: 'newer_than:7d', from: '', to: localDateStr(), label: 'Last 7d (latest)' },
+      rangeOverride: { clause: 'newer_than:7d', from: '', to: localDateStr(), label: 'Last 7d (latest)', startMs: Date.now() - (7 * 86400000) - 3600000, endMs: Date.now() + 86400000 },
       modeOverride: 'hybrid'
     });
   });
@@ -14671,7 +14735,7 @@ function tryAutoFetchGmailOnOpen() {
           gmailTokenExpiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000) - 60000;
           updateGmailUi();
           fetchGmailAlerts(false, {
-            rangeOverride: { clause: 'newer_than:7d', from: '', to: localDateStr(), label: 'Last 7d (auto)' },
+            rangeOverride: { clause: 'newer_than:7d', from: '', to: localDateStr(), label: 'Last 7d (auto)', startMs: Date.now() - (7 * 86400000) - 3600000, endMs: Date.now() + 86400000 },
             modeOverride: 'hybrid',
             silent: true
           });
