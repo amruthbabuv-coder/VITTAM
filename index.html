@@ -6549,21 +6549,24 @@ input[type="file"].field::file-selector-button:hover {
         <div id="importSmsPanel" class="hidden">
           <div class="sectionSub" style="margin-bottom:0.45rem">Paste one or more bank SMS/UPI alert emails below (one per blank line). VITTAM extracts amount, merchant, VPA, account last 4 digits, date, available balance, and UTR!</div>
           <textarea class="field" id="smsPasteInput" rows="5" placeholder="e.g. Rs.450.00 debited from A/c XX1234 on 22-12-26 to SWIGGY UPI Ref 435612345678"></textarea>
-          <div class="modalActions">
-            <button class="btn btnSecondary btnSm" id="smsSampleBtn" type="button">✨ Try Sample Alerts</button>
+          <div class="modalActions" style="flex-wrap:wrap">
+            <button class="btn btnSecondary btnSm" id="smsPasteClipboardBtn" type="button">📋 Paste &amp; Read SMS</button>
+            <button class="btn btnSecondary btnSm" id="smsSampleBtn" type="button">✨ Sample</button>
             <button class="btn btnPrimary btnSm" id="smsParseBtn" type="button">🔍 Parse &amp; Queue</button>
           </div>
           <details style="margin-top:0.65rem">
-            <summary style="cursor:pointer;font-size:0.75rem;font-weight:750;color:var(--blue)">📲 Link incoming Android SMS automatically (MacroDroid / Share)</summary>
-            <div class="formHint" style="margin-top:0.35rem;line-height:1.48">
-              Browsers block websites from reading your SMS inbox silently. Two easy zero-cost bridges work with VITTAM:<br/>
-              <b>1. Instant Share:</b> Install VITTAM as an app on Android → long-press any bank SMS → <b>Share → VITTAM</b>. It imports &amp; deduplicates against Gmail automatically.<br/>
-              <b>2. Auto-Forward (MacroDroid):</b> Create a MacroDroid rule:<br/>
-              • <i>Trigger:</i> SMS Received (any bank sender or contains <code>debited</code>/<code>credited</code>)<br/>
-              • <i>Action:</i> Open Website (Encode URL) →<br/>
+            <summary style="cursor:pointer;font-size:0.75rem;font-weight:750;color:var(--blue)">📲 Google Messages → VITTAM (Share / MacroDroid / Copy)</summary>
+            <div class="formHint" style="margin-top:0.35rem;line-height:1.5">
+              Web apps can't silently read your Android SMS inbox, so use any of these 3 bridges with <b>Google Messages</b>:<br/>
+              <b>1. One-tap Copy &amp; Paste (works everywhere):</b> In Google Messages, long-press SMS → <b>Copy</b> → open VITTAM → tap <b>📋 Paste &amp; Read SMS</b> above.<br/>
+              <b>2. Share → VITTAM (Android app):</b> Because Android caches the Share menu from install time, <b>uninstall the old VITTAM app icon first</b>, open this page in Chrome, tap <b>⋮ → Install app</b> (verify <i>Settings → Apps → VITTAM</i> exists — not just a shortcut). Then Google Messages → long-press SMS → <b>⋮ → Share → VITTAM</b>.<br/>
+              <b>3. Auto-Forward (MacroDroid — free):</b><br/>
+              • <i>Trigger:</i> <b>SMS Received</b> (or <b>Notification Received → Google Messages</b>) containing <code>debited|credited|Rs|INR|UPI</code><br/>
+              • <i>Action:</i> <b>Open Website</b> (enable URL encode) →<br/>
               <code style="word-break:break-all;display:block;margin:0.3rem 0;padding:0.35rem 0.45rem;background:var(--card-subtle);border:1px solid var(--line);border-radius:8px">https://amruthbabuv-coder.github.io/VITTAM/?sms={sms_message}</code>
-              <button class="btn btnSecondary btnSm" id="copySmsWebhookUrlBtn" type="button" style="margin-top:0.2rem">📋 Copy MacroDroid URL</button>
-              <div style="margin-top:0.35rem">✅ <b>Zero double-entry:</b> VITTAM automatically merges matching <b>Gmail + SMS</b> alerts (by RRN/UTR or amount+date+account) and combines opposite debit/credit legs of self-transfers into one <code>From → To</code> entry!</div>
+              <i>Tip:</i> Prefer non-interrupting? Use MacroDroid's <b>Display Notification</b> action ("Tap to log in VITTAM") with the same URL on tap!<br/>
+              <button class="btn btnSecondary btnSm" id="copySmsWebhookUrlBtn" type="button" style="margin-top:0.25rem">📋 Copy MacroDroid URL</button>
+              <div style="margin-top:0.35rem">✅ <b>Zero double-entry:</b> VITTAM automatically merges matching <b>Gmail + SMS</b> alerts and combines opposite self-transfer legs into one <code>From → To</code> entry!</div>
             </div>
           </details>
         </div>
@@ -7235,7 +7238,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '18.1.0';
+const APP_VERSION = '18.2.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -13631,7 +13634,7 @@ async function importIncomingAlertTexts(blocks, source = 'sms') {
 function checkIncomingSmsUrlParams() {
   try {
     const url = new URL(location.href);
-    let raw = url.searchParams.get('sms') || url.searchParams.get('text') || '';
+    let raw = url.searchParams.get('sms') || url.searchParams.get('text') || url.searchParams.get('title') || '';
     if (!raw && url.hash && url.hash.includes('sms=')) {
       const m = url.hash.match(/sms=([^&]+)/);
       if (m) raw = decodeURIComponent(m[1].replace(/\+/g, ' '));
@@ -16212,6 +16215,22 @@ function wireManagerEvents() {
   $('copySmsWebhookUrlBtn')?.addEventListener('click', () => {
     const u = 'https://amruthbabuv-coder.github.io/VITTAM/?sms={sms_message}';
     navigator.clipboard?.writeText(u).then(() => toast('📋 MacroDroid URL copied!', 'ok')).catch(() => toast(u, 'info'));
+  });
+  $('smsPasteClipboardBtn')?.addEventListener('click', async () => {
+    try {
+      if (!navigator.clipboard?.readText) {
+        toast('Clipboard read not supported here — long-press the box and tap Paste.', 'info');
+        $('smsPasteInput')?.focus();
+        return;
+      }
+      const txt = (await navigator.clipboard.readText() || '').trim();
+      if (!txt) { toast('Clipboard is empty — copy a bank SMS from Google Messages first.', 'info'); return; }
+      $('smsPasteInput').value = txt;
+      await importPastedSms();
+    } catch {
+      toast('Clipboard permission blocked — long-press the box and tap Paste.', 'info');
+      $('smsPasteInput')?.focus();
+    }
   });
   $('smsParseBtn').addEventListener('click', importPastedSms);
 }

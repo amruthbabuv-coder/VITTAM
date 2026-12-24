@@ -1,4 +1,5 @@
 {
+  "id": "/VITTAM/",
   "name": "VITTAM — Money. Made Clear.",
   "short_name": "VITTAM",
   "description": "Personal finance ledger, Money Manager (accounts, wallets, Gmail/SMS alerts), monthly bills matrix, renewals, and Gantt to-do planner — synced to Google Drive.",
@@ -8,10 +9,14 @@
   "orientation": "portrait-primary",
   "background_color": "#f3f6fb",
   "theme_color": "#0d1d3a",
-  "categories": ["finance", "productivity"],
+  "categories": [
+    "finance",
+    "productivity"
+  ],
   "share_target": {
-    "action": "./index.html",
+    "action": "https://amruthbabuv-coder.github.io/VITTAM/index.html",
     "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
     "params": {
       "title": "title",
       "text": "sms",
@@ -23,13 +28,25 @@
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
