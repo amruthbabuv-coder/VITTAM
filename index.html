@@ -5358,6 +5358,7 @@ input[type="file"].field::file-selector-button:hover {
           <div class="sectionSub" id="cfSubtitle">All income, expenses, and transfers</div>
         </div>
         <div class="sectionActions">
+          <button class="btn btnSecondary btnSm hidden" id="dedupeLedgerBtn" type="button">🧹 Fix Duplicates</button>
           <button class="btn btnSecondary btnSm hidden" id="clearAcctFilterBtn" type="button">All Accounts</button>
           <button class="btn btnSecondary btnSm" id="exportCfCsvBtn" type="button">⬇ CSV</button>
         </div>
@@ -6686,7 +6687,7 @@ const FONT_SIZE_KEY = 'money_balance_font_scale_v1';
 const THEME_KEY = 'vittam_theme_v1';
 const BACKUP_CYCLE_DAYS = 7;
 
-const APP_VERSION = '17.0.0';
+const APP_VERSION = '17.1.0';
 const APP_VERSION_KEY = 'vittam_app_version_v1';
 const DRIVE_BACKUP_FOLDER_NAME = 'Backups';
 const DRIVE_BACKUP_FOLDER_ID_KEY = 'vittam_drive_backup_folder_id_v1';
@@ -6710,6 +6711,8 @@ const GEMINI_KEY_STORAGE = 'vittam_gemini_api_key_v1';
 const GEMINI_MODEL_STORAGE = 'vittam_gemini_model_v1';
 const GEMINI_AUTO_STORAGE = 'vittam_gemini_auto_v1';
 const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const CASH_WALLET_ID = 'acct_cash_wallet';
+const CASH_WALLET_SEEDED_KEY = 'vittam_cash_wallet_seeded_v1';
 const DRIVE_DELETED_TX_KEY = 'vittam_deleted_transactions_v1';
 
 const DEVICE_ID = localStorage.getItem(DRIVE_DEVICE_KEY) ||
@@ -8154,21 +8157,226 @@ function openTx(type = 'out', editId = null, prefill = null) {
   setTimeout(() => ($('txPerson').value ? $('txAmount') : $('txNewPerson')).focus(), 60);
 }
 
-function syncLedgerTxToAccount(tx, accountId) {
+/* ---- Cash / Wallet Account & Zero Double-Entry Cross-Sync Matcher ---- */
+function getCashWalletAccount() {
+  return (state.accounts || []).find(a => a.id === CASH_WALLET_ID || a.type === 'cash') || null;
+}
+
+function ensureCashWalletAccount(autoSave = false) {
+  if (getCashWalletAccount()) return false;
+  if (localStorage.getItem(CASH_WALLET_SEEDED_KEY) === '1') return false;
+  const stamp = nowIso();
+  const cashAcct = normalizeAccount({
+    id: CASH_WALLET_ID,
+    name: 'Cash / Wallet',
+    type: 'cash',
+    last4: '',
+    institution: 'Cash in Hand',
+    holderName: state.profile?.name || '',
+    isSelfAccount: true,
+    openingBalance: 0,
+    color: '#0a8f65',
+    createdAt: stamp,
+    updatedAt: stamp
+  });
+  if (!cashAcct) return false;
+  state.accounts.push(cashAcct);
+  localStorage.setItem(CASH_WALLET_SEEDED_KEY, '1');
+  if (autoSave) save();
+  return true;
+}
+
+function dateDiffDays(d1, d2) {
+  const a = parseLocalDate(String(d1 || '').slice(0, 10));
+  const b = parseLocalDate(String(d2 || '').slice(0, 10));
+  if (!a || !b) return 9999;
+  return Math.round(Math.abs(a.getTime() - b.getTime()) / 86400000);
+}
+
+function namesLikelyMatch(a, b) {
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9s]/g, ' ').replace(/s+/g, ' ').trim();
+  const na = norm(a), nb = norm(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  if (na.length >= 3 && nb.includes(na)) return true;
+  if (nb.length >= 3 && na.includes(nb)) return true;
+  const stop = new Set(['the','and','for','upi','to','from','bank','paid','sent','received','payment','transfer','account','lent','borrowed','returned','repaid','other']);
+  const ta = na.split(' ').filter(w => w.length >= 3 && !stop.has(w));
+  const tb = new Set(nb.split(' ').filter(w => w.length >= 3 && !stop.has(w)));
+  return ta.some(w => tb.has(w));
+}
+
+function txDirectionMatchesCf(txType, cfType) {
+  if (cfType === 'transfer') return false;
+  return (incoming(txType) ? 'income' : 'expense') === cfType;
+}
+
+function formatFlowPath(item, kind = 'cashflow') {
+  const acctStr = id => {
+    const a = accountById(id);
+    return a ? `${ACCT_TYPE_META[a.type]?.icon || '🏦'} ${a.name}${a.last4 ? ' ••' + a.last4 : ''}` : 'Unassigned';
+  };
+  if (kind === 'ledger') {
+    const a = item.accountId ? acctStr(item.accountId) : 'No account';
+    const person = item.person || item.desc || 'Person';
+    return incoming(item.type) ? `${person} → ${a}` : `${a} → ${person}`;
+  }
+  if (item.type === 'transfer') return `${acctStr(item.accountId)} → ${acctStr(item.toAccountId)}`;
+  const other = item.merchant || item.category || 'Counterparty';
+  return item.type === 'income' ? `${other} → ${acctStr(item.accountId)}` : `${acctStr(item.accountId)} → ${other}`;
+}
+
+function findBestCashflowMatchForTx(tx, accountId = '', opts = {}) {
+  if (!tx || !(Number(tx.amount) > 0)) return null;
+  const maxDays = opts.maxDays ?? 3;
+  const cfType = incoming(tx.type) ? 'income' : 'expense';
+  const catMap = { out: 'Lent', in: 'Borrowed', returnin: 'Returned', returnout: 'Repaid' };
+  const targetCat = catMap[tx.type] || '';
+  const amt = round2(tx.amount);
+  let best = null;
+  for (const c of (state.cashflows || [])) {
+    if (c.type !== cfType) continue;
+    if (c.linkedTxId && !sameId(c.linkedTxId, tx.id)) continue;
+    if (Math.abs(round2(c.amount) - amt) >= 0.01) continue;
+    const diff = dateDiffDays(c.date, tx.date);
+    if (diff > maxDays) continue;
+    const sameAcct = !!(accountId && c.accountId && sameId(c.accountId, accountId));
+    const nameHit = namesLikelyMatch(tx.person || tx.desc, `${c.merchant || ''} ${c.reason || ''}`);
+    let score = 0;
+    if (sameAcct) score += 50;
+    if (nameHit) score += 40;
+    if (diff === 0) score += 30;
+    else if (diff === 1) score += 15;
+    else score += 5;
+    if (c.category === targetCat) score += 20;
+    if (c.source === 'gmail' || c.source === 'sms') score += 10;
+    const exactAuto = (diff === 0 && (sameAcct || nameHit)) || score >= 75;
+    if (!best || score > best.score || (score === best.score && diff < best.diffDays)) {
+      best = { cf: c, score, diffDays: diff, sameAcct, nameHit, exactAuto };
+    }
+  }
+  return best;
+}
+
+function findBestLedgerTxMatchForCf(cf, ledgerType = '', person = '', opts = {}) {
+  if (!cf || cf.type === 'transfer' || !(Number(cf.amount) > 0)) return null;
+  const maxDays = opts.maxDays ?? 3;
+  const amt = round2(cf.amount);
+  let best = null;
+  for (const t of (state.transactions || [])) {
+    if (!txDirectionMatchesCf(t.type, cf.type)) continue;
+    if (t.linkedCfId && !sameId(t.linkedCfId, cf.id)) continue;
+    if (Math.abs(round2(t.amount) - amt) >= 0.01) continue;
+    const diff = dateDiffDays(t.date, cf.date);
+    if (diff > maxDays) continue;
+    const sameAcct = !!(cf.accountId && t.accountId && sameId(t.accountId, cf.accountId));
+    const nameHit = namesLikelyMatch(person || cf.merchant || cf.reason, `${t.person || ''} ${t.desc || ''} ${t.note || ''}`);
+    let score = 0;
+    if (sameAcct) score += 50;
+    if (nameHit) score += 40;
+    if (ledgerType && t.type === ledgerType) score += 20;
+    if (diff === 0) score += 30;
+    else if (diff === 1) score += 15;
+    else score += 5;
+    const exactAuto = (diff === 0 && (sameAcct || nameHit)) || score >= 75;
+    if (!best || score > best.score || (score === best.score && diff < best.diffDays)) {
+      best = { tx: t, score, diffDays: diff, sameAcct, nameHit, exactAuto };
+    }
+  }
+  return best;
+}
+
+function linkTxAndCashflow(tx, cf, preferredAcctId = '') {
+  if (!tx || !cf) return;
+  const stamp = nowIso();
+  const finalAcct = preferredAcctId || cf.accountId || tx.accountId || '';
+  tx.linkedCfId = cf.id;
+  if (finalAcct) tx.accountId = finalAcct;
+  tx.updatedAt = stamp;
+  cf.linkedTxId = tx.id;
+  if (finalAcct && !cf.accountId) cf.accountId = finalAcct;
+  if (!cf.merchant && (tx.person || tx.desc)) cf.merchant = tx.person || tx.desc;
+  cf.needsReason = false;
+  cf.dest = 'ledger';
+  cf.updatedAt = stamp;
+}
+
+function findDuplicateAccountLedgerPairs() {
+  const unlinkedPairs = [];
+  const usedCf = new Set();
+  const usedTx = new Set();
+  (state.transactions || []).forEach(t => {
+    if (t.linkedCfId || usedTx.has(String(t.id))) return;
+    const m = findBestCashflowMatchForTx(t, t.accountId || '', { maxDays: 2 });
+    if (m && m.exactAuto && !usedCf.has(String(m.cf.id))) {
+      usedTx.add(String(t.id));
+      usedCf.add(String(m.cf.id));
+      unlinkedPairs.push({ tx: t, cf: m.cf, reason: m.diffDays === 0 ? 'Same date & amount' : `Within ${m.diffDays}d` });
+    }
+  });
+  // Also catch duplicate cashflows where one is source==='ledger' mirroring a real gmail/sms/manual cashflow!
+  const dupCfIds = [];
+  (state.cashflows || []).forEach(c => {
+    if (c.source !== 'ledger' || !c.linkedTxId) return;
+    const mirror = (state.cashflows || []).find(o =>
+      !sameId(o.id, c.id) &&
+      !o.linkedTxId &&
+      o.source !== 'ledger' &&
+      o.type === c.type &&
+      Math.abs(round2(o.amount) - round2(c.amount)) < 0.01 &&
+      dateDiffDays(o.date, c.date) <= 2 &&
+      ((o.accountId && c.accountId && sameId(o.accountId, c.accountId)) || namesLikelyMatch(o.merchant, c.merchant))
+    );
+    if (mirror) {
+      const tx = state.transactions.find(t => sameId(t.id, c.linkedTxId));
+      if (tx) dupCfIds.push({ dropCf: c, keepCf: mirror, tx });
+    }
+  });
+  return { unlinkedPairs, dupCfIds, total: unlinkedPairs.length + dupCfIds.length };
+}
+
+function autoDedupeExactAccountLedgerPairs(autoSave = false) {
+  const { unlinkedPairs, dupCfIds } = findDuplicateAccountLedgerPairs();
+  let fixed = 0;
+  unlinkedPairs.forEach(({ tx, cf }) => {
+    linkTxAndCashflow(tx, cf, tx.accountId || cf.accountId || '');
+    fixed++;
+  });
+  dupCfIds.forEach(({ dropCf, keepCf, tx }) => {
+    linkTxAndCashflow(tx, keepCf, keepCf.accountId || dropCf.accountId || '');
+    state.cashflows = state.cashflows.filter(x => !sameId(x.id, dropCf.id));
+    markRecordDeleted('cashflow', dropCf.id);
+    // Repoint any pendingImport that referenced dropCf
+    (state.pendingImports || []).forEach(p => {
+      if (sameId(p.linkedCfId, dropCf.id)) p.linkedCfId = keepCf.id;
+    });
+    fixed++;
+  });
+  if (fixed && autoSave) save();
+  return fixed;
+}
+
+function syncLedgerTxToAccount(tx, accountId, opts = {}) {
   const stamp = nowIso();
   const cfType = incoming(tx.type) ? 'income' : 'expense';
   const catMap = { out: 'Lent', in: 'Borrowed', returnin: 'Returned', returnout: 'Repaid' };
   const reason = tx.note || `${typeLabel(tx.type)} • ${tx.person}`;
 
   if (!accountId) {
-    // Unlink / remove any previously linked cashflow
+    // Unlink cleanly — ONLY delete cashflow if it was created purely by Ledger (never delete real bank/Gmail cashflows!)
     if (tx.linkedCfId) {
-      state.cashflows = state.cashflows.filter(c => !sameId(c.id, tx.linkedCfId));
-      markRecordDeleted('cashflow', tx.linkedCfId);
+      const linked = state.cashflows.find(c => sameId(c.id, tx.linkedCfId));
+      if (linked && linked.source === 'ledger') {
+        state.cashflows = state.cashflows.filter(c => !sameId(c.id, linked.id));
+        markRecordDeleted('cashflow', linked.id);
+      } else if (linked) {
+        linked.linkedTxId = '';
+        linked.updatedAt = stamp;
+      }
       tx.linkedCfId = '';
     }
     tx.accountId = '';
-    return;
+    return { action: 'unlinked', cf: null };
   }
 
   tx.accountId = accountId;
@@ -8179,35 +8387,52 @@ function syncLedgerTxToAccount(tx, accountId) {
       amount: round2(tx.amount),
       date: tx.date,
       accountId,
-      merchant: tx.person,
-      category: catMap[tx.type] || 'Other',
-      reason,
+      merchant: existing.source === 'ledger' ? tx.person : (existing.merchant || tx.person),
+      category: catMap[tx.type] || existing.category || 'Other',
+      reason: existing.source === 'ledger' ? reason : (existing.reason || reason),
       needsReason: false,
       linkedTxId: tx.id,
       updatedAt: stamp
     });
-  } else {
-    const cf = normalizeCashflow({
-      id: makeId('cf'),
-      type: cfType,
-      amount: round2(tx.amount),
-      date: tx.date,
-      accountId,
-      merchant: tx.person,
-      category: catMap[tx.type] || 'Other',
-      reason,
-      needsReason: false,
-      source: 'ledger',
-      linkedTxId: tx.id,
-      createdAt: stamp,
-      updatedAt: stamp
-    });
-    tx.linkedCfId = cf.id;
-    state.cashflows.unshift(cf);
+    return { action: 'updated', cf: existing };
   }
+
+  // Check for an EXISTING unlinked cashflow with matching amount/direction/date before creating a duplicate!
+  if (opts.matchCf) {
+    linkTxAndCashflow(tx, opts.matchCf, accountId);
+    return { action: 'linked', cf: opts.matchCf };
+  }
+  if (!opts.forceCreate) {
+    const m = findBestCashflowMatchForTx(tx, accountId, { maxDays: 3 });
+    if (m && m.exactAuto) {
+      linkTxAndCashflow(tx, m.cf, accountId);
+      return { action: 'linked', cf: m.cf };
+    }
+  }
+
+  const cf = normalizeCashflow({
+    id: makeId('cf'),
+    type: cfType,
+    amount: round2(tx.amount),
+    date: tx.date,
+    accountId,
+    merchant: tx.person,
+    category: catMap[tx.type] || 'Other',
+    reason,
+    needsReason: false,
+    source: 'ledger',
+    linkedTxId: tx.id,
+    createdAt: stamp,
+    updatedAt: stamp
+  });
+  tx.linkedCfId = cf.id;
+  state.cashflows.unshift(cf);
+  return { action: 'created', cf };
 }
 
-function saveTransaction() {
+
+
+async function saveTransaction() {
   const selected = $('txPerson').value.trim();
   const typed = $('txNewPerson').value.trim();
   const person = selected || typed;
@@ -8254,7 +8479,21 @@ function saveTransaction() {
     addDriveLog('➕', 'Ledger entry added', `${person} • ${ru(amount)}`);
   }
 
-  syncLedgerTxToAccount(savedTx, accountId);
+  let syncOpts = {};
+  if (accountId && !savedTx.linkedCfId) {
+    const candidate = findBestCashflowMatchForTx(savedTx, accountId, { maxDays: 3 });
+    if (candidate && candidate.exactAuto) {
+      syncOpts = { matchCf: candidate.cf };
+    } else if (candidate) {
+      const linkIt = await askConfirm(
+        'Match Existing Account Entry?',
+        `Found an unlinked ${ru(candidate.cf.amount)} entry on ${formatDateFull(candidate.cf.date)} (${candidate.cf.merchant || candidate.cf.category} in ${accountById(candidate.cf.accountId)?.name || 'Unassigned'}). Link to it instead of creating a duplicate?`,
+        'Link (No Duplicate)'
+      );
+      syncOpts = linkIt ? { matchCf: candidate.cf } : { forceCreate: true };
+    }
+  }
+  const syncRes = syncLedgerTxToAccount(savedTx, accountId, syncOpts);
   save();
   const activePersonOpen = $('personModal').classList.contains('open') ? person : null;
   closeModal('txModal');
@@ -8262,9 +8501,11 @@ function saveTransaction() {
   renderManager();
   if (activePersonOpen) openPersonFolder(activePersonOpen);
   toast(
-    accountId
-      ? `${typeLabel(state.type)} ${ru(amount)} saved & synced with ${accountById(accountId)?.name || 'account'}!`
-      : `${typeLabel(state.type)} ${ru(amount)} saved`,
+    syncRes.action === 'linked'
+      ? `🔗 Matched & linked with existing ${accountById(accountId)?.name || 'account'} entry (no double count!)`
+      : accountId
+        ? `${typeLabel(state.type)} ${ru(amount)} saved & synced with ${accountById(accountId)?.name || 'account'}!`
+        : `${typeLabel(state.type)} ${ru(amount)} saved`,
     'ok'
   );
 }
@@ -8517,7 +8758,7 @@ function renderMoney() {
           <div class="txIcon ${esc(t.type)}">${typeIcon(t.type)}</div>
           <div class="txInfo">
             <div class="txName">${esc(t.person || t.desc)}</div>
-            <div class="txMeta"><span>${esc(formatDateFull(t.date))}</span><span class="txTypeTag">${esc(typeLabel(t.type))}</span>${t.accountId && accountById(t.accountId) ? `<span class="linkedBadge">🔗 ${esc(accountById(t.accountId).name)}</span>` : ''}</div>
+            <div class="txMeta"><span>${esc(formatDateFull(t.date))}</span><span class="txTypeTag">${esc(typeLabel(t.type))}</span>${t.accountId && accountById(t.accountId) ? `<span class="linkedBadge">🔗 ${esc(formatFlowPath(t, 'ledger'))}</span>` : ''}</div>
             ${t.note ? `<div class="txNoteLine">${esc(t.note)}</div>` : ''}
           </div>
           <div class="txRight">
@@ -8592,7 +8833,7 @@ function openPersonFolder(name) {
           <div class="txIcon ${esc(t.type)}">${typeIcon(t.type)}</div>
           <div class="txInfo">
             <div class="txName">${esc(typeLabel(t.type))}</div>
-            <div class="txMeta"><span>${esc(formatDateFull(t.date))}</span><span>• Balance: <b>${after === 0 ? '₹0' : (after > 0 ? '+' : '−') + ru(Math.abs(after))}</b></span></div>
+            <div class="txMeta"><span>${esc(formatDateFull(t.date))}</span>${t.accountId && accountById(t.accountId) ? `<span class="linkedBadge">🔗 ${esc(formatFlowPath(t, 'ledger'))}</span>` : ''}<span>• Balance: <b>${after === 0 ? '₹0' : (after > 0 ? '+' : '−') + ru(Math.abs(after))}</b></span></div>
             ${t.note ? `<div class="txNoteLine">${esc(t.note)}</div>` : ''}
           </div>
           <div class="txRight">
@@ -10942,7 +11183,7 @@ function openCashflowModal(type = 'expense', editId = null) {
   setTimeout(() => $('cfAmount').focus(), 60);
 }
 
-function saveCashflow() {
+async function saveCashflow() {
   const amount = Number($('cfAmount').value);
   if (!Number.isFinite(amount) || amount <= 0) {
     toast('Please enter a valid amount.', 'err');
@@ -10978,17 +11219,53 @@ function saveCashflow() {
     createdAt: old?.createdAt || stamp,
     updatedAt: stamp
   });
+  let matchedLedgerTx = null;
+  if (!old && obj.type !== 'transfer') {
+    // 1. Check for duplicate cashflow on same date/amount/account/type
+    const dupCf = state.cashflows.find(c =>
+      c.type === obj.type &&
+      Math.abs(round2(c.amount) - round2(obj.amount)) < 0.01 &&
+      dateDiffDays(c.date, obj.date) <= 1 &&
+      ((!obj.accountId && !c.accountId) || sameId(c.accountId, obj.accountId))
+    );
+    if (dupCf) {
+      const keepGoing = await askConfirm(
+        'Possible Duplicate Entry',
+        `You already have ${ru(dupCf.amount)} (${dupCf.merchant || dupCf.category}) on ${formatDateFull(dupCf.date)} in ${accountById(dupCf.accountId)?.name || 'Unassigned'}. Save as a separate entry anyway?`,
+        'Save Anyway'
+      );
+      if (!keepGoing) return;
+    }
+    // 2. Match against an unlinked Ledger transaction so Account + Ledger never double-count!
+    const lMatch = findBestLedgerTxMatchForCf(obj, '', obj.merchant || obj.reason, { maxDays: 3 });
+    if (lMatch && lMatch.exactAuto) {
+      matchedLedgerTx = lMatch.tx;
+    } else if (lMatch) {
+      const linkTx = await askConfirm(
+        'Link to Existing Ledger Entry?',
+        `Matches ${typeLabel(lMatch.tx.type)} ${ru(lMatch.tx.amount)} with ${lMatch.tx.person} on ${formatDateFull(lMatch.tx.date)}. Link both together?`,
+        'Link Entry'
+      );
+      if (linkTx) matchedLedgerTx = lMatch.tx;
+    }
+  }
   if (old) state.cashflows = state.cashflows.map(x => sameId(x.id, old.id) ? obj : x);
   else state.cashflows.unshift(obj);
+  if (matchedLedgerTx) linkTxAndCashflow(matchedLedgerTx, obj, obj.accountId);
   save();
   closeModal('cashflowModal');
-  renderManager();
+  renderAll();
 
   // If money was transferred without a reason, immediately ask!
   if (!old && type === 'transfer' && !reason) {
     openReasonModal('cashflow', obj.id);
   } else {
-    toast(old ? 'Entry updated' : `${type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense'} ${ru(amount)} saved`, 'ok');
+    toast(
+      matchedLedgerTx
+        ? `🔗 Saved & linked to Ledger (${matchedLedgerTx.person}) — no double entry!`
+        : (old ? 'Entry updated' : `${type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense'} ${ru(amount)} saved`),
+      'ok'
+    );
   }
 }
 
@@ -11444,13 +11721,17 @@ function saveReasonModal() {
     let txId = '';
     if (dest === 'ledger') {
       const existingTx = pRef.linkedTxId ? state.transactions.find(t => sameId(t.id, pRef.linkedTxId)) : null;
-      if (existingTx) {
-        Object.assign(existingTx, {
-          type: ledgerType, desc: ledgerPerson, person: ledgerPerson, amount: edAmount,
-          date: edDate, note: reason, accountId: reflectAcct ? accountId : '',
+      const autoTxMatch = !existingTx
+        ? findBestLedgerTxMatchForCf({ id: cf?.id || '', type: edType, amount: edAmount, date: edDate, accountId, merchant: ledgerPerson }, ledgerType, ledgerPerson, { maxDays: 3 })?.tx
+        : null;
+      const targetTx = existingTx || autoTxMatch;
+      if (targetTx) {
+        Object.assign(targetTx, {
+          type: ledgerType, desc: ledgerPerson || targetTx.desc, person: ledgerPerson || targetTx.person, amount: edAmount,
+          date: targetTx.date || edDate, note: targetTx.note || reason, accountId: reflectAcct ? (accountId || targetTx.accountId) : '',
           linkedCfId: cf ? cf.id : '', updatedAt: stamp
         });
-        txId = existingTx.id;
+        txId = targetTx.id;
       } else {
         txId = makeId('tx');
         state.transactions.unshift({
@@ -11491,11 +11772,14 @@ function saveReasonModal() {
     });
     if (dest === 'ledger') {
       const existingTx = cf.linkedTxId ? state.transactions.find(t => sameId(t.id, cf.linkedTxId)) : null;
-      if (existingTx) {
-        Object.assign(existingTx, {
-          type: ledgerType, desc: ledgerPerson, person: ledgerPerson, amount: edAmount,
-          date: edDate, note: reason, accountId, linkedCfId: cf.id, updatedAt: stamp
+      const autoTxMatch = !existingTx ? findBestLedgerTxMatchForCf(cf, ledgerType, ledgerPerson, { maxDays: 3 })?.tx : null;
+      const targetTx = existingTx || autoTxMatch;
+      if (targetTx) {
+        Object.assign(targetTx, {
+          type: ledgerType, desc: ledgerPerson || targetTx.desc, person: ledgerPerson || targetTx.person, amount: edAmount,
+          date: targetTx.date || edDate, note: targetTx.note || reason, accountId: accountId || targetTx.accountId, linkedCfId: cf.id, updatedAt: stamp
         });
+        cf.linkedTxId = targetTx.id;
       } else {
         const newTxId = makeId('tx');
         state.transactions.unshift({
@@ -11607,14 +11891,21 @@ function applyPendingItemDirectly(p) {
   let txId = '';
   if (dest === 'ledger') {
     const person = p.ledgerPerson || p.merchant || 'Unnamed';
-    txId = makeId('tx');
-    state.transactions.unshift({
-      id: txId, type: p.ledgerType || (p.type === 'income' ? 'returnin' : 'out'),
-      desc: person, person, amount: p.amount, date: p.date,
-      note: p.reason || p.category, accountId: p.accountId || '',
-      linkedCfId: cf.id, createdAt: stamp, updatedAt: stamp
-    });
-    cf.linkedTxId = txId;
+    const lType = p.ledgerType || (p.type === 'income' ? 'returnin' : 'out');
+    const matched = findBestLedgerTxMatchForCf(cf, lType, person, { maxDays: 3 })?.tx;
+    if (matched) {
+      linkTxAndCashflow(matched, cf, p.accountId || matched.accountId || '');
+      txId = matched.id;
+    } else {
+      txId = makeId('tx');
+      state.transactions.unshift({
+        id: txId, type: lType,
+        desc: person, person, amount: p.amount, date: p.date,
+        note: p.reason || p.category, accountId: p.accountId || '',
+        linkedCfId: cf.id, createdAt: stamp, updatedAt: stamp
+      });
+      cf.linkedTxId = txId;
+    }
     ensurePersonExists(person, stamp);
   }
   if (dest === 'bill' && billId) {
@@ -12354,6 +12645,14 @@ function parseBankAlertText(rawText, fallbackDate = localDateStr(), source = 'sm
     toAccountId = selfCheck.toAccountId;
     dest = 'transfer';
     notes.push(`Self-Transfer: ${selfCheck.note}`);
+  } else if (type === 'expense' && channel === 'ATM') {
+    const cashAcct = getCashWalletAccount();
+    if (cashAcct && (!matchedAcct || !sameId(cashAcct.id, matchedAcct.id))) {
+      type = 'transfer';
+      toAccountId = cashAcct.id;
+      dest = 'transfer';
+      notes.push(`ATM → ${cashAcct.name}`);
+    }
   }
 
   // Strict dedup: exact REAL UTR/RRN + matching amount & direction (so a 2nd/3rd threaded email with a different TX is NEVER dropped!)
@@ -13628,7 +13927,11 @@ function renderHubAccounts() {
 
   box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem;flex-wrap:wrap">
     <b style="font-size:0.84rem;color:var(--ink)">Accounts in My Name (${state.accounts.length})</b>
-    <button class="btn btnPrimary btnSm" type="button" id="hubAddAcctBtn">＋ Add Account</button>
+    <div class="sectionActions" style="gap:0.35rem">
+      ${findDuplicateAccountLedgerPairs().total > 0 ? `<button class="btn btnSecondary btnSm" type="button" id="hubDedupeBtn">🧹 Fix Duplicates (${findDuplicateAccountLedgerPairs().total})</button>` : ''}
+      ${!getCashWalletAccount() ? `<button class="btn btnSecondary btnSm" type="button" id="hubAddCashBtn">💵 Add Cash Wallet</button>` : ''}
+      <button class="btn btnPrimary btnSm" type="button" id="hubAddAcctBtn">＋ Add Account</button>
+    </div>
   </div>${acctHtml}`;
 }
 
@@ -14410,6 +14713,12 @@ function renderManager() {
     ? `${state.cashflows.length} entr${state.cashflows.length === 1 ? 'y' : 'ies'} • grouped by month`
     : `Showing ${list.length} of ${state.cashflows.length}`;
   if ($('cfToggleGroupsBtn')) $('cfToggleGroupsBtn').textContent = ui.cfExpandAll ? 'Collapse old' : 'Expand all';
+  const dupInfo = findDuplicateAccountLedgerPairs();
+  const dedupeBtn = $('dedupeLedgerBtn');
+  if (dedupeBtn) {
+    dedupeBtn.classList.toggle('hidden', dupInfo.total === 0);
+    if (dupInfo.total > 0) dedupeBtn.textContent = `🧹 Fix Duplicates (${dupInfo.total})`;
+  }
 
   $('cashflowList').innerHTML = list.length
     ? renderGroupedByMonth(
@@ -14432,7 +14741,7 @@ function renderManager() {
                 <span class="txTypeTag">${esc(c.category)}</span>
                 ${c.linkedTxId ? '<span class="linkedBadge">🔗 Ledger</span>' : ''}
                 ${c.linkedBillKey ? '<span class="linkedBadge">🔗 Bill</span>' : ''}
-                ${c.type !== 'transfer' ? `<span>${esc(accountLabel(c.accountId))}</span>` : ''}
+                <span class="linkedBadge" style="background:var(--surface-2);color:var(--ink-2)">${esc(formatFlowPath(c, 'cashflow'))}</span>
               </div>
               ${c.reason
                 ? `<div class="txNoteLine">💬 ${esc(c.reason)}</div>`
@@ -14507,6 +14816,11 @@ function wireManagerEvents() {
     });
     $('gmailAutoIgnoreNoiseToggle').checked = localStorage.getItem(GMAIL_AUTO_IGNORE_KEY) !== '0';
   }
+  $('dedupeLedgerBtn')?.addEventListener('click', () => {
+    const n = autoDedupeExactAccountLedgerPairs(true);
+    renderAll();
+    toast(n ? `🧹 Merged & linked ${n} duplicate pair(s) — balances corrected!` : 'No exact duplicates found.', n ? 'ok' : 'info');
+  });
   $('clearAcctFilterBtn').addEventListener('click', () => { ui.acctFilterId = ''; renderManager(); });
   $('saveCashflowBtn').addEventListener('click', saveCashflow);
   $('exportCfCsvBtn').addEventListener('click', exportCashflowsCsv);
@@ -14639,6 +14953,19 @@ function wireManagerEvents() {
     $('cfReason').value = 'Missed transaction gap from Avl Bal check';
   });
   $('hubMyAccountsSummary')?.addEventListener('click', e => {
+    if (e.target.closest('#hubAddCashBtn')) {
+      localStorage.removeItem(CASH_WALLET_SEEDED_KEY);
+      ensureCashWalletAccount(true);
+      renderAll();
+      toast('💵 Cash / Wallet account added!', 'ok');
+      return;
+    }
+    if (e.target.closest('#hubDedupeBtn')) {
+      const n = autoDedupeExactAccountLedgerPairs(true);
+      renderAll();
+      toast(n ? `🧹 Merged & linked ${n} duplicate pair(s) — balances corrected!` : 'No exact duplicates found.', n ? 'ok' : 'info');
+      return;
+    }
     if (e.target.closest('#hubAddAcctBtn')) { openAccountModal(); return; }
     const ed = e.target.closest('[data-acct-edit-hub]');
     if (ed) openAccountModal(ed.dataset.acctEditHub);
@@ -15220,8 +15547,10 @@ function tryAutoFetchGmailOnOpen() {
    Boot
    ========================================================= */
 load();
+ensureCashWalletAccount(true);
 repairBadRefIds(true);
 repairFalseSelfTransfers(true);
+autoDedupeExactAccountLedgerPairs(true);
 syncExistingPaidBillsToAccounts();
 checkRevisionAutoFetch();
 initTheme();
